@@ -716,19 +716,19 @@ h3 {
 .metronome-layout {
   display: flex;
   justify-content: center;
-  padding-top: 4px;
+  padding-top: 0;
 }
 
 .metronome-shell {
   width: 100%;
   max-width: 920px;
-  padding: 24px 28px;
+  padding: 16px 24px;
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
 }
 
 .metronome-header-row {
@@ -774,8 +774,8 @@ h3 {
 .beat-flasher-stage {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  padding: 16px;
+  gap: 12px;
+  padding: 12px;
   border-radius: var(--radius-md);
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
@@ -787,7 +787,7 @@ h3 {
 }
 
 .beat-pad {
-  min-height: 86px;
+  min-height: 70px;
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
   border: 2px solid var(--border-subtle);
@@ -795,12 +795,12 @@ h3 {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   transition: background-color 60ms ease, border-color 60ms ease, box-shadow 60ms ease, transform 60ms ease;
 }
 
 .beat-pad-number {
-  font-size: 2.1rem;
+  font-size: 1.9rem;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -874,7 +874,7 @@ h3 {
 }
 
 .bpm-giant {
-  font-size: 3.8rem;
+  font-size: 3.3rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -916,10 +916,10 @@ h3 {
 
 .metronome-transport-btn,
 .metronome-tap-btn {
-  min-height: 54px;
+  min-height: 50px;
   padding: 0 20px;
   border-radius: var(--radius-md);
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -961,9 +961,9 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
-  padding: 12px 14px;
+  padding: 8px 14px;
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
@@ -985,18 +985,18 @@ h3 {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
   text-align: left;
 }
 
 .feature-tile {
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .mode-card-header {

@@ -22,10 +22,11 @@ const BEATS = [1, 2, 3, 4] as const;
 
 interface CompactMetronomeBarProps {
   syncedBpm: number;
+  syncKey?: string;
   contextLabel?: string;
 }
 
-export function CompactMetronomeBar({ syncedBpm, contextLabel }: CompactMetronomeBarProps) {
+export function CompactMetronomeBar({ syncedBpm, syncKey, contextLabel }: CompactMetronomeBarProps) {
   const [bpm, setBpm] = useState(() => clampMetronomeBpm(syncedBpm));
   const [subdivision, setSubdivision] = useState<MetronomeSubdivision>('1/4');
   const [gapEnabled, setGapEnabled] = useState(false);
@@ -37,19 +38,19 @@ export function CompactMetronomeBar({ syncedBpm, contextLabel }: CompactMetronom
   const tapTimestampsRef = useRef<number[]>([]);
   const mountedRef = useRef(true);
 
-  // Auto-sync BPM whenever selected section / Tempo Ladder / Feeder BPM changes
+  // Auto-sync BPM whenever selected section / Tempo Ladder / Feeder BPM or active item changes
   useEffect(() => {
-    setBpm(clampMetronomeBpm(syncedBpm));
-  }, [syncedBpm]);
+    const clamped = clampMetronomeBpm(syncedBpm);
+    setBpm(clamped);
+    engineRef.current?.update({ bpm: clamped });
+  }, [syncedBpm, syncKey]);
 
   useEffect(() => {
     engineRef.current?.update({
-      bpm,
       subdivision,
-      autoLadder: { enabled: false, stepBpm: 5, everyBars: 4, maxBpm: 300 },
       gapClick: { enabled: gapEnabled, barsOn: 3, barsMute: 1 },
     });
-  }, [bpm, subdivision, gapEnabled]);
+  }, [subdivision, gapEnabled]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -109,11 +110,17 @@ export function CompactMetronomeBar({ syncedBpm, contextLabel }: CompactMetronom
     }
   }
 
+  function applyCompactBpm(next: number) {
+    const clamped = clampMetronomeBpm(next);
+    setBpm(clamped);
+    engineRef.current?.update({ bpm: clamped });
+  }
+
   function handleTapTempo() {
     const res = recordTapTempo(tapTimestampsRef.current, Date.now());
     tapTimestampsRef.current = res.timestamps;
     if (res.bpm !== null) {
-      setBpm(res.bpm);
+      applyCompactBpm(res.bpm);
     }
   }
 
@@ -132,7 +139,7 @@ export function CompactMetronomeBar({ syncedBpm, contextLabel }: CompactMetronom
           {contextLabel && <span className="compact-metro-context">· {contextLabel}</span>}
         </div>
 
-        <div className="compact-beat-flasher" aria-label="Compact beat flasher">
+        <div className="compact-beat-flasher" role="group" aria-label="Compact beat flasher">
           {BEATS.map((beatNum) => {
             const active = isPlaying && tick?.beat === beatNum;
             return (
@@ -166,7 +173,7 @@ export function CompactMetronomeBar({ syncedBpm, contextLabel }: CompactMetronom
             type="button"
             className="pill-btn bpm-step-btn"
             aria-label="Decrease metronome BPM by 5"
-            onClick={() => setBpm((prev) => clampMetronomeBpm(prev - 5))}
+            onClick={() => applyCompactBpm(bpm - 5)}
           >
             -5
           </button>
@@ -177,7 +184,7 @@ export function CompactMetronomeBar({ syncedBpm, contextLabel }: CompactMetronom
             type="button"
             className="pill-btn bpm-step-btn"
             aria-label="Increase metronome BPM by 5"
-            onClick={() => setBpm((prev) => clampMetronomeBpm(prev + 5))}
+            onClick={() => applyCompactBpm(bpm + 5)}
           >
             +5
           </button>

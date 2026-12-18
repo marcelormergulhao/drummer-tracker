@@ -45,7 +45,7 @@ export interface MetronomeCallbacks {
 
 export interface MetronomeEngine {
   start(config: MetronomeConfig, callbacks?: MetronomeCallbacks): { ok: boolean; error?: string };
-  update(config: MetronomeConfig): void;
+  update(partial: Partial<MetronomeConfig>): void;
   stop(): void;
   dispose(): void;
   isPlaying(): boolean;
@@ -160,6 +160,10 @@ export function createMetronomeEngine(): MetronomeEngine {
         if (beatIndex >= METRONOME_BEATS_PER_BAR) {
           beatIndex = 0;
           barIndex += 1;
+          const wrappedBpm = computeAutoLadderBpm(activeConfig.bpm, barIndex, activeConfig.autoLadder);
+          if (wrappedBpm !== activeConfig.bpm) {
+            activeConfig = { ...activeConfig, bpm: wrappedBpm };
+          }
         }
       }
 
@@ -253,16 +257,11 @@ export function createMetronomeEngine(): MetronomeEngine {
         return { ok: false, error: 'Web Audio API is unavailable in this browser.' };
       }
 
-      let createdCtx: AudioContext | null = null;
       try {
-        if (!ctx) {
-          createdCtx = new Ctor();
-          ctx = createdCtx;
+        if (!ctx || ctx.state === 'closed') {
+          ctx = new Ctor();
         }
       } catch (err) {
-        if (createdCtx && typeof createdCtx.close === 'function') {
-          void createdCtx.close().catch(() => {});
-        }
         ctx = null;
         return {
           ok: false,
@@ -300,15 +299,23 @@ export function createMetronomeEngine(): MetronomeEngine {
       return { ok: true };
     },
 
-    update(config) {
-      const nextBpm = clampMetronomeBpm(config.bpm);
-      activeConfig = {
-        bpm: nextBpm,
-        subdivision: config.subdivision,
-        autoLadder: { ...config.autoLadder },
-        gapClick: { ...config.gapClick },
-      };
-      lastReportedBpm = nextBpm;
+    update(partial) {
+      const next: MetronomeConfig = { ...activeConfig };
+      if (partial.bpm !== undefined) {
+        const nextBpm = clampMetronomeBpm(partial.bpm);
+        next.bpm = nextBpm;
+        lastReportedBpm = nextBpm;
+      }
+      if (partial.subdivision !== undefined) {
+        next.subdivision = partial.subdivision;
+      }
+      if (partial.autoLadder !== undefined) {
+        next.autoLadder = { ...partial.autoLadder };
+      }
+      if (partial.gapClick !== undefined) {
+        next.gapClick = { ...partial.gapClick };
+      }
+      activeConfig = next;
     },
 
     stop() {

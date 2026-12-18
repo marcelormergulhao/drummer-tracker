@@ -33,12 +33,21 @@ function clampInt(raw: string, fallback: number, min: number, max: number): numb
   return Math.max(min, Math.min(max, Math.round(parsed)));
 }
 
+function parseInRangeInt(raw: string, min: number, max: number): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const parsed = Number(trimmed);
+  if (!Number.isInteger(parsed) || parsed < min || parsed > max) return null;
+  return parsed;
+}
+
 interface MetronomeViewProps {
   initialBpm: number;
 }
 
 export function MetronomeView({ initialBpm }: MetronomeViewProps) {
   const safeInitial = clampMetronomeBpm(initialBpm);
+  const initialCap = Math.min(MAX_METRONOME_BPM, Math.max(safeInitial + 20, 160));
   const [bpm, setBpm] = useState(safeInitial);
   const [bpmDraft, setBpmDraft] = useState(String(safeInitial));
   const [subdivision, setSubdivision] = useState<MetronomeSubdivision>('1/4');
@@ -47,13 +56,11 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
     enabled: false,
     stepBpm: 5,
     everyBars: 4,
-    maxBpm: Math.min(MAX_METRONOME_BPM, Math.max(safeInitial + 20, 160)),
+    maxBpm: initialCap,
   });
   const [ladderStepDraft, setLadderStepDraft] = useState('5');
   const [ladderBarsDraft, setLadderBarsDraft] = useState('4');
-  const [ladderMaxDraft, setLadderMaxDraft] = useState(
-    String(Math.min(MAX_METRONOME_BPM, Math.max(safeInitial + 20, 160))),
-  );
+  const [ladderMaxDraft, setLadderMaxDraft] = useState(String(initialCap));
 
   const [gapClick, setGapClick] = useState<GapClickConfig>({
     enabled: false,
@@ -70,18 +77,12 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
   const engineRef = useRef<MetronomeEngine | null>(null);
   const tapTimestampsRef = useRef<number[]>([]);
   const mountedRef = useRef(true);
+  const bpmInputFocusedRef = useRef(false);
 
-  const currentConfig: MetronomeConfig = {
-    bpm,
-    subdivision,
-    autoLadder,
-    gapClick,
-  };
-
-  // Push live config updates into running engine without restarting clock
+  // Push non-BPM config updates into the running engine without ever clobbering Auto-Ladder BPM
   useEffect(() => {
-    engineRef.current?.update({ bpm, subdivision, autoLadder, gapClick });
-  }, [bpm, subdivision, autoLadder, gapClick]);
+    engineRef.current?.update({ subdivision, autoLadder, gapClick });
+  }, [subdivision, autoLadder, gapClick]);
 
   // Cleanly dispose Web Audio clock on unmount
   useEffect(() => {
@@ -93,10 +94,49 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
     };
   }, []);
 
-  function applyBpm(next: number) {
+  function applyUserBpm(next: number) {
     const clamped = clampMetronomeBpm(next);
     setBpm(clamped);
     setBpmDraft(String(clamped));
+    engineRef.current?.update({ bpm: clamped });
+  }
+
+  function resolveAllDrafts(): MetronomeConfig {
+    const resolvedBpm = clampInt(bpmDraft, bpm, MIN_METRONOME_BPM, MAX_METRONOME_BPM);
+    const resolvedStep = clampInt(ladderStepDraft, autoLadder.stepBpm, 1, 50);
+    const resolvedBars = clampInt(ladderBarsDraft, autoLadder.everyBars, 1, 64);
+    const resolvedMax = clampInt(ladderMaxDraft, autoLadder.maxBpm, MIN_METRONOME_BPM, MAX_METRONOME_BPM);
+    const resolvedGapOn = clampInt(gapOnDraft, gapClick.barsOn, 1, 16);
+    const resolvedGapMute = clampInt(gapMuteDraft, gapClick.barsMute, 1, 16);
+
+    const resolvedAutoLadder: AutoLadderConfig = {
+      ...autoLadder,
+      stepBpm: resolvedStep,
+      everyBars: resolvedBars,
+      maxBpm: resolvedMax,
+    };
+    const resolvedGapClick: GapClickConfig = {
+      ...gapClick,
+      barsOn: resolvedGapOn,
+      barsMute: resolvedGapMute,
+    };
+
+    setBpm(resolvedBpm);
+    setBpmDraft(String(resolvedBpm));
+    setAutoLadder(resolvedAutoLadder);
+    setLadderStepDraft(String(resolvedStep));
+    setLadderBarsDraft(String(resolvedBars));
+    setLadderMaxDraft(String(resolvedMax));
+    setGapClick(resolvedGapClick);
+    setGapOnDraft(String(resolvedGapOn));
+    setGapMuteDraft(String(resolvedGapMute));
+
+    return {
+      bpm: resolvedBpm,
+      subdivision,
+      autoLadder: resolvedAutoLadder,
+      gapClick: resolvedGapClick,
+    };
   }
 
   function handleTogglePlay() {
@@ -107,11 +147,13 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
       return;
     }
 
+    const startConfig = resolveAllDrafts();
+
     if (!engineRef.current) {
       engineRef.current = createMetronomeEngine();
     }
 
-    const result = engineRef.current.start(currentConfig, {
+    const result = engineRef.current.start(startConfig, {
       onTick: (nextTick) => {
         if (mountedRef.current) {
           setTick(nextTick);
@@ -120,7 +162,9 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
       onBpmChange: (nextBpm) => {
         if (mountedRef.current) {
           setBpm(nextBpm);
-          setBpmDraft(String(nextBpm));
+          if (!bpmInputFocusedRef.current) {
+            setBpmDraft(String(nextBpm));
+          }
         }
       },
       onStop: () => {
@@ -152,13 +196,30 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
     const res = recordTapTempo(tapTimestampsRef.current, Date.now());
     tapTimestampsRef.current = res.timestamps;
     if (res.bpm !== null) {
-      applyBpm(res.bpm);
+      applyUserBpm(res.bpm);
+    }
+  }
+
+  function handleBpmDraftChange(raw: string) {
+    setBpmDraft(raw);
+    const parsed = parseInRangeInt(raw, MIN_METRONOME_BPM, MAX_METRONOME_BPM);
+    if (parsed !== null) {
+      setBpm(parsed);
+      engineRef.current?.update({ bpm: parsed });
     }
   }
 
   function commitBpmDraft() {
     const next = clampInt(bpmDraft, bpm, MIN_METRONOME_BPM, MAX_METRONOME_BPM);
-    applyBpm(next);
+    applyUserBpm(next);
+  }
+
+  function handleLadderStepChange(raw: string) {
+    setLadderStepDraft(raw);
+    const parsed = parseInRangeInt(raw, 1, 50);
+    if (parsed !== null) {
+      setAutoLadder((prev) => ({ ...prev, stepBpm: parsed }));
+    }
   }
 
   function commitLadderStep() {
@@ -167,10 +228,26 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
     setAutoLadder((prev) => ({ ...prev, stepBpm: next }));
   }
 
+  function handleLadderBarsChange(raw: string) {
+    setLadderBarsDraft(raw);
+    const parsed = parseInRangeInt(raw, 1, 64);
+    if (parsed !== null) {
+      setAutoLadder((prev) => ({ ...prev, everyBars: parsed }));
+    }
+  }
+
   function commitLadderBars() {
     const next = clampInt(ladderBarsDraft, autoLadder.everyBars, 1, 64);
     setLadderBarsDraft(String(next));
     setAutoLadder((prev) => ({ ...prev, everyBars: next }));
+  }
+
+  function handleLadderMaxChange(raw: string) {
+    setLadderMaxDraft(raw);
+    const parsed = parseInRangeInt(raw, MIN_METRONOME_BPM, MAX_METRONOME_BPM);
+    if (parsed !== null) {
+      setAutoLadder((prev) => ({ ...prev, maxBpm: parsed }));
+    }
   }
 
   function commitLadderMax() {
@@ -179,10 +256,26 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
     setAutoLadder((prev) => ({ ...prev, maxBpm: next }));
   }
 
+  function handleGapOnChange(raw: string) {
+    setGapOnDraft(raw);
+    const parsed = parseInRangeInt(raw, 1, 16);
+    if (parsed !== null) {
+      setGapClick((prev) => ({ ...prev, barsOn: parsed }));
+    }
+  }
+
   function commitGapOn() {
     const next = clampInt(gapOnDraft, gapClick.barsOn, 1, 16);
     setGapOnDraft(String(next));
     setGapClick((prev) => ({ ...prev, barsOn: next }));
+  }
+
+  function handleGapMuteChange(raw: string) {
+    setGapMuteDraft(raw);
+    const parsed = parseInRangeInt(raw, 1, 16);
+    if (parsed !== null) {
+      setGapClick((prev) => ({ ...prev, barsMute: parsed }));
+    }
   }
 
   function commitGapMute() {
@@ -218,8 +311,7 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
         {/* High-Visibility 4-Beat Visual Flasher */}
         <div
           className={`beat-flasher-stage ${isMutedBar ? 'is-muted-bar' : ''}`}
-          role="status"
-          aria-live="off"
+          role="group"
           aria-label="Visual beat flasher"
           data-testid="metronome-beat-flasher"
         >
@@ -253,14 +345,16 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
             <button
               type="button"
               className="pill-btn bpm-nudge-btn"
-              onClick={() => applyBpm(bpm - 5)}
+              aria-label="Decrease BPM by 5"
+              onClick={() => applyUserBpm(bpm - 5)}
             >
               -5
             </button>
             <button
               type="button"
               className="pill-btn bpm-nudge-btn"
-              onClick={() => applyBpm(bpm - 1)}
+              aria-label="Decrease BPM by 1"
+              onClick={() => applyUserBpm(bpm - 1)}
             >
               -1
             </button>
@@ -271,8 +365,14 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
               min={MIN_METRONOME_BPM}
               max={MAX_METRONOME_BPM}
               value={bpmDraft}
-              onChange={(e) => setBpmDraft(e.target.value)}
-              onBlur={commitBpmDraft}
+              onFocus={() => {
+                bpmInputFocusedRef.current = true;
+              }}
+              onChange={(e) => handleBpmDraftChange(e.target.value)}
+              onBlur={() => {
+                bpmInputFocusedRef.current = false;
+                commitBpmDraft();
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
@@ -283,14 +383,16 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
             <button
               type="button"
               className="pill-btn bpm-nudge-btn"
-              onClick={() => applyBpm(bpm + 1)}
+              aria-label="Increase BPM by 1"
+              onClick={() => applyUserBpm(bpm + 1)}
             >
               +1
             </button>
             <button
               type="button"
               className="pill-btn bpm-nudge-btn"
-              onClick={() => applyBpm(bpm + 5)}
+              aria-label="Increase BPM by 5"
+              onClick={() => applyUserBpm(bpm + 5)}
             >
               +5
             </button>
@@ -374,7 +476,7 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
                   className="text-input"
                   aria-label="Auto-Ladder step BPM"
                   value={ladderStepDraft}
-                  onChange={(e) => setLadderStepDraft(e.target.value)}
+                  onChange={(e) => handleLadderStepChange(e.target.value)}
                   onBlur={commitLadderStep}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -393,7 +495,7 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
                   className="text-input"
                   aria-label="Auto-Ladder every N bars"
                   value={ladderBarsDraft}
-                  onChange={(e) => setLadderBarsDraft(e.target.value)}
+                  onChange={(e) => handleLadderBarsChange(e.target.value)}
                   onBlur={commitLadderBars}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -412,7 +514,7 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
                   className="text-input"
                   aria-label="Auto-Ladder cap BPM"
                   value={ladderMaxDraft}
-                  onChange={(e) => setLadderMaxDraft(e.target.value)}
+                  onChange={(e) => handleLadderMaxChange(e.target.value)}
                   onBlur={commitLadderMax}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -454,7 +556,7 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
                   className="text-input"
                   aria-label="Gap Click bars on"
                   value={gapOnDraft}
-                  onChange={(e) => setGapOnDraft(e.target.value)}
+                  onChange={(e) => handleGapOnChange(e.target.value)}
                   onBlur={commitGapOn}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -473,7 +575,7 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
                   className="text-input"
                   aria-label="Gap Click bars mute"
                   value={gapMuteDraft}
-                  onChange={(e) => setGapMuteDraft(e.target.value)}
+                  onChange={(e) => handleGapMuteChange(e.target.value)}
                   onBlur={commitGapMute}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {

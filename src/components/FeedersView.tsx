@@ -324,7 +324,7 @@ export function FeedersView({
 
               {selectedFeeder.notes && <p className="muted-text">{selectedFeeder.notes}</p>}
 
-              <CompactMetronomeBar syncedBpm={selectedFeeder.defaultBpm} />
+              <CompactMetronomeBar syncedBpm={selectedFeeder.defaultBpm} syncKey={selectedFeeder.id} />
 
               {selectedFeeder.pattern ? (
                 <DrumNotationEditor

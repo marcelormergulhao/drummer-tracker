@@ -1,4 +1,4 @@
-export type AudioSourceId = 'metronome' | 'drum-synth' | 'youtube' | (string & {});
+export type AudioSourceId = 'metronome' | 'drum-synth' | 'youtube';
 
 interface ActiveSource {
   id: AudioSourceId;

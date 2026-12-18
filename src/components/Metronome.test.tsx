@@ -271,8 +271,34 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     });
     expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('250');
 
+    // Toggling subdivision while running must NOT clobber Auto-Ladder's stepped BPM (250)
+    await user.click(screen.getByRole('button', { name: '1/8' }));
+    expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('250');
+
     // Only the 4 clicks from Bar 1 were scheduled as oscillators (Bar 2 was muted)
     expect(createdOscillators.length).toBe(4);
+  });
+
+  it('commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur', async () => {
+    const user = userEvent.setup();
+    installFakeAudioContext();
+    const repo = makeRepo('draft-start');
+    render(<App repository={repo} />);
+    await openMetronomeTab(user);
+
+    // Type an out-of-range BPM (500) and tap Start directly without pressing Enter/blur -> clamps to 300 immediately
+    const bpmInput = screen.getByRole('spinbutton', { name: 'Metronome BPM' });
+    await user.clear(bpmInput);
+    await user.type(bpmInput, '500');
+    await user.click(screen.getByRole('button', { name: /Start Metronome/i }));
+
+    expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('300');
+    expect(bpmInput).toHaveValue(300);
+
+    // Typing an in-range BPM updates immediately on change (supports spinner clicks too)
+    await user.clear(bpmInput);
+    await user.type(bpmInput, '135');
+    expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('135');
   });
 
   it('degrades gracefully when AudioContext is unavailable or resume() rejects', async () => {
@@ -337,6 +363,14 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
 
     // Compact metronome auto-syncs to Intro & Tom March workingBpm (118 BPM)
     const compactBar = screen.getByTestId('compact-metronome-bar');
+    expect(within(compactBar).getByTestId('compact-metronome-bpm')).toHaveTextContent('118 BPM');
+
+    // Manual nudge (-5 -> 113) resets when switching to Chorus & Crash-Ride Drive which also has workingBpm 118 (syncKey)
+    await user.click(within(compactBar).getByRole('button', { name: 'Decrease metronome BPM by 5' }));
+    expect(within(compactBar).getByTestId('compact-metronome-bpm')).toHaveTextContent('113 BPM');
+    await user.click(screen.getByRole('button', { name: /^3 Chorus & Crash-Ride Drive/i }));
+    expect(within(compactBar).getByTestId('compact-metronome-bpm')).toHaveTextContent('118 BPM');
+    await user.click(screen.getByRole('button', { name: /^1 Intro & Tom March/i }));
     expect(within(compactBar).getByTestId('compact-metronome-bpm')).toHaveTextContent('118 BPM');
 
     // Wait for mock YouTube player to mount and trigger PLAYING (state = 1)

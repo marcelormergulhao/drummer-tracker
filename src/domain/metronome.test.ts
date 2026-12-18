@@ -76,6 +76,9 @@ describe('Pure Domain: Metronome Math', () => {
     expect(computeAutoLadderBpm(138, 12, cfg)).toBe(140);
     expect(computeAutoLadderBpm(140, 16, cfg)).toBe(140);
 
+    // Never drops tempo downward if currentBpm is already above maxBpm
+    expect(computeAutoLadderBpm(200, 4, { enabled: true, stepBpm: 5, everyBars: 4, maxBpm: 168 })).toBe(200);
+
     // Never exceeds global 300 BPM ceiling even if maxBpm > 300
     expect(computeAutoLadderBpm(298, 4, { enabled: true, stepBpm: 10, everyBars: 2, maxBpm: 350 })).toBe(300);
   });

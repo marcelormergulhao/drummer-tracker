@@ -88,6 +88,7 @@ export function computeAutoLadderBpm(
     MIN_METRONOME_BPM,
     Math.min(Math.round(Number.isFinite(config.maxBpm) ? config.maxBpm : MAX_METRONOME_BPM), MAX_METRONOME_BPM),
   );
+  if (safeCurrent >= cap) return safeCurrent;
 
   return Math.max(MIN_METRONOME_BPM, Math.min(cap, safeCurrent + stepBpm));
 }

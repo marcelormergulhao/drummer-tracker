@@ -332,6 +332,7 @@ export function SongStudio({
 
         <CompactMetronomeBar
           syncedBpm={selectedSection?.workingBpm || song.bpm}
+          syncKey={selectedSection?.id ?? song.id}
           contextLabel={selectedSection ? selectedSection.name : song.title}
         />
 
