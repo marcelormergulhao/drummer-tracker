@@ -3,6 +3,11 @@ node_modules/
 dist/
 *.tsbuildinfo
 
+# Test & Playwright artifacts
+test-results/
+playwright-report/
+blob-report/
+
 # Local agent/graph caches
 graphify-out/
 

@@ -1,0 +1,98 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { createRepository, type DrummerRepository } from './db';
+
+describe('IndexedDB Persistence & Starter Seed', () => {
+  const openRepos: DrummerRepository[] = [];
+
+  function makeRepo(suffix: string): DrummerRepository {
+    const repo = createRepository(`drummer-tracker-test-${suffix}-${Math.random().toString(36).slice(2)}`);
+    openRepos.push(repo);
+    return repo;
+  }
+
+  afterEach(async () => {
+    while (openRepos.length > 0) {
+      const repo = openRepos.pop();
+      await repo?.close();
+    }
+  });
+
+  it('seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch', async () => {
+    const repo = makeRepo('first-launch');
+    await repo.init();
+
+    const snapshot = await repo.getSnapshot();
+
+    expect(snapshot.songs).toHaveLength(2);
+    const holiday = snapshot.songs.find((s) => s.title === 'Holiday' && s.artist === 'Green Day');
+    const lockedOut = snapshot.songs.find(
+      (s) => s.title === 'Locked Out of Heaven' && s.artist === 'Bruno Mars',
+    );
+
+    expect(holiday).toBeDefined();
+    expect(holiday?.status).toBe('active');
+    expect(holiday?.bpm).toBe(148);
+    expect(holiday?.youtubeUrl).toBeUndefined();
+    expect(holiday?.externalLinks.songsterr).toBeTruthy();
+
+    expect(lockedOut).toBeDefined();
+    expect(lockedOut?.status).toBe('backlog');
+    expect(lockedOut?.bpm).toBe(144);
+
+    const holidaySections = snapshot.sections.filter((sec) => sec.songId === holiday?.id);
+    const lockedOutSections = snapshot.sections.filter((sec) => sec.songId === lockedOut?.id);
+    expect(holidaySections.length).toBeGreaterThanOrEqual(4);
+    expect(holidaySections.some((sec) => sec.isHotspot)).toBe(true);
+    expect(lockedOutSections.length).toBeGreaterThanOrEqual(4);
+    expect(lockedOutSections.some((sec) => sec.isHotspot)).toBe(true);
+    expect(lockedOutSections.every((sec) => sec.bestCleanBpm === 0)).toBe(true);
+
+    expect(snapshot.feeders).toHaveLength(6);
+    expect(snapshot.feeders.filter((f) => f.surface === 'pad').length).toBeGreaterThanOrEqual(2);
+    expect(snapshot.feeders.filter((f) => f.surface === 'kit').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('does not duplicate seeded records when initialized more than once', async () => {
+    const dbName = `drummer-tracker-test-idempotent-${Math.random().toString(36).slice(2)}`;
+    const first = createRepository(dbName);
+    openRepos.push(first);
+    await first.init();
+    const initial = await first.getSnapshot();
+    await first.close();
+
+    const second = createRepository(dbName);
+    openRepos.push(second);
+    await second.init();
+    const reloaded = await second.getSnapshot();
+
+    expect(reloaded.songs).toHaveLength(initial.songs.length);
+    expect(reloaded.sections).toHaveLength(initial.sections.length);
+    expect(reloaded.feeders).toHaveLength(initial.feeders.length);
+  });
+
+  it('preserves user deletions across reloads without re-seeding starter items', async () => {
+    const dbName = `drummer-tracker-test-delete-${Math.random().toString(36).slice(2)}`;
+    const first = createRepository(dbName);
+    openRepos.push(first);
+    await first.init();
+
+    const before = await first.getSnapshot();
+    const backlogSong = before.songs.find((s) => s.status === 'backlog')!;
+    const firstFeeder = before.feeders[0];
+
+    await first.deleteSong(backlogSong.id);
+    await first.deleteFeeder(firstFeeder.id);
+    await first.close();
+
+    const second = createRepository(dbName);
+    openRepos.push(second);
+    await second.init();
+
+    const after = await second.getSnapshot();
+    expect(after.songs).toHaveLength(1);
+    expect(after.songs.some((s) => s.id === backlogSong.id)).toBe(false);
+    expect(after.sections.some((sec) => sec.songId === backlogSong.id)).toBe(false);
+    expect(after.feeders).toHaveLength(5);
+    expect(after.feeders.some((f) => f.id === firstFeeder.id)).toBe(false);
+  });
+});
