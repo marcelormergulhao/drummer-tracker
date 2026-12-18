@@ -12,7 +12,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import type { AppTab, Section, Song, SongStatus } from './domain/types';
+import type { AppTab, Feeder, Section, Song, SongStatus } from './domain/types';
 import { sanitizeHttpUrl } from './domain/songStudio';
 import {
   drummerRepository,
@@ -21,6 +21,7 @@ import {
   type StoreSnapshot,
 } from './storage/db';
 import { useWakeLock } from './hooks/useWakeLock';
+import { FeedersView } from './components/FeedersView';
 import { SettingsModal } from './components/SettingsModal';
 import { SongsView } from './components/SongsView';
 
@@ -166,6 +167,14 @@ export function App({ repository = drummerRepository }: AppProps) {
 
   function handleDeleteSection(sectionId: string): Promise<boolean> {
     return runMutation(() => repository.deleteSection(sectionId));
+  }
+
+  function handleSaveFeeder(feeder: Feeder): Promise<boolean> {
+    return runMutation(() => repository.putFeeder(feeder));
+  }
+
+  function handleDeleteFeeder(feederId: string): Promise<boolean> {
+    return runMutation(() => repository.deleteFeeder(feederId));
   }
 
   const activeSongsterr = sanitizeHttpUrl(activeSong?.externalLinks.songsterr);
@@ -438,38 +447,12 @@ export function App({ repository = drummerRepository }: AppProps) {
             onDeleteSection={handleDeleteSection}
           />
         ) : activeTab === 'feeders' ? (
-          <div className="feeders-layout">
-            <div className="section-heading-row">
-              <div>
-                <h1>Technique Feeders</h1>
-                <p className="muted-text">
-                  {snapshot.feeders.length} Pad &amp; Kit drills matched to your study plan · Live SVG notation editor arrives in Issue #4
-                </p>
-              </div>
-            </div>
-
-            <div className="feeders-grid">
-              {snapshot.feeders.map((feeder) => (
-                <article key={feeder.id} className="feeder-card">
-                  <div className="feeder-header">
-                    <h2>{feeder.name}</h2>
-                    <span className={`surface-badge surface-${feeder.surface}`}>
-                      {feeder.surface === 'pad' ? 'Pad' : 'Kit'}
-                    </span>
-                  </div>
-                  <div className="feeder-meta">
-                    <span className="bpm-chip">{feeder.defaultBpm} BPM</span>
-                    {feeder.tags.map((tag) => (
-                      <span key={tag} className="tag-chip">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="muted-text">{feeder.notes}</p>
-                </article>
-              ))}
-            </div>
-          </div>
+          <FeedersView
+            feeders={snapshot.feeders}
+            sections={snapshot.sections}
+            onSaveFeeder={handleSaveFeeder}
+            onDeleteFeeder={handleDeleteFeeder}
+          />
         ) : (
           <div className="metronome-layout">
             <div className="metronome-shell">

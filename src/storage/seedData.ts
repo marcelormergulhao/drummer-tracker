@@ -6,6 +6,17 @@ function makeRow(hits: Record<number, DrumHit>, length = 16): (DrumHit | null)[]
   return Array.from({ length }, (_, idx) => hits[idx] ?? null);
 }
 
+const HOLIDAY_INTRO_PATTERN: DrumPattern = {
+  bars: 1,
+  subdivision: '16th',
+  rows: {
+    crash: makeRow({ 0: 'hit' }),
+    floorTom: makeRow({ 0: 'hit', 2: 'hit', 6: 'hit', 8: 'hit', 10: 'hit', 14: 'hit' }),
+    snare: makeRow({ 4: 'accent', 12: 'accent' }),
+    kick: makeRow({ 0: 'hit', 4: 'hit', 8: 'hit', 12: 'hit' }),
+  },
+};
+
 const HOLIDAY_CHORUS_PATTERN: DrumPattern = {
   bars: 1,
   subdivision: '16th',
@@ -16,6 +27,16 @@ const HOLIDAY_CHORUS_PATTERN: DrumPattern = {
   },
 };
 
+const HOLIDAY_BRIDGE_PATTERN: DrumPattern = {
+  bars: 1,
+  subdivision: '16th',
+  rows: {
+    hihat: makeRow({ 0: 'hit', 2: 'hit', 4: 'hit', 6: 'hit', 8: 'hit', 10: 'hit', 12: 'hit', 14: 'open' }),
+    snare: makeRow({ 8: 'accent', 14: 'hit', 15: 'hit' }),
+    kick: makeRow({ 0: 'hit', 6: 'hit', 10: 'hit' }),
+  },
+};
+
 const LOCKED_OUT_VERSE_PATTERN: DrumPattern = {
   bars: 1,
   subdivision: '16th',
@@ -23,6 +44,16 @@ const LOCKED_OUT_VERSE_PATTERN: DrumPattern = {
     hihat: makeRow({ 0: 'hit', 2: 'hit', 4: 'hit', 6: 'open', 8: 'hit', 10: 'hit', 12: 'hit', 14: 'hit' }),
     snare: makeRow({ 4: 'accent', 7: 'ghost', 9: 'ghost', 12: 'accent', 15: 'ghost' }),
     kick: makeRow({ 0: 'hit', 6: 'hit', 10: 'hit', 11: 'hit' }),
+  },
+};
+
+const LOCKED_OUT_CHORUS_PATTERN: DrumPattern = {
+  bars: 1,
+  subdivision: '16th',
+  rows: {
+    hihat: makeRow({ 0: 'hit', 2: 'open', 4: 'hit', 6: 'open', 8: 'hit', 10: 'open', 12: 'hit', 14: 'open' }),
+    snare: makeRow({ 4: 'accent', 12: 'accent' }),
+    kick: makeRow({ 0: 'hit', 4: 'hit', 8: 'hit', 12: 'hit' }),
   },
 };
 
@@ -82,6 +113,7 @@ export function createStarterSeed(): SeedBundle {
       isHotspot: true,
       tags: ['16th Stamina', 'Crash Ride'],
       note: 'Relaxed wrists on floor-tom/snare driving march into beat 1 crash.',
+      pattern: HOLIDAY_INTRO_PATTERN,
       screenshots: [],
       updatedAt: SEED_TIMESTAMP,
     },
@@ -137,6 +169,7 @@ export function createStarterSeed(): SeedBundle {
       isHotspot: true,
       tags: ['Half-Time Shift', 'Linear Fill'],
       note: 'Hold the pocket through the vocal break, then nail the snare build back in.',
+      pattern: HOLIDAY_BRIDGE_PATTERN,
       screenshots: [],
       updatedAt: SEED_TIMESTAMP,
     },
@@ -210,6 +243,7 @@ export function createStarterSeed(): SeedBundle {
       isHotspot: false,
       tags: ['16th Stamina', 'Kick Doubles'],
       note: 'Steady dance-rock kick pulse with bright open hi-hat accents.',
+      pattern: LOCKED_OUT_CHORUS_PATTERN,
       screenshots: [],
       updatedAt: SEED_TIMESTAMP,
     },
@@ -276,8 +310,8 @@ export function createStarterSeed(): SeedBundle {
           }),
         },
         sticking: [
-          'R', 'L', 'R', 'L', 'L', 'R', 'L', 'L',
-          'R', 'L', 'R', 'L', 'L', 'R', 'L', 'L',
+          'R', null, 'R', null, 'L', null, null, 'L',
+          'R', 'L', null, null, 'L', null, null, 'L',
         ],
       },
       updatedAt: SEED_TIMESTAMP,
