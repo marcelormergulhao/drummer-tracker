@@ -1,0 +1,54 @@
+name: Architecture Docs (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'e2e/**'
+      - 'docs/architecture/**'
+      - 'scripts/arch/**'
+      - '.github/workflows/arch-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gh-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies & graphify
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-save typescript
+          fi
+          pip install --quiet graphifyy
+
+      - name: Generate architecture site
+        run: |
+          node scripts/arch/generate.mjs \
+            --out-dir dist-arch-site \
+            --no-graphify-out \
+            --no-stamp
+
+      - name: Publish to gh-pages root
+        run: bash scripts/arch/publish-gh-pages.sh deploy dist-arch-site
