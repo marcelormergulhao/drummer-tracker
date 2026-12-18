@@ -5,6 +5,7 @@ import type { FeederPatch } from '../storage/db';
 import { collectTechniqueTags } from '../domain/songStudio';
 import { createEmptyPattern } from '../domain/drumNotation';
 import { useDialog } from '../hooks/useDialog';
+import { CompactMetronomeBar } from './CompactMetronomeBar';
 import { DrumNotationEditor } from './DrumNotationEditor';
 import { FeederFormModal, type FeederFormValues } from './FeederFormModal';
 
@@ -322,6 +323,8 @@ export function FeedersView({
               )}
 
               {selectedFeeder.notes && <p className="muted-text">{selectedFeeder.notes}</p>}
+
+              <CompactMetronomeBar syncedBpm={selectedFeeder.defaultBpm} />
 
               {selectedFeeder.pattern ? (
                 <DrumNotationEditor

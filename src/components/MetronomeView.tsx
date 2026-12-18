@@ -1,0 +1,492 @@
+import { useEffect, useRef, useState } from 'react';
+import { Hand, Play, Square, TrendingUp, VolumeX } from 'lucide-react';
+import {
+  MAX_METRONOME_BPM,
+  MIN_METRONOME_BPM,
+  clampMetronomeBpm,
+  recordTapTempo,
+  type AutoLadderConfig,
+  type GapClickConfig,
+  type MetronomeSubdivision,
+} from '../domain/metronome';
+import {
+  createMetronomeEngine,
+  type MetronomeConfig,
+  type MetronomeEngine,
+  type MetronomeTick,
+} from '../audio/metronomeEngine';
+
+const SUBDIVISIONS: { id: MetronomeSubdivision; label: string }[] = [
+  { id: '1/4', label: '1/4' },
+  { id: '1/8', label: '1/8' },
+  { id: '1/16', label: '1/16' },
+  { id: 'triplet', label: 'Triplets' },
+];
+
+const BEATS = [1, 2, 3, 4] as const;
+
+function clampInt(raw: string, fallback: number, min: number, max: number): number {
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(parsed)));
+}
+
+interface MetronomeViewProps {
+  initialBpm: number;
+}
+
+export function MetronomeView({ initialBpm }: MetronomeViewProps) {
+  const safeInitial = clampMetronomeBpm(initialBpm);
+  const [bpm, setBpm] = useState(safeInitial);
+  const [bpmDraft, setBpmDraft] = useState(String(safeInitial));
+  const [subdivision, setSubdivision] = useState<MetronomeSubdivision>('1/4');
+
+  const [autoLadder, setAutoLadder] = useState<AutoLadderConfig>({
+    enabled: false,
+    stepBpm: 5,
+    everyBars: 4,
+    maxBpm: Math.min(MAX_METRONOME_BPM, Math.max(safeInitial + 20, 160)),
+  });
+  const [ladderStepDraft, setLadderStepDraft] = useState('5');
+  const [ladderBarsDraft, setLadderBarsDraft] = useState('4');
+  const [ladderMaxDraft, setLadderMaxDraft] = useState(
+    String(Math.min(MAX_METRONOME_BPM, Math.max(safeInitial + 20, 160))),
+  );
+
+  const [gapClick, setGapClick] = useState<GapClickConfig>({
+    enabled: false,
+    barsOn: 3,
+    barsMute: 1,
+  });
+  const [gapOnDraft, setGapOnDraft] = useState('3');
+  const [gapMuteDraft, setGapMuteDraft] = useState('1');
+
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [tick, setTick] = useState<MetronomeTick | null>(null);
+  const [audioError, setAudioError] = useState<string | null>(null);
+
+  const engineRef = useRef<MetronomeEngine | null>(null);
+  const tapTimestampsRef = useRef<number[]>([]);
+  const mountedRef = useRef(true);
+
+  const currentConfig: MetronomeConfig = {
+    bpm,
+    subdivision,
+    autoLadder,
+    gapClick,
+  };
+
+  // Push live config updates into running engine without restarting clock
+  useEffect(() => {
+    engineRef.current?.update({ bpm, subdivision, autoLadder, gapClick });
+  }, [bpm, subdivision, autoLadder, gapClick]);
+
+  // Cleanly dispose Web Audio clock on unmount
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      engineRef.current?.dispose();
+      engineRef.current = null;
+    };
+  }, []);
+
+  function applyBpm(next: number) {
+    const clamped = clampMetronomeBpm(next);
+    setBpm(clamped);
+    setBpmDraft(String(clamped));
+  }
+
+  function handleTogglePlay() {
+    if (isPlaying) {
+      engineRef.current?.stop();
+      setIsPlaying(false);
+      setTick(null);
+      return;
+    }
+
+    if (!engineRef.current) {
+      engineRef.current = createMetronomeEngine();
+    }
+
+    const result = engineRef.current.start(currentConfig, {
+      onTick: (nextTick) => {
+        if (mountedRef.current) {
+          setTick(nextTick);
+        }
+      },
+      onBpmChange: (nextBpm) => {
+        if (mountedRef.current) {
+          setBpm(nextBpm);
+          setBpmDraft(String(nextBpm));
+        }
+      },
+      onStop: () => {
+        if (mountedRef.current) {
+          setIsPlaying(false);
+          setTick(null);
+        }
+      },
+      onError: (errMessage) => {
+        if (mountedRef.current) {
+          setAudioError(errMessage);
+          setIsPlaying(false);
+          setTick(null);
+        }
+      },
+    });
+
+    if (result.ok) {
+      setAudioError(null);
+      setIsPlaying(true);
+    } else {
+      setAudioError(result.error ?? 'Web Audio metronome unavailable.');
+      setIsPlaying(false);
+      setTick(null);
+    }
+  }
+
+  function handleTapTempo() {
+    const res = recordTapTempo(tapTimestampsRef.current, Date.now());
+    tapTimestampsRef.current = res.timestamps;
+    if (res.bpm !== null) {
+      applyBpm(res.bpm);
+    }
+  }
+
+  function commitBpmDraft() {
+    const next = clampInt(bpmDraft, bpm, MIN_METRONOME_BPM, MAX_METRONOME_BPM);
+    applyBpm(next);
+  }
+
+  function commitLadderStep() {
+    const next = clampInt(ladderStepDraft, autoLadder.stepBpm, 1, 50);
+    setLadderStepDraft(String(next));
+    setAutoLadder((prev) => ({ ...prev, stepBpm: next }));
+  }
+
+  function commitLadderBars() {
+    const next = clampInt(ladderBarsDraft, autoLadder.everyBars, 1, 64);
+    setLadderBarsDraft(String(next));
+    setAutoLadder((prev) => ({ ...prev, everyBars: next }));
+  }
+
+  function commitLadderMax() {
+    const next = clampInt(ladderMaxDraft, autoLadder.maxBpm, MIN_METRONOME_BPM, MAX_METRONOME_BPM);
+    setLadderMaxDraft(String(next));
+    setAutoLadder((prev) => ({ ...prev, maxBpm: next }));
+  }
+
+  function commitGapOn() {
+    const next = clampInt(gapOnDraft, gapClick.barsOn, 1, 16);
+    setGapOnDraft(String(next));
+    setGapClick((prev) => ({ ...prev, barsOn: next }));
+  }
+
+  function commitGapMute() {
+    const next = clampInt(gapMuteDraft, gapClick.barsMute, 1, 16);
+    setGapMuteDraft(String(next));
+    setGapClick((prev) => ({ ...prev, barsMute: next }));
+  }
+
+  const isMutedBar = Boolean(isPlaying && tick?.isMutedBar);
+
+  return (
+    <div className="metronome-layout" data-testid="metronome-view">
+      <div className="metronome-shell">
+        <div className="metronome-header-row">
+          <div>
+            <span className="eyebrow">Web Audio Lookahead Clock · Offline Ready</span>
+            <h1>Precision Metronome</h1>
+          </div>
+
+          <div className="metronome-status-pills">
+            <span className="bar-counter-pill" data-testid="metronome-bar-counter">
+              Bar {isPlaying && tick ? tick.barIndex + 1 : 1}
+            </span>
+            {isMutedBar && (
+              <span className="gap-muted-badge" data-testid="gap-muted-badge">
+                <VolumeX size={15} aria-hidden="true" />
+                <span>MUTED BAR (GAP)</span>
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* High-Visibility 4-Beat Visual Flasher */}
+        <div
+          className={`beat-flasher-stage ${isMutedBar ? 'is-muted-bar' : ''}`}
+          role="status"
+          aria-live="off"
+          aria-label="Visual beat flasher"
+          data-testid="metronome-beat-flasher"
+        >
+          {BEATS.map((beatNum) => {
+            const active = isPlaying && tick?.beat === beatNum;
+            const isSub = active && tick !== null && tick.subIndex > 0;
+            return (
+              <div
+                key={beatNum}
+                data-beat={beatNum}
+                data-active={active ? 'true' : 'false'}
+                className={`beat-pad ${beatNum === 1 ? 'is-downbeat-pad' : ''} ${active ? 'is-lit' : ''} ${isSub ? 'is-sub-lit' : ''} ${isMutedBar && active ? 'is-gap-lit' : ''}`}
+              >
+                <span className="beat-pad-number">{beatNum}</span>
+                <span className="beat-pad-label">{beatNum === 1 ? 'ACCENT' : 'BEAT'}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Primary BPM Readout & Nudge Controls */}
+        <div className="metronome-tempo-panel">
+          <div className="metronome-bpm-display">
+            <span className="bpm-giant" data-testid="metronome-bpm-readout">
+              {bpm}
+            </span>
+            <span className="bpm-unit">BPM</span>
+          </div>
+
+          <div className="metronome-bpm-controls" role="group" aria-label="Adjust BPM">
+            <button
+              type="button"
+              className="pill-btn bpm-nudge-btn"
+              onClick={() => applyBpm(bpm - 5)}
+            >
+              -5
+            </button>
+            <button
+              type="button"
+              className="pill-btn bpm-nudge-btn"
+              onClick={() => applyBpm(bpm - 1)}
+            >
+              -1
+            </button>
+            <input
+              type="number"
+              className="text-input metronome-bpm-input"
+              aria-label="Metronome BPM"
+              min={MIN_METRONOME_BPM}
+              max={MAX_METRONOME_BPM}
+              value={bpmDraft}
+              onChange={(e) => setBpmDraft(e.target.value)}
+              onBlur={commitBpmDraft}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  commitBpmDraft();
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="pill-btn bpm-nudge-btn"
+              onClick={() => applyBpm(bpm + 1)}
+            >
+              +1
+            </button>
+            <button
+              type="button"
+              className="pill-btn bpm-nudge-btn"
+              onClick={() => applyBpm(bpm + 5)}
+            >
+              +5
+            </button>
+          </div>
+        </div>
+
+        {/* Large >= 48px Transport & Tap Tempo Controls */}
+        <div className="metronome-primary-actions">
+          <button
+            type="button"
+            className={`metronome-transport-btn ${isPlaying ? 'is-running' : ''}`}
+            aria-pressed={isPlaying}
+            onClick={handleTogglePlay}
+          >
+            {isPlaying ? <Square size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
+            <span>{isPlaying ? 'Stop Metronome' : 'Start Metronome'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="metronome-tap-btn"
+            onClick={handleTapTempo}
+          >
+            <Hand size={20} aria-hidden="true" />
+            <span>Tap Tempo</span>
+          </button>
+        </div>
+
+        {audioError && (
+          <div className="form-error metronome-error" role="alert">
+            {audioError}
+          </div>
+        )}
+
+        {/* Subdivision Selector */}
+        <div className="metronome-subdivision-row">
+          <span className="metronome-section-label">Subdivision</span>
+          <div className="control-cluster" role="group" aria-label="Metronome subdivision">
+            {SUBDIVISIONS.map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                className={`pill-btn subdivision-pill ${subdivision === sub.id ? 'is-active' : ''}`}
+                aria-pressed={subdivision === sub.id}
+                onClick={() => setSubdivision(sub.id)}
+              >
+                {sub.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Auto-Ladder & Gap Click Mode Cards */}
+        <div className="metronome-features">
+          <section className="feature-tile mode-card" aria-label="Auto-Ladder Mode">
+            <div className="mode-card-header">
+              <div className="mode-card-title">
+                <TrendingUp size={17} aria-hidden="true" className="mode-icon-amber" />
+                <strong>Auto-Ladder</strong>
+              </div>
+              <button
+                type="button"
+                className={`pill-btn mode-toggle-btn ${autoLadder.enabled ? 'is-active' : ''}`}
+                aria-pressed={autoLadder.enabled}
+                onClick={() => setAutoLadder((prev) => ({ ...prev, enabled: !prev.enabled }))}
+              >
+                {autoLadder.enabled ? 'Auto-Ladder On' : 'Auto-Ladder Off'}
+              </button>
+            </div>
+            <p className="mode-card-hint">
+              Automatically step tempo up by +{autoLadder.stepBpm} BPM every {autoLadder.everyBars}{' '}
+              {autoLadder.everyBars === 1 ? 'bar' : 'bars'} up to {autoLadder.maxBpm} BPM.
+            </p>
+            <div className="mode-inputs-grid">
+              <label className="form-field">
+                <span>+X BPM</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={50}
+                  className="text-input"
+                  aria-label="Auto-Ladder step BPM"
+                  value={ladderStepDraft}
+                  onChange={(e) => setLadderStepDraft(e.target.value)}
+                  onBlur={commitLadderStep}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      commitLadderStep();
+                    }
+                  }}
+                />
+              </label>
+              <label className="form-field">
+                <span>Every N bars</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={64}
+                  className="text-input"
+                  aria-label="Auto-Ladder every N bars"
+                  value={ladderBarsDraft}
+                  onChange={(e) => setLadderBarsDraft(e.target.value)}
+                  onBlur={commitLadderBars}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      commitLadderBars();
+                    }
+                  }}
+                />
+              </label>
+              <label className="form-field">
+                <span>Cap BPM</span>
+                <input
+                  type="number"
+                  min={MIN_METRONOME_BPM}
+                  max={MAX_METRONOME_BPM}
+                  className="text-input"
+                  aria-label="Auto-Ladder cap BPM"
+                  value={ladderMaxDraft}
+                  onChange={(e) => setLadderMaxDraft(e.target.value)}
+                  onBlur={commitLadderMax}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      commitLadderMax();
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </section>
+
+          <section className="feature-tile mode-card" aria-label="Gap Click Mode">
+            <div className="mode-card-header">
+              <div className="mode-card-title">
+                <VolumeX size={17} aria-hidden="true" className="mode-icon-sky" />
+                <strong>Gap Click</strong>
+              </div>
+              <button
+                type="button"
+                className={`pill-btn mode-toggle-btn ${gapClick.enabled ? 'is-active' : ''}`}
+                aria-pressed={gapClick.enabled}
+                onClick={() => setGapClick((prev) => ({ ...prev, enabled: !prev.enabled }))}
+              >
+                {gapClick.enabled ? 'Gap Click On' : 'Gap Click Off'}
+              </button>
+            </div>
+            <p className="mode-card-hint">
+              Play {gapClick.barsOn} {gapClick.barsOn === 1 ? 'bar' : 'bars'} ON, then mute{' '}
+              {gapClick.barsMute} {gapClick.barsMute === 1 ? 'bar' : 'bars'} while visual beat pads stay lit.
+            </p>
+            <div className="mode-inputs-grid mode-inputs-two">
+              <label className="form-field">
+                <span>Bars ON</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={16}
+                  className="text-input"
+                  aria-label="Gap Click bars on"
+                  value={gapOnDraft}
+                  onChange={(e) => setGapOnDraft(e.target.value)}
+                  onBlur={commitGapOn}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      commitGapOn();
+                    }
+                  }}
+                />
+              </label>
+              <label className="form-field">
+                <span>Bars MUTE</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={16}
+                  className="text-input"
+                  aria-label="Gap Click bars mute"
+                  value={gapMuteDraft}
+                  onChange={(e) => setGapMuteDraft(e.target.value)}
+                  onBlur={commitGapMute}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      commitGapMute();
+                    }
+                  }}
+                />
+              </label>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

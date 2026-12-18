@@ -29,6 +29,7 @@ import {
 import { createEmptyPattern } from '../domain/drumNotation';
 import { computeSongMastery, ensureHotspotSm2 } from '../domain/practiceEngine';
 import { useDialog } from '../hooks/useDialog';
+import { CompactMetronomeBar } from './CompactMetronomeBar';
 import { DrumNotationEditor } from './DrumNotationEditor';
 import { MasteryGatesPanel } from './MasteryGatesPanel';
 import { SectionScreenshots } from './SectionScreenshots';
@@ -327,6 +328,11 @@ export function SongStudio({
           onMarkStart={handleMarkStart}
           onMarkEnd={handleMarkEnd}
           onDurationDetected={setVideoDurationSec}
+        />
+
+        <CompactMetronomeBar
+          syncedBpm={selectedSection?.workingBpm || song.bpm}
+          contextLabel={selectedSection ? selectedSection.name : song.title}
         />
 
         {selectedSection && (
