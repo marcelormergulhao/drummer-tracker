@@ -1,0 +1,157 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+
+const EVIDENCE_DIR = 'docs/pr-evidence/issue-5';
+
+function shouldUpdateEvidence(): boolean {
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  return env?.UPDATE_PR_EVIDENCE === '1';
+}
+
+function screenshotPath(testInfo: TestInfo, filename: string): string {
+  return shouldUpdateEvidence() ? `${EVIDENCE_DIR}/${filename}` : testInfo.outputPath(filename);
+}
+
+async function assertNoHorizontalOverflow(page: Page) {
+  const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+}
+
+async function assertMinTouchTargets(page: Page, selector: string, minSize = 44) {
+  const boxes = await page.locator(selector).evaluateAll((elements) =>
+    elements
+      .filter((el) => {
+        const style = window.getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+      })
+      .map((el) => {
+        const rect = el.getBoundingClientRect();
+        return {
+          label: el.getAttribute('aria-label') || el.textContent?.trim() || el.tagName,
+          width: rect.width,
+          height: rect.height,
+        };
+      }),
+  );
+
+  expect(boxes.length).toBeGreaterThan(0);
+  for (const box of boxes) {
+    expect(box.height, `${box.label} height should be >= ${minSize}px`).toBeGreaterThanOrEqual(minSize);
+    expect(box.width, `${box.label} width should be >= ${minSize}px`).toBeGreaterThanOrEqual(minSize);
+  }
+}
+
+test.describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 (Redmi Pad 2 1280x800)', () => {
+  test('completes 5-rep streak, preserves bestCleanBpm on miss, advances mastery gates to Mastered + Cold Recall, and persists across reload', async (
+    { page },
+    testInfo,
+  ) => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => {
+      pageErrors.push(err.message);
+    });
+
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
+
+    const nav = page.getByRole('navigation', { name: 'Primary' });
+    await nav.getByRole('button', { name: 'Songs' }).tap();
+    await page.getByRole('button', { name: 'Open Studio for Holiday' }).tap();
+    await expect(page.getByTestId('song-studio')).toBeVisible();
+
+    const ladder = page.getByTestId('tempo-ladder-card');
+    await expect(ladder).toBeVisible();
+    await expect(ladder.getByLabel('Working BPM', { exact: true })).toHaveValue('118');
+    await expect(ladder.getByLabel('Best Clean BPM', { exact: true })).toHaveValue('118');
+    await expect(ladder.getByLabel('Target BPM', { exact: true })).toHaveValue('148');
+
+    await assertNoHorizontalOverflow(page);
+    await assertMinTouchTargets(page, '.ladder-actions button', 48);
+    await assertMinTouchTargets(page, '.step-toggle-group button, .sm2-rating-row button, .gate-checkbox-label', 44);
+
+    // Tap Clean Rep (+1) 5 times -> steps up 118 -> 123, enrolls SM-2
+    const cleanBtn = ladder.getByRole('button', { name: /Clean Rep/i });
+    for (let i = 0; i < 5; i += 1) {
+      await cleanBtn.tap();
+    }
+    await expect(ladder.getByLabel('Working BPM', { exact: true })).toHaveValue('123');
+    await expect(ladder.getByText(/5\/5 clean! Stepped up to 123 BPM/i)).toBeVisible();
+
+    // Tap 5 more clean reps at 123 -> bestCleanBpm updates to 123, workingBpm steps to 128
+    for (let i = 0; i < 5; i += 1) {
+      await cleanBtn.tap();
+    }
+    await expect(ladder.getByLabel('Best Clean BPM', { exact: true })).toHaveValue('123');
+    await expect(ladder.getByLabel('Working BPM', { exact: true })).toHaveValue('128');
+
+    // Add 3 clean reps so visual streak pips look lively in screenshot
+    for (let i = 0; i < 3; i += 1) {
+      await cleanBtn.tap();
+    }
+    await expect(ladder.getByText('3 / 5')).toBeVisible();
+
+    await ladder.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: screenshotPath(testInfo, 'tempo-ladder.png') });
+
+    // Tap Missed (-5 BPM) -> workingBpm drops 128 -> 123, streak resets 0/5, bestCleanBpm stays 123
+    await ladder.getByRole('button', { name: /Missed/i }).tap();
+    await expect(ladder.getByLabel('Working BPM', { exact: true })).toHaveValue('123');
+    await expect(ladder.getByLabel('Best Clean BPM', { exact: true })).toHaveValue('123');
+    await expect(ladder.getByText('0 / 5')).toBeVisible();
+
+    // Check L3, L4, L5 Mastery Gates -> promotes song to Mastered + enrolls 14-day Cold Recall SM-2
+    const gatesPanel = page.getByTestId('mastery-gates-panel');
+    await expect(gatesPanel.getByTestId('mastery-level-badge')).toHaveText('L1');
+
+    await gatesPanel.getByText('L3 · Full Play-Along').tap();
+    await gatesPanel.getByText('L4 · Drumless Lock').tap();
+    await gatesPanel.getByText('L5 · Cold Recall (14d)').tap();
+
+    await expect(page.getByLabel('Status for Holiday')).toHaveValue('mastered');
+    const coldRecallBox = gatesPanel.getByTestId('cold-recall-sm2-box');
+    await expect(coldRecallBox).toBeVisible();
+    await expect(coldRecallBox).toContainText('14d interval');
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await assertNoHorizontalOverflow(page);
+    await page.screenshot({ path: screenshotPath(testInfo, 'mastery-gates.png') });
+
+    // Return to Songs shelf and verify computed mastery badges + Mastered grouping
+    await page.getByRole('button', { name: /Back to Songs/i }).tap();
+    await expect(page.getByRole('heading', { name: 'Repertoire Shelf' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Mastered/i })).toBeVisible();
+
+    const badges = page.getByTestId('song-mastery-badge');
+    await expect(badges).toHaveCount(2);
+    await assertNoHorizontalOverflow(page);
+    await page.screenshot({ path: screenshotPath(testInfo, 'songs-mastery-badges.png') });
+
+    // Reload page and confirm all Tempo Ladder, Mastery Gates & SM-2 state persisted in IndexedDB
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await nav.getByRole('button', { name: 'Songs' }).tap();
+    await page.getByRole('button', { name: 'Open Studio for Holiday' }).tap();
+
+    const reloadedLadder = page.getByTestId('tempo-ladder-card');
+    await expect(reloadedLadder.getByLabel('Working BPM', { exact: true })).toHaveValue('123');
+    await expect(reloadedLadder.getByLabel('Best Clean BPM', { exact: true })).toHaveValue('123');
+    await expect(reloadedLadder.getByText('0 / 5')).toBeVisible();
+    await expect(reloadedLadder.getByTestId('hotspot-sm2-box')).toContainText('1d interval');
+
+    const reloadedGates = page.getByTestId('mastery-gates-panel');
+    await expect(page.getByLabel('Status for Holiday')).toHaveValue('mastered');
+    await expect(reloadedGates.getByLabel(/L3 · Full Play-Along/i)).toBeChecked();
+    await expect(reloadedGates.getByLabel(/L4 · Drumless Lock/i)).toBeChecked();
+    await expect(reloadedGates.getByLabel(/L5 · Cold Recall/i)).toBeChecked();
+    await expect(reloadedGates.getByTestId('cold-recall-sm2-box')).toContainText('14d interval');
+
+    await assertNoHorizontalOverflow(page);
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+});

@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { Flame, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import type { Feeder, Section, Song, SongStatus } from '../domain/types';
-import type { SectionPatch } from '../storage/db';
+import type { SectionPatch, SongPatch } from '../storage/db';
+import { computeSongMastery } from '../domain/practiceEngine';
 import { collectTechniqueTags } from '../domain/songStudio';
 import { useDialog } from '../hooks/useDialog';
 import { SongFormModal, type SongFormValues } from './SongFormModal';
@@ -22,6 +23,7 @@ interface SongsViewProps {
   isOnline: boolean;
   onSelectSong: (songId: string | null) => void;
   onSaveSong: (song: Song) => Promise<boolean>;
+  onPatchSong: (songId: string, patch: SongPatch) => Promise<boolean>;
   onDeleteSong: (songId: string) => Promise<boolean>;
   onChangeSongStatus: (songId: string, status: SongStatus) => Promise<boolean>;
   onPutSection: (section: Section) => Promise<boolean>;
@@ -38,6 +40,7 @@ export function SongsView({
   isOnline,
   onSelectSong,
   onSaveSong,
+  onPatchSong,
   onDeleteSong,
   onChangeSongStatus,
   onPutSection,
@@ -135,6 +138,7 @@ export function SongsView({
           onDeleteSong={() => setDeletingSong(selectedSong)}
           onChangeStatus={(next) => onChangeSongStatus(selectedSong.id, next)}
           onUpdateSong={onSaveSong}
+          onPatchSong={(patch) => onPatchSong(selectedSong.id, patch)}
           onPutSection={onPutSection}
           onPatchSection={onPatchSection}
           onPutSections={onPutSections}
@@ -174,6 +178,7 @@ export function SongsView({
                     {groupSongs.map((song) => {
                       const songSections = sections.filter((sec) => sec.songId === song.id);
                       const hotspotCount = songSections.filter((sec) => sec.isHotspot).length;
+                      const mastery = computeSongMastery(song, songSections);
                       return (
                         <article key={song.id} className={`song-card status-${song.status}`}>
                           <div className="song-card-header">
@@ -187,6 +192,13 @@ export function SongsView({
                             </button>
 
                             <div className="song-badges">
+                              <span
+                                className={`mastery-badge mastery-level-${mastery.level}`}
+                                data-testid="song-mastery-badge"
+                                title={`Mastery ${mastery.label} · ${mastery.decodedCount}/${mastery.gateSectionCount} decoded · ${mastery.atSpeedCount}/${mastery.gateSectionCount} at speed`}
+                              >
+                                {mastery.label}
+                              </span>
                               <span className="bpm-chip">{song.bpm} BPM</span>
                               <select
                                 className="select-input status-select"
@@ -206,7 +218,11 @@ export function SongsView({
 
                           <p className="song-summary">
                             {songSections.length} sections · {hotspotCount} hotspots
-                            {song.youtubeUrl ? ' · YouTube linked' : ' · Offline-ready'}
+                            {(song.l4Drumless || song.l5ColdRecall) && song.sm2
+                              ? ` · Cold Recall due ${song.sm2.dueDate}`
+                              : song.youtubeUrl
+                                ? ' · YouTube linked'
+                                : ' · Offline-ready'}
                           </p>
 
                           {songSections.length > 0 && (

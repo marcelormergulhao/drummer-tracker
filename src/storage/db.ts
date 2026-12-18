@@ -44,6 +44,7 @@ export interface StoreSnapshot {
   practiceLogs: PracticeLog[];
 }
 
+export type SongPatch = Partial<Omit<Song, 'id'>> | ((current: Song) => Song);
 export type SectionPatch = Partial<Omit<Section, 'id' | 'songId'>> | ((current: Section) => Section);
 export type FeederPatch = Partial<Omit<Feeder, 'id'>> | ((current: Feeder) => Feeder);
 
@@ -52,6 +53,7 @@ export interface DrummerRepository {
   getSnapshot(): Promise<StoreSnapshot>;
   getAllSongs(): Promise<Song[]>;
   putSong(song: Song): Promise<void>;
+  patchSong(songId: string, patch: SongPatch): Promise<Song | null>;
   setSongStatus(songId: string, nextStatus: SongStatus): Promise<Song[]>;
   deleteSong(songId: string): Promise<void>;
   getAllSections(): Promise<Section[]>;
@@ -186,6 +188,47 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
         }
       }
       await tx.done;
+    },
+
+    async patchSong(songId, patch) {
+      const db = await getDb();
+      const tx = db.transaction(['songs', 'sections'], 'readwrite');
+      const songStore = tx.objectStore('songs');
+      const current = await songStore.get(songId);
+      if (!current) {
+        await tx.done;
+        return null;
+      }
+
+      const now = new Date().toISOString();
+      const updated: Song =
+        typeof patch === 'function'
+          ? { ...patch(current), id: current.id, updatedAt: now }
+          : { ...current, ...patch, id: current.id, updatedAt: now };
+
+      if (updated.status === 'active') {
+        const [allSongs, allSections] = await Promise.all([
+          songStore.getAll(),
+          tx.objectStore('sections').getAll(),
+        ]);
+        const sectionsBySong: Record<string, Section[]> = {};
+        for (const sec of allSections) {
+          (sectionsBySong[sec.songId] ??= []).push(sec);
+        }
+        const merged = allSongs.map((s) => (s.id === songId ? updated : s));
+        const transitioned = resolveStatusTransition(merged, sectionsBySong, songId, 'active', now);
+        for (const item of transitioned) {
+          const prev = allSongs.find((s) => s.id === item.id);
+          if (item.id === songId || !prev || prev.status !== item.status) {
+            await songStore.put(item);
+          }
+        }
+      } else {
+        await songStore.put(updated);
+      }
+
+      await tx.done;
+      return updated;
     },
 
     async setSongStatus(songId, nextStatus) {
