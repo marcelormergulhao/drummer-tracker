@@ -42,18 +42,34 @@ function main() {
   }
 
   const cmd = String(payload?.toolCall?.args?.CommandLine || '');
-  if (!/\bgh\s+pr\s+(create|edit)\b/i.test(cmd)) {
+  const match = cmd.match(/\bgh\s+pr\s+(create|edit)\b/i);
+  if (!match) {
     return allow();
   }
 
   const repoRoot = payload?.cwd || path.resolve(__dirname, '..', '..');
+  const currentBranch = git(['rev-parse', '--abbrev-ref', 'HEAD'], repoRoot);
+  const headFlag = cmd.match(/--head\s+["']?([^\s"']+)["']?/i)?.[1] || '';
+  const baseFlag = cmd.match(/--base\s+["']?([^\s"']+)["']?/i)?.[1] || 'main';
+
+  // Allow PR operations explicitly targeting a different branch (e.g. stacked base updates or worktree branches).
+  if (headFlag && currentBranch && headFlag !== currentBranch) {
+    return allow();
+  }
+  if (match[1].toLowerCase() === 'edit' && /\bgh\s+pr\s+edit\s+\d+\b/i.test(cmd) && /--base\b/i.test(cmd)) {
+    return allow();
+  }
+
   const headSha = git(['rev-parse', 'HEAD'], repoRoot);
   if (!headSha) return allow();
 
   // Only enforce when architecture-tracked paths differ from base or have uncommitted edits.
   const dirty = git(['status', '--porcelain', '--', 'src', 'e2e', 'docs/architecture'], repoRoot);
-  const diffFromMain = git(['diff', '--name-only', 'main...HEAD', '--', 'src', 'e2e', 'docs/architecture'], repoRoot);
-  if (!dirty && !diffFromMain) {
+  const diffFromBase = git(
+    ['diff', '--name-only', `${baseFlag}...HEAD`, '--', 'src', 'e2e', 'docs/architecture'],
+    repoRoot,
+  );
+  if (!dirty && !diffFromBase) {
     return allow();
   }
 
