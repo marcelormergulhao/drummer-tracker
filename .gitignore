@@ -1,0 +1,13 @@
+# Dependencies & build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local agent/graph caches
+graphify-out/
+
+# Environment & OS files
+.env
+.env.local
+.DS_Store
+Thumbs.db
