@@ -95,4 +95,100 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(after.feeders).toHaveLength(5);
     expect(after.feeders.some((f) => f.id === firstFeeder.id)).toBe(false);
   });
+
+  it('enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)', async () => {
+    const dbName = `drummer-tracker-test-active-${Math.random().toString(36).slice(2)}`;
+    const first = createRepository(dbName);
+    openRepos.push(first);
+    await first.init();
+
+    // Seeded: Holiday (active, practiced bestCleanBpm > 0), Locked Out of Heaven (backlog, unstarted bestCleanBpm === 0)
+    await first.setSongStatus('song-locked-out-of-heaven', 'active');
+
+    let snap = await first.getSnapshot();
+    expect(snap.songs.filter((s) => s.status === 'active')).toHaveLength(1);
+    expect(snap.songs.find((s) => s.id === 'song-locked-out-of-heaven')?.status).toBe('active');
+    expect(snap.songs.find((s) => s.id === 'song-holiday')?.status).toBe('review');
+
+    // Now switch back to Holiday: Locked Out of Heaven has bestCleanBpm === 0 -> demotes to backlog
+    await first.setSongStatus('song-holiday', 'active');
+    await first.close();
+
+    const second = createRepository(dbName);
+    openRepos.push(second);
+    await second.init();
+    snap = await second.getSnapshot();
+
+    expect(snap.songs.filter((s) => s.status === 'active')).toHaveLength(1);
+    expect(snap.songs.find((s) => s.id === 'song-holiday')?.status).toBe('active');
+    expect(snap.songs.find((s) => s.id === 'song-locked-out-of-heaven')?.status).toBe('backlog');
+  });
+
+  it('supports batch putSections for chapter import/reordering and cascades deleteSong', async () => {
+    const repo = makeRepo('batch-sections');
+    await repo.init();
+
+    const customSong = {
+      id: 'song-custom',
+      title: 'Everlong',
+      artist: 'Foo Fighters',
+      bpm: 158,
+      status: 'active' as const,
+      externalLinks: {},
+      l3PlayAlong: false,
+      l4Drumless: false,
+      l5ColdRecall: false,
+      updatedAt: '2026-03-01T00:00:00.000Z',
+    };
+    // Creating an active song via putSong should also demote Holiday to review
+    await repo.putSong(customSong);
+
+    const sections = [
+      {
+        id: 'sec-e2',
+        songId: 'song-custom',
+        name: 'Chorus',
+        order: 2,
+        startSec: 30,
+        endSec: 60,
+        targetBpm: 158,
+        workingBpm: 120,
+        bestCleanBpm: 0,
+        streak: 0,
+        stepBpm: 5 as const,
+        isHotspot: true,
+        tags: ['16th Stamina'],
+        screenshots: [],
+        updatedAt: '2026-03-01T00:00:00.000Z',
+      },
+      {
+        id: 'sec-e1',
+        songId: 'song-custom',
+        name: 'Intro',
+        order: 1,
+        startSec: 0,
+        endSec: 30,
+        targetBpm: 158,
+        workingBpm: 120,
+        bestCleanBpm: 0,
+        streak: 0,
+        stepBpm: 5 as const,
+        isHotspot: false,
+        tags: [],
+        screenshots: [],
+        updatedAt: '2026-03-01T00:00:00.000Z',
+      },
+    ];
+    await repo.putSections(sections);
+
+    const snap = await repo.getSnapshot();
+    expect(snap.songs.filter((s) => s.status === 'active').map((s) => s.id)).toEqual(['song-custom']);
+    expect(snap.songs.find((s) => s.id === 'song-holiday')?.status).toBe('review');
+
+    const customSections = await repo.getSectionsBySong('song-custom');
+    expect(customSections.map((s) => s.name)).toEqual(['Intro', 'Chorus']);
+
+    await repo.deleteSong('song-custom');
+    expect(await repo.getSectionsBySong('song-custom')).toHaveLength(0);
+  });
 });

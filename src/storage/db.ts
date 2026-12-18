@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Feeder, PracticeLog, Section, Song } from '../domain/types';
+import type { Feeder, PracticeLog, Section, Song, SongStatus } from '../domain/types';
+import { resolveStatusTransition } from '../domain/songStudio';
 import { createStarterSeed } from './seedData';
 
 const DEFAULT_DB_NAME = 'drummer-tracker';
@@ -48,10 +49,12 @@ export interface DrummerRepository {
   getSnapshot(): Promise<StoreSnapshot>;
   getAllSongs(): Promise<Song[]>;
   putSong(song: Song): Promise<void>;
+  setSongStatus(songId: string, nextStatus: SongStatus): Promise<Song[]>;
   deleteSong(songId: string): Promise<void>;
   getAllSections(): Promise<Section[]>;
   getSectionsBySong(songId: string): Promise<Section[]>;
   putSection(section: Section): Promise<void>;
+  putSections(sections: Section[]): Promise<void>;
   deleteSection(sectionId: string): Promise<void>;
   getAllFeeders(): Promise<Feeder[]>;
   putFeeder(feeder: Feeder): Promise<void>;
@@ -148,7 +151,61 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async putSong(song) {
       const db = await getDb();
-      await db.put('songs', song);
+      if (song.status !== 'active') {
+        await db.put('songs', song);
+        return;
+      }
+
+      const tx = db.transaction(['songs', 'sections'], 'readwrite');
+      const songStore = tx.objectStore('songs');
+      const [allSongs, allSections] = await Promise.all([
+        songStore.getAll(),
+        tx.objectStore('sections').getAll(),
+      ]);
+
+      const sectionsBySong: Record<string, Section[]> = {};
+      for (const sec of allSections) {
+        (sectionsBySong[sec.songId] ??= []).push(sec);
+      }
+
+      const existingIds = new Set(allSongs.map((s) => s.id));
+      const merged = existingIds.has(song.id)
+        ? allSongs.map((s) => (s.id === song.id ? song : s))
+        : [...allSongs, song];
+
+      const transitioned = resolveStatusTransition(merged, sectionsBySong, song.id, 'active', song.updatedAt);
+      for (const item of transitioned) {
+        const prev = allSongs.find((s) => s.id === item.id);
+        if (item.id === song.id || !prev || prev.status !== item.status) {
+          await songStore.put(item);
+        }
+      }
+      await tx.done;
+    },
+
+    async setSongStatus(songId, nextStatus) {
+      const db = await getDb();
+      const tx = db.transaction(['songs', 'sections'], 'readwrite');
+      const songStore = tx.objectStore('songs');
+      const [allSongs, allSections] = await Promise.all([
+        songStore.getAll(),
+        tx.objectStore('sections').getAll(),
+      ]);
+
+      const sectionsBySong: Record<string, Section[]> = {};
+      for (const sec of allSections) {
+        (sectionsBySong[sec.songId] ??= []).push(sec);
+      }
+
+      const transitioned = resolveStatusTransition(allSongs, sectionsBySong, songId, nextStatus);
+      for (const item of transitioned) {
+        const prev = allSongs.find((s) => s.id === item.id);
+        if (!prev || prev.status !== item.status) {
+          await songStore.put(item);
+        }
+      }
+      await tx.done;
+      return transitioned;
     },
 
     async deleteSong(songId) {
@@ -178,6 +235,16 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
     async putSection(section) {
       const db = await getDb();
       await db.put('sections', section);
+    },
+
+    async putSections(sections) {
+      if (sections.length === 0) return;
+      const db = await getDb();
+      const tx = db.transaction('sections', 'readwrite');
+      for (const section of sections) {
+        await tx.store.put(section);
+      }
+      await tx.done;
     },
 
     async deleteSection(sectionId) {
