@@ -159,6 +159,12 @@ export function DrumNotationEditor({
           setActiveStep(null);
         }
       },
+      () => {
+        if (mountedRef.current) {
+          setIsPlaying(false);
+          setActiveStep(null);
+        }
+      },
     );
 
     if (result.ok) {
