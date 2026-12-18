@@ -6,8 +6,8 @@ import { useDialog } from '../hooks/useDialog';
 
 interface SectionScreenshotsProps {
   screenshots: ScreenshotAttachment[];
-  onAdd: (attachments: ScreenshotAttachment[]) => Promise<void> | void;
-  onRemove: (attachmentId: string) => Promise<void> | void;
+  onAdd: (attachments: ScreenshotAttachment[]) => Promise<boolean> | boolean | void;
+  onRemove: (attachmentId: string) => Promise<boolean> | boolean | void;
 }
 
 export function SectionScreenshots({ screenshots, onAdd, onRemove }: SectionScreenshotsProps) {
@@ -45,7 +45,10 @@ export function SectionScreenshots({ screenshots, onAdd, onRemove }: SectionScre
       }
 
       if (created.length > 0) {
-        await onAdd(created);
+        const saved = await onAdd(created);
+        if (saved === false) {
+          errors.push('Could not save chart screenshot to local storage.');
+        }
       }
       if (errors.length > 0) {
         setError(errors.join(' '));
@@ -117,7 +120,13 @@ export function SectionScreenshots({ screenshots, onAdd, onRemove }: SectionScre
                   type="button"
                   className="icon-button icon-button-danger"
                   aria-label={`Remove screenshot ${shot.name}`}
-                  onClick={() => void onRemove(shot.id)}
+                  onClick={() => {
+                    void Promise.resolve(onRemove(shot.id)).then((removed) => {
+                      if (removed === false) {
+                        setError('Could not remove chart screenshot from local storage.');
+                      }
+                    });
+                  }}
                 >
                   <Trash2 size={16} aria-hidden="true" />
                 </button>

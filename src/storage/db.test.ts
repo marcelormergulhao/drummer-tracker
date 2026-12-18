@@ -214,4 +214,22 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(intro.tags).toContain('Ghost Notes');
     expect(intro.isHotspot).toBe(false);
   });
+
+  it('merges concurrent patchFeeder writes transactionally without lost updates', async () => {
+    const repo = makeRepo('patch-feeder-concurrent');
+    await repo.init();
+
+    await Promise.all([
+      repo.patchFeeder('feeder-moeller-stamina', { name: 'Moeller Stamina Pro' }),
+      repo.patchFeeder('feeder-moeller-stamina', (cur) => ({
+        ...cur,
+        defaultBpm: 136,
+      })),
+    ]);
+
+    const feeders = await repo.getAllFeeders();
+    const updated = feeders.find((f) => f.id === 'feeder-moeller-stamina')!;
+    expect(updated.name).toBe('Moeller Stamina Pro');
+    expect(updated.defaultBpm).toBe(136);
+  });
 });

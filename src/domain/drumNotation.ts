@@ -23,10 +23,6 @@ export const DRUM_VOICES: readonly DrumVoiceSpec[] = [
   { id: 'kick', label: 'Kick', shortLabel: 'BD', group: 'kick', shape: 'oval', layer: 'lower', staffSlot: 7 },
 ] as const;
 
-export const VOICE_SPEC_MAP: Record<DrumVoice, DrumVoiceSpec> = Object.fromEntries(
-  DRUM_VOICES.map((spec) => [spec.id, spec]),
-) as Record<DrumVoice, DrumVoiceSpec>;
-
 export function getStepsPerBeat(subdivision: DrumSubdivision): number {
   return subdivision === 'triplet' ? 3 : 4;
 }
@@ -79,15 +75,16 @@ const HIT_PRIORITY: Record<DrumHit, number> = {
   accent: 4,
 };
 
-function remapRow(
-  source: (DrumHit | null)[],
+function remapTrack<T>(
+  source: (T | null)[],
   oldBars: 1 | 2,
   oldSub: DrumSubdivision,
   newBars: 1 | 2,
   newSub: DrumSubdivision,
-): (DrumHit | null)[] {
+  shouldReplace: (existing: T, incoming: T) => boolean = () => false,
+): (T | null)[] {
   const newLength = getTotalSteps(newBars, newSub);
-  const result: (DrumHit | null)[] = Array(newLength).fill(null);
+  const result: (T | null)[] = Array(newLength).fill(null);
 
   if (oldSub === newSub) {
     const copyLen = Math.min(source.length, newLength);
@@ -103,49 +100,13 @@ function remapRow(
 
   for (let beat = 0; beat < sharedBeats; beat += 1) {
     for (let sub = 0; sub < oldPerBeat; sub += 1) {
-      const hit = source[beat * oldPerBeat + sub] ?? null;
-      if (!hit) continue;
+      const value = source[beat * oldPerBeat + sub] ?? null;
+      if (value === null) continue;
       const mappedSub = Math.min(newPerBeat - 1, Math.round((sub / oldPerBeat) * newPerBeat));
       const targetIdx = beat * newPerBeat + mappedSub;
       const existing = result[targetIdx];
-      if (!existing || HIT_PRIORITY[hit] > HIT_PRIORITY[existing]) {
-        result[targetIdx] = hit;
-      }
-    }
-  }
-  return result;
-}
-
-function remapSticking(
-  source: (StickingMark | null)[],
-  oldBars: 1 | 2,
-  oldSub: DrumSubdivision,
-  newBars: 1 | 2,
-  newSub: DrumSubdivision,
-): (StickingMark | null)[] {
-  const newLength = getTotalSteps(newBars, newSub);
-  const result: (StickingMark | null)[] = Array(newLength).fill(null);
-
-  if (oldSub === newSub) {
-    const copyLen = Math.min(source.length, newLength);
-    for (let i = 0; i < copyLen; i += 1) {
-      result[i] = source[i] ?? null;
-    }
-    return result;
-  }
-
-  const oldPerBeat = getStepsPerBeat(oldSub);
-  const newPerBeat = getStepsPerBeat(newSub);
-  const sharedBeats = Math.min(oldBars, newBars) * 4;
-
-  for (let beat = 0; beat < sharedBeats; beat += 1) {
-    for (let sub = 0; sub < oldPerBeat; sub += 1) {
-      const mark = source[beat * oldPerBeat + sub] ?? null;
-      if (!mark) continue;
-      const mappedSub = Math.min(newPerBeat - 1, Math.round((sub / oldPerBeat) * newPerBeat));
-      const targetIdx = beat * newPerBeat + mappedSub;
-      if (!result[targetIdx]) {
-        result[targetIdx] = mark;
+      if (existing === null || shouldReplace(existing, value)) {
+        result[targetIdx] = value;
       }
     }
   }
@@ -162,7 +123,14 @@ export function resizePattern(
   for (const voice of DRUM_VOICES) {
     const row = pattern.rows[voice.id];
     if (!row) continue;
-    const remapped = remapRow(row, pattern.bars, pattern.subdivision, bars, subdivision);
+    const remapped = remapTrack(
+      row,
+      pattern.bars,
+      pattern.subdivision,
+      bars,
+      subdivision,
+      (existing, incoming) => HIT_PRIORITY[incoming] > HIT_PRIORITY[existing],
+    );
     if (remapped.some((hit) => hit !== null)) {
       nextRows[voice.id] = remapped;
     }
@@ -170,7 +138,7 @@ export function resizePattern(
 
   let nextSticking: (StickingMark | null)[] | undefined;
   if (pattern.sticking && pattern.sticking.some((m) => m !== null)) {
-    const remapped = remapSticking(
+    const remapped = remapTrack(
       pattern.sticking,
       pattern.bars,
       pattern.subdivision,
@@ -316,20 +284,83 @@ export interface DrumStaffLayout {
   stickingY: number;
 }
 
-const STAFF_TOP_Y = 66;
+// Vertical tiers top-to-bottom: Triplet(12) < HighAccent(26) < OpenRing(38)/Accent(36) < UpperBeam(48) < Staff(88..144)
+const TRIPLET_BRACKET_Y = 12;
+const ACCENT_Y_STACKED = 26;
+const ACCENT_Y_NORMAL = 36;
+const OPEN_RING_Y = 38;
+const UPPER_BEAM_Y = 48;
+const UPPER_BEAM_SUB_Y = 55;
+const STAFF_TOP_Y = 88;
 const STAFF_LINE_GAP = 14; // Half-slot = 7px
-const UPPER_BEAM_Y = 26;
-const UPPER_BEAM_SUB_Y = 33;
-const LOWER_BEAM_Y = 148;
-const LOWER_BEAM_SUB_Y = 141;
-const BEAT_LABEL_Y = 168;
-const STICKING_Y = 188;
+const LOWER_BEAM_SUB_Y = 163;
+const LOWER_BEAM_Y = 170;
+const BEAT_LABEL_Y = 190;
+const STICKING_Y = 210;
 const LEFT_MARGIN = 16;
 const CLEF_X = 28;
 const TIME_SIG_X = 50;
 const FIRST_NOTE_OFFSET = 78;
 const RIGHT_PADDING = 24;
 const BAR_GAP = 22;
+
+function addLayerBeams(
+  beams: StaffBeam[],
+  steps: { sub: number; x: number }[],
+  barIndex: number,
+  beatIndex: number,
+  layer: 'upper' | 'lower',
+  subdivision: DrumSubdivision,
+  primaryY: number,
+  secondaryY: number,
+) {
+  if (steps.length < 2) return;
+
+  beams.push({
+    barIndex,
+    beatIndex,
+    layer,
+    x1: steps[0].x,
+    x2: steps[steps.length - 1].x,
+    y: primaryY,
+    level: 1,
+  });
+
+  if (subdivision !== '16th') return;
+
+  let runStart: number | null = null;
+  for (let i = 0; i < steps.length; i += 1) {
+    const cur = steps[i];
+    const next = steps[i + 1];
+    const consecutive = Boolean(next && next.sub - cur.sub === 1);
+    if (consecutive) {
+      if (runStart === null) runStart = cur.x;
+    } else if (runStart !== null) {
+      beams.push({
+        barIndex,
+        beatIndex,
+        layer,
+        x1: runStart,
+        x2: cur.x,
+        y: secondaryY,
+        level: 2,
+      });
+      runStart = null;
+    } else if (cur.sub === 1 || cur.sub === 3) {
+      // Short 16th stub beam for isolated off-beat 16ths (e.g. '1' + 'a' syncopation)
+      const stubDir = cur.sub === 3 ? -8 : 8;
+      beams.push({
+        barIndex,
+        beatIndex,
+        layer,
+        x1: Math.min(cur.x, cur.x + stubDir),
+        x2: Math.max(cur.x, cur.x + stubDir),
+        y: secondaryY,
+        level: 2,
+      });
+    }
+  }
+}
 
 export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
   const stepsPerBeat = getStepsPerBeat(pattern.subdivision);
@@ -374,7 +405,7 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
   const lastX = stepColumns[stepColumns.length - 1]?.x ?? FIRST_NOTE_OFFSET;
   const endBarX = lastX + Math.round(stepSpacing * 0.65);
   const width = endBarX + RIGHT_PADDING;
-  const height = hasSticking ? 202 : 182;
+  const height = hasSticking ? 224 : 204;
 
   const barlines: StaffBarline[] = [{ x: LEFT_MARGIN, kind: 'start' }];
   if (pattern.bars === 2) {
@@ -389,7 +420,6 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
   const beams: StaffBeam[] = [];
   const tripletBrackets: StaffTripletBracket[] = [];
 
-  // Track active upper/lower stem positions per step for beat beaming
   const upperStepStem = new Map<number, { x: number; lowestY: number }>();
   const lowerStepStem = new Map<number, { x: number; y: number }>();
 
@@ -415,9 +445,9 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
         y,
         shape: spec.shape,
         ledgerLine: Boolean(spec.ledgerLine),
-        openRing: isOpen ? { x: col.x, y: UPPER_BEAM_Y - 10 } : undefined,
+        openRing: isOpen ? { x: col.x, y: OPEN_RING_Y } : undefined,
         accent: isAccent
-          ? { x: col.x, y: hasOpenHiHat ? UPPER_BEAM_Y - 20 : UPPER_BEAM_Y - 11 }
+          ? { x: col.x, y: hasOpenHiHat ? ACCENT_Y_STACKED : ACCENT_Y_NORMAL }
           : undefined,
         ghost: isGhost,
       });
@@ -450,100 +480,43 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
     }
   }
 
-  // Group stems into beat beams (and triplet brackets)
   const totalBeats = pattern.bars * 4;
   for (let globalBeat = 0; globalBeat < totalBeats; globalBeat += 1) {
     const barIndex = Math.floor(globalBeat / 4);
     const beatIndex = globalBeat % 4;
     const beatStartStep = globalBeat * stepsPerBeat;
 
-    const upperSteps: { step: number; sub: number; x: number }[] = [];
-    const lowerSteps: { step: number; sub: number; x: number }[] = [];
+    const upperSteps: { sub: number; x: number }[] = [];
+    const lowerSteps: { sub: number; x: number }[] = [];
 
     for (let sub = 0; sub < stepsPerBeat; sub += 1) {
       const step = beatStartStep + sub;
       const upper = upperStepStem.get(step);
-      if (upper) upperSteps.push({ step, sub, x: upper.x });
+      if (upper) upperSteps.push({ sub, x: upper.x });
       const lower = lowerStepStem.get(step);
-      if (lower) lowerSteps.push({ step, sub, x: lower.x });
+      if (lower) lowerSteps.push({ sub, x: lower.x });
     }
 
-    if (upperSteps.length >= 2) {
-      beams.push({
-        barIndex,
-        beatIndex,
-        layer: 'upper',
-        x1: upperSteps[0].x,
-        x2: upperSteps[upperSteps.length - 1].x,
-        y: UPPER_BEAM_Y,
-        level: 1,
-      });
-
-      if (pattern.subdivision === '16th') {
-        // Draw secondary 16th beams between consecutive 16th-step hits (delta === 1)
-        let runStart: number | null = null;
-        for (let i = 0; i < upperSteps.length; i += 1) {
-          const cur = upperSteps[i];
-          const next = upperSteps[i + 1];
-          const consecutive = next && next.sub - cur.sub === 1;
-          if (consecutive) {
-            if (runStart === null) runStart = cur.x;
-          } else {
-            if (runStart !== null) {
-              beams.push({
-                barIndex,
-                beatIndex,
-                layer: 'upper',
-                x1: runStart,
-                x2: cur.x,
-                y: UPPER_BEAM_SUB_Y,
-                level: 2,
-              });
-              runStart = null;
-            } else if (cur.sub === 1 || cur.sub === 3) {
-              // Short stub beam for isolated off-beat 16th inside a beamed beat
-              const stubDir = cur.sub === 3 ? -8 : 8;
-              beams.push({
-                barIndex,
-                beatIndex,
-                layer: 'upper',
-                x1: Math.min(cur.x, cur.x + stubDir),
-                x2: Math.max(cur.x, cur.x + stubDir),
-                y: UPPER_BEAM_SUB_Y,
-                level: 2,
-              });
-            }
-          }
-        }
-      }
-    }
-
-    if (lowerSteps.length >= 2) {
-      beams.push({
-        barIndex,
-        beatIndex,
-        layer: 'lower',
-        x1: lowerSteps[0].x,
-        x2: lowerSteps[lowerSteps.length - 1].x,
-        y: LOWER_BEAM_Y,
-        level: 1,
-      });
-      if (pattern.subdivision === '16th') {
-        for (let i = 0; i < lowerSteps.length - 1; i += 1) {
-          if (lowerSteps[i + 1].sub - lowerSteps[i].sub === 1) {
-            beams.push({
-              barIndex,
-              beatIndex,
-              layer: 'lower',
-              x1: lowerSteps[i].x,
-              x2: lowerSteps[i + 1].x,
-              y: LOWER_BEAM_SUB_Y,
-              level: 2,
-            });
-          }
-        }
-      }
-    }
+    addLayerBeams(
+      beams,
+      upperSteps,
+      barIndex,
+      beatIndex,
+      'upper',
+      pattern.subdivision,
+      UPPER_BEAM_Y,
+      UPPER_BEAM_SUB_Y,
+    );
+    addLayerBeams(
+      beams,
+      lowerSteps,
+      barIndex,
+      beatIndex,
+      'lower',
+      pattern.subdivision,
+      LOWER_BEAM_Y,
+      LOWER_BEAM_SUB_Y,
+    );
 
     if (pattern.subdivision === 'triplet' && (upperSteps.length > 0 || lowerSteps.length > 0)) {
       const x1 = stepColumns[beatStartStep].x - 8;
@@ -553,7 +526,7 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
         beatIndex,
         x1,
         x2,
-        y: 12,
+        y: TRIPLET_BRACKET_Y,
         labelX: (x1 + x2) / 2,
       });
     }

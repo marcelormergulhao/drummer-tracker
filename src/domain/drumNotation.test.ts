@@ -163,18 +163,42 @@ describe('drumNotation pure domain engine', () => {
     expect(layout.tripletBrackets).toHaveLength(0);
   });
 
-  it('adds triplet brackets for populated beat groups in triplet mode', () => {
-    const pattern: DrumPattern = {
+  it('adds triplet brackets without colliding with stacked open hi-hat and snare accent, and adds lower 16th stub beams for syncopated kicks', () => {
+    const tripletPattern: DrumPattern = {
       bars: 1,
       subdivision: 'triplet',
       rows: {
-        snare: Array.from({ length: 12 }, (_, i) => (i < 3 ? 'hit' : null)),
+        hihat: Array.from({ length: 12 }, (_, i) => (i === 0 ? 'open' : null)),
+        snare: Array.from({ length: 12 }, (_, i) => (i === 0 ? 'accent' : i < 3 ? 'hit' : null)),
       },
     };
-    const layout = buildDrumStaffLayout(pattern);
-    expect(layout.totalSteps).toBe(12);
-    expect(layout.barlines.map((b) => b.kind)).toEqual(['start', 'end']);
-    expect(layout.tripletBrackets).toHaveLength(1);
-    expect(layout.tripletBrackets[0].beatIndex).toBe(0);
+    const tripletLayout = buildDrumStaffLayout(tripletPattern);
+    expect(tripletLayout.totalSteps).toBe(12);
+    expect(tripletLayout.barlines.map((b) => b.kind)).toEqual(['start', 'end']);
+    expect(tripletLayout.tripletBrackets).toHaveLength(1);
+    expect(tripletLayout.tripletBrackets[0].beatIndex).toBe(0);
+
+    const openHh = tripletLayout.noteheads.find((n) => n.voice === 'hihat' && n.stepIndex === 0)!;
+    const accentSd = tripletLayout.noteheads.find((n) => n.voice === 'snare' && n.stepIndex === 0)!;
+    const bracketY = tripletLayout.tripletBrackets[0].y;
+    const upperBeamY = tripletLayout.beams.find((b) => b.layer === 'upper' && b.level === 1)!.y;
+
+    // Non-overlapping vertical stack: top(0) < triplet bracket < accent < open ring < upper beam
+    expect(bracketY).toBeGreaterThan(0);
+    expect(accentSd.accent!.y).toBeGreaterThan(bracketY + 8);
+    expect(openHh.openRing!.y).toBeGreaterThan(accentSd.accent!.y + 8);
+    expect(upperBeamY).toBeGreaterThan(openHh.openRing!.y + 5);
+
+    // Syncopated 16th kick on '1' (0) and 'a' (3) gets primary beam + level-2 stub beam
+    const kickPattern: DrumPattern = {
+      bars: 1,
+      subdivision: '16th',
+      rows: {
+        kick: Array.from({ length: 16 }, (_, i) => (i === 0 || i === 3 ? 'hit' : null)),
+      },
+    };
+    const kickLayout = buildDrumStaffLayout(kickPattern);
+    expect(kickLayout.beams.some((b) => b.layer === 'lower' && b.level === 1)).toBe(true);
+    expect(kickLayout.beams.some((b) => b.layer === 'lower' && b.level === 2)).toBe(true);
   });
 });

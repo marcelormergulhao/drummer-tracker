@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Music2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import type { DrumPattern, Feeder, FeederSurface, Section } from '../domain/types';
+import type { FeederPatch } from '../storage/db';
 import { collectTechniqueTags } from '../domain/songStudio';
 import { createEmptyPattern } from '../domain/drumNotation';
 import { useDialog } from '../hooks/useDialog';
@@ -11,6 +12,7 @@ interface FeedersViewProps {
   feeders: Feeder[];
   sections: Section[];
   onSaveFeeder: (feeder: Feeder) => Promise<boolean>;
+  onPatchFeeder: (feederId: string, patch: FeederPatch) => Promise<boolean>;
   onDeleteFeeder: (feederId: string) => Promise<boolean>;
 }
 
@@ -20,6 +22,7 @@ export function FeedersView({
   feeders,
   sections,
   onSaveFeeder,
+  onPatchFeeder,
   onDeleteFeeder,
 }: FeedersViewProps) {
   const [surfaceFilter, setSurfaceFilter] = useState<SurfaceFilter>('all');
@@ -82,11 +85,7 @@ export function FeedersView({
       return;
     }
     if (trimmed !== selectedFeeder.name) {
-      void onSaveFeeder({
-        ...selectedFeeder,
-        name: trimmed,
-        updatedAt: new Date().toISOString(),
-      });
+      void onPatchFeeder(selectedFeeder.id, { name: trimmed });
     }
   }
 
@@ -133,17 +132,19 @@ export function FeedersView({
     return ok;
   }
 
-  async function handlePatternChange(feeder: Feeder, nextPattern: DrumPattern) {
-    await onSaveFeeder({
-      ...feeder,
-      pattern: nextPattern,
-      updatedAt: new Date().toISOString(),
-    });
+  function handlePatternChange(
+    feederId: string,
+    updater: (current: DrumPattern) => DrumPattern,
+  ): Promise<boolean> {
+    return onPatchFeeder(feederId, (cur) => ({
+      ...cur,
+      pattern: updater(cur.pattern ?? createEmptyPattern(1, '16th')),
+    }));
   }
 
   async function handleAddPattern(feeder: Feeder) {
     setAutoOpenGridId(feeder.id);
-    await handlePatternChange(feeder, createEmptyPattern(1, '16th'));
+    await onPatchFeeder(feeder.id, { pattern: createEmptyPattern(1, '16th') });
   }
 
   async function handleConfirmDelete() {
@@ -247,7 +248,7 @@ export function FeedersView({
                     onClick={() => setSelectedFeederId(feeder.id)}
                   >
                     <div className="feeder-header">
-                      <h2>{feeder.name}</h2>
+                      <span className="feeder-card-title">{feeder.name}</span>
                       <span className={`surface-badge surface-${feeder.surface}`}>
                         {feeder.surface === 'pad' ? 'Pad' : 'Kit'}
                       </span>
@@ -329,7 +330,7 @@ export function FeedersView({
                   bpm={selectedFeeder.defaultBpm}
                   title={selectedFeeder.name}
                   defaultGridOpen={autoOpenGridId === selectedFeeder.id}
-                  onChange={(next) => void handlePatternChange(selectedFeeder, next)}
+                  onChange={(updater) => handlePatternChange(selectedFeeder.id, updater)}
                 />
               ) : (
                 <div className="notation-empty-card">

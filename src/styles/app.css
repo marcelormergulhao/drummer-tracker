@@ -1967,7 +1967,7 @@ h3 {
 
 .drum-grid-row {
   display: grid;
-  grid-template-columns: 96px repeat(var(--step-count, 16), minmax(44px, 1fr));
+  grid-template-columns: 116px repeat(var(--step-count, 16), minmax(44px, 1fr));
   gap: 4px;
   align-items: center;
 }
@@ -2153,6 +2153,12 @@ h3 {
   overflow: hidden;
 }
 
+.screenshot-upload-btn:focus-within {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+  border-color: var(--accent-amber);
+}
+
 .screenshots-grid {
   list-style: none;
   margin: 0;
@@ -2326,6 +2332,12 @@ h3 {
   flex-direction: column;
   gap: 8px;
   cursor: pointer;
+}
+
+.feeder-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .feeder-notes-preview {

@@ -17,6 +17,7 @@ import { sanitizeHttpUrl } from './domain/songStudio';
 import {
   drummerRepository,
   type DrummerRepository,
+  type FeederPatch,
   type SectionPatch,
   type StoreSnapshot,
 } from './storage/db';
@@ -171,6 +172,10 @@ export function App({ repository = drummerRepository }: AppProps) {
 
   function handleSaveFeeder(feeder: Feeder): Promise<boolean> {
     return runMutation(() => repository.putFeeder(feeder));
+  }
+
+  function handlePatchFeeder(feederId: string, patch: FeederPatch): Promise<boolean> {
+    return runMutation(() => repository.patchFeeder(feederId, patch));
   }
 
   function handleDeleteFeeder(feederId: string): Promise<boolean> {
@@ -451,6 +456,7 @@ export function App({ repository = drummerRepository }: AppProps) {
             feeders={snapshot.feeders}
             sections={snapshot.sections}
             onSaveFeeder={handleSaveFeeder}
+            onPatchFeeder={handlePatchFeeder}
             onDeleteFeeder={handleDeleteFeeder}
           />
         ) : (

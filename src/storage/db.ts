@@ -45,6 +45,7 @@ export interface StoreSnapshot {
 }
 
 export type SectionPatch = Partial<Omit<Section, 'id' | 'songId'>> | ((current: Section) => Section);
+export type FeederPatch = Partial<Omit<Feeder, 'id'>> | ((current: Feeder) => Feeder);
 
 export interface DrummerRepository {
   init(): Promise<void>;
@@ -61,6 +62,7 @@ export interface DrummerRepository {
   deleteSection(sectionId: string): Promise<void>;
   getAllFeeders(): Promise<Feeder[]>;
   putFeeder(feeder: Feeder): Promise<void>;
+  patchFeeder(feederId: string, patch: FeederPatch): Promise<Feeder | null>;
   deleteFeeder(feederId: string): Promise<void>;
   getAllPracticeLogs(): Promise<PracticeLog[]>;
   putPracticeLog(log: PracticeLog): Promise<void>;
@@ -281,6 +283,24 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
     async putFeeder(feeder) {
       const db = await getDb();
       await db.put('feeders', feeder);
+    },
+
+    async patchFeeder(feederId, patch) {
+      const db = await getDb();
+      const tx = db.transaction('feeders', 'readwrite');
+      const current = await tx.store.get(feederId);
+      if (!current) {
+        await tx.done;
+        return null;
+      }
+      const now = new Date().toISOString();
+      const updated: Feeder =
+        typeof patch === 'function'
+          ? { ...patch(current), id: current.id, updatedAt: now }
+          : { ...current, ...patch, id: current.id, updatedAt: now };
+      await tx.store.put(updated);
+      await tx.done;
+      return updated;
     },
 
     async deleteFeeder(feederId) {

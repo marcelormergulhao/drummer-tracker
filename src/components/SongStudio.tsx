@@ -117,9 +117,9 @@ export function SongStudio({
     setDraftEnd(selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '');
   }, [selectedSection?.startSec, selectedSection?.endSec]);
 
-  function commitSectionPatch(patch: SectionPatch) {
-    if (!selectedSection) return;
-    void onPatchSection(selectedSection.id, patch);
+  function commitSectionPatch(patch: SectionPatch): Promise<boolean> {
+    if (!selectedSection) return Promise.resolve(false);
+    return Promise.resolve(onPatchSection(selectedSection.id, patch)).then((ok) => ok !== false);
   }
 
   function handleNameBlur() {
@@ -481,7 +481,12 @@ export function SongStudio({
                     bpm={selectedSection.workingBpm || song.bpm}
                     title={selectedSection.name}
                     defaultGridOpen={autoOpenGridSectionId === selectedSection.id}
-                    onChange={(next) => commitSectionPatch({ pattern: next })}
+                    onChange={(updater) =>
+                      commitSectionPatch((cur) => ({
+                        ...cur,
+                        pattern: updater(cur.pattern ?? createEmptyPattern(1, '16th')),
+                      }))
+                    }
                   />
                 ) : (
                   <div className="notation-empty-card">
@@ -507,6 +512,7 @@ export function SongStudio({
               </div>
 
               <SectionScreenshots
+                key={selectedSection.id}
                 screenshots={selectedSection.screenshots}
                 onAdd={(added) =>
                   commitSectionPatch((cur) => ({

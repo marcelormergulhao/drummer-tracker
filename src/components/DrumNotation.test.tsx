@@ -4,17 +4,28 @@ import userEvent from '@testing-library/user-event';
 import { App } from '../App';
 import { createRepository, type DrummerRepository } from '../storage/db';
 
-function installFakeAudioContext() {
+function installFakeAudioContext(options?: { state?: AudioContextState; rejectResume?: boolean }) {
   const createdOscillators: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }[] = [];
   const createdSources: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }[] = [];
+  const createdGains: {
+    gain: {
+      setValueAtTime: ReturnType<typeof vi.fn>;
+      exponentialRampToValueAtTime: ReturnType<typeof vi.fn>;
+      cancelScheduledValues: ReturnType<typeof vi.fn>;
+    };
+    connect: ReturnType<typeof vi.fn>;
+    disconnect: ReturnType<typeof vi.fn>;
+  }[] = [];
   const closeSpy = vi.fn().mockResolvedValue(undefined);
 
   class FakeAudioContext {
     currentTime = 0;
     sampleRate = 44100;
-    state = 'running';
+    state: AudioContextState = options?.state ?? 'running';
     destination = {};
-    resume = vi.fn().mockResolvedValue(undefined);
+    resume = options?.rejectResume
+      ? vi.fn().mockRejectedValue(new Error('Autoplay policy blocked audio'))
+      : vi.fn().mockResolvedValue(undefined);
     close = closeSpy;
 
     createBuffer(_channels: number, length: number) {
@@ -48,13 +59,17 @@ function installFakeAudioContext() {
     }
 
     createGain() {
-      return {
+      const node = {
         gain: {
           setValueAtTime: vi.fn(),
           exponentialRampToValueAtTime: vi.fn(),
+          cancelScheduledValues: vi.fn(),
         },
         connect: vi.fn(),
+        disconnect: vi.fn(),
       };
+      createdGains.push(node);
+      return node;
     }
 
     createBiquadFilter() {
@@ -67,7 +82,7 @@ function installFakeAudioContext() {
   }
 
   (window as unknown as { AudioContext?: unknown }).AudioContext = FakeAudioContext;
-  return { createdOscillators, createdSources, closeSpy };
+  return { createdOscillators, createdSources, createdGains, closeSpy };
 }
 
 describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders', () => {
@@ -128,14 +143,24 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
     // Verify open hi-hat rendered on SVG staff
     expect(staff.querySelector('[data-note-voice="hihat"][data-note-hit="open"][data-note-step="1"]')).not.toBeNull();
 
-    // Tap Snare step 3 (off -> normal -> accent -> ghost)
-    await user.click(screen.getByRole('button', { name: /Snare bar 1 step 3 \(&\): off/i }));
-    await user.click(screen.getByRole('button', { name: /Snare bar 1 step 3 \(&\): normal/i }));
-    await user.click(screen.getByRole('button', { name: /Snare bar 1 step 3 \(&\): accent/i }));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Snare bar 1 step 3 \(&\): ghost/i })).toBeInTheDocument(),
-    );
+    // Rapid back-to-back taps on Snare step 3 (off -> normal -> accent -> ghost) must never drop clicks
+    const snareStep3 = screen.getByRole('button', { name: /Snare bar 1 step 3 \(&\): off/i });
+    await user.click(snareStep3);
+    await user.click(snareStep3);
+    await user.click(snareStep3);
+    expect(screen.getByRole('button', { name: /Snare bar 1 step 3 \(&\): ghost/i })).toBeInTheDocument();
     expect(staff.querySelector('[data-note-voice="snare"][data-note-hit="ghost"][data-note-step="2"]')).not.toBeNull();
+
+    // Preview BPM typing allows clearing & typing multi-digit numbers, clamping on Enter/blur
+    const previewBpmInput = screen.getByRole('spinbutton', { name: 'Preview BPM' });
+    await user.clear(previewBpmInput);
+    await user.type(previewBpmInput, '142{Enter}');
+    expect(previewBpmInput).toHaveValue(142);
+
+    await user.clear(previewBpmInput);
+    await user.type(previewBpmInput, '999');
+    await user.tab();
+    expect(previewBpmInput).toHaveValue(300);
 
     // Tap Sticking step 1 (off -> R)
     await user.click(screen.getByRole('button', { name: /Sticking bar 1 step 1 \(1\): off/i }));
@@ -155,9 +180,9 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
     });
   });
 
-  it('starts and stops Web Audio synth preview cleanly with playhead highlight, and degrades gracefully without AudioContext', async () => {
+  it('starts and stops Web Audio synth preview cleanly with master gain silencing, and handles resume rejection / missing AudioContext', async () => {
     const user = userEvent.setup();
-    const { createdOscillators, closeSpy } = installFakeAudioContext();
+    const { createdOscillators, createdGains, closeSpy } = installFakeAudioContext();
     const repo = makeRepo('synth-preview');
     const { unmount } = render(<App repository={repo} />);
     await openHolidayStudio(user);
@@ -170,16 +195,27 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
       'true',
     );
     expect(createdOscillators.length).toBeGreaterThan(0);
+    const masterGain = createdGains[0];
 
     await user.click(screen.getByRole('button', { name: /Stop Preview/i }));
     expect(screen.getByRole('button', { name: /Play Preview/i })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
+    expect(masterGain.gain.setValueAtTime).toHaveBeenCalledWith(0, expect.any(Number));
+    expect(masterGain.disconnect).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('staff-playhead')).not.toBeInTheDocument();
 
     unmount();
     expect(closeSpy).toHaveBeenCalledTimes(1);
+
+    // Suspended AudioContext resume rejection surfaces error cleanly
+    installFakeAudioContext({ state: 'suspended', rejectResume: true });
+    const rejectedView = render(<App repository={makeRepo('synth-resume-reject')} />);
+    await openHolidayStudio(user);
+    await user.click(screen.getByRole('button', { name: /Play Preview/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Autoplay policy blocked audio/i);
+    rejectedView.unmount();
 
     // Unavailable AudioContext fallback
     delete (window as unknown as { AudioContext?: unknown }).AudioContext;

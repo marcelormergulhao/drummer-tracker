@@ -15,12 +15,19 @@ import {
 import { createDrumSynth, type DrumSynthController } from '../audio/drumSynth';
 import { DrumStaffSvg } from './DrumStaffSvg';
 
+const MIN_BPM = 30;
+const MAX_BPM = 300;
+
+function clampBpm(value: number): number {
+  return Math.max(MIN_BPM, Math.min(MAX_BPM, Math.round(value)));
+}
+
 interface DrumNotationEditorProps {
   pattern: DrumPattern;
   bpm: number;
   title: string;
   defaultGridOpen?: boolean;
-  onChange: (next: DrumPattern) => void;
+  onChange: (updater: (current: DrumPattern) => DrumPattern) => Promise<boolean> | void;
 }
 
 function getHitGlyph(voice: DrumVoice, hit: DrumHit | null): string {
@@ -49,39 +56,83 @@ export function DrumNotationEditor({
   defaultGridOpen = false,
   onChange,
 }: DrumNotationEditorProps) {
+  const [localPattern, setLocalPattern] = useState<DrumPattern>(pattern);
+  const patternRef = useRef<DrumPattern>(pattern);
+  const latestPropPatternRef = useRef<DrumPattern>(pattern);
+  const pendingWritesRef = useRef(0);
+  const mountedRef = useRef(true);
+
   const [gridOpen, setGridOpen] = useState(defaultGridOpen);
-  const [previewBpm, setPreviewBpm] = useState(bpm);
+  const [previewBpm, setPreviewBpm] = useState(() => clampBpm(bpm));
+  const [bpmDraft, setBpmDraft] = useState(() => String(clampBpm(bpm)));
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeStep, setActiveStep] = useState<number | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
 
   const synthRef = useRef<DrumSynthController | null>(null);
 
+  // Sync incoming pattern prop when no local optimistic writes are in flight
+  useEffect(() => {
+    latestPropPatternRef.current = pattern;
+    if (pendingWritesRef.current === 0) {
+      patternRef.current = pattern;
+      setLocalPattern(pattern);
+    }
+  }, [pattern]);
+
   // Sync preview BPM when the parent section/feeder BPM changes
   useEffect(() => {
-    setPreviewBpm(bpm);
+    const clamped = clampBpm(bpm);
+    setPreviewBpm(clamped);
+    setBpmDraft(String(clamped));
   }, [bpm]);
 
   // Keep running synth synced with live pattern/BPM edits
   useEffect(() => {
-    synthRef.current?.update(pattern, previewBpm);
-  }, [pattern, previewBpm]);
+    synthRef.current?.update(localPattern, previewBpm);
+  }, [localPattern, previewBpm]);
 
   // Dispose Web Audio engine cleanly on unmount
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       synthRef.current?.dispose();
       synthRef.current = null;
     };
   }, []);
 
-  const totalSteps = getTotalSteps(pattern.bars, pattern.subdivision);
-  const stepsPerBar = getStepsPerBar(pattern.subdivision);
-  const stepsPerBeat = getStepsPerBeat(pattern.subdivision);
+  const totalSteps = getTotalSteps(localPattern.bars, localPattern.subdivision);
+  const stepsPerBar = getStepsPerBar(localPattern.subdivision);
+  const stepsPerBeat = getStepsPerBeat(localPattern.subdivision);
   const stepLabels = useMemo(
-    () => getStepLabels(pattern.bars, pattern.subdivision),
-    [pattern.bars, pattern.subdivision],
+    () => getStepLabels(localPattern.bars, localPattern.subdivision),
+    [localPattern.bars, localPattern.subdivision],
   );
+
+  function applyPatternUpdate(updater: (current: DrumPattern) => DrumPattern) {
+    const next = updater(patternRef.current);
+    patternRef.current = next;
+    setLocalPattern(next);
+    pendingWritesRef.current += 1;
+
+    void Promise.resolve(onChange(updater)).then(
+      (ok) => {
+        pendingWritesRef.current = Math.max(0, pendingWritesRef.current - 1);
+        if (mountedRef.current && pendingWritesRef.current === 0 && ok === false) {
+          patternRef.current = latestPropPatternRef.current;
+          setLocalPattern(latestPropPatternRef.current);
+        }
+      },
+      () => {
+        pendingWritesRef.current = Math.max(0, pendingWritesRef.current - 1);
+        if (mountedRef.current && pendingWritesRef.current === 0) {
+          patternRef.current = latestPropPatternRef.current;
+          setLocalPattern(latestPropPatternRef.current);
+        }
+      },
+    );
+  }
 
   function handleTogglePlay() {
     if (isPlaying) {
@@ -95,9 +146,20 @@ export function DrumNotationEditor({
       synthRef.current = createDrumSynth();
     }
 
-    const result = synthRef.current.start(pattern, previewBpm, (stepIdx) => {
-      setActiveStep(stepIdx);
-    });
+    const result = synthRef.current.start(
+      patternRef.current,
+      previewBpm,
+      (stepIdx) => {
+        if (mountedRef.current) setActiveStep(stepIdx);
+      },
+      (errMessage) => {
+        if (mountedRef.current) {
+          setAudioError(errMessage);
+          setIsPlaying(false);
+          setActiveStep(null);
+        }
+      },
+    );
 
     if (result.ok) {
       setAudioError(null);
@@ -110,21 +172,41 @@ export function DrumNotationEditor({
   }
 
   function handleChangeBars(bars: 1 | 2) {
-    if (bars === pattern.bars) return;
-    onChange(resizePattern(pattern, bars, pattern.subdivision));
+    if (bars === patternRef.current.bars) return;
+    applyPatternUpdate((cur) => resizePattern(cur, bars, cur.subdivision));
   }
 
   function handleChangeSubdivision(subdivision: DrumSubdivision) {
-    if (subdivision === pattern.subdivision) return;
-    onChange(resizePattern(pattern, pattern.bars, subdivision));
+    if (subdivision === patternRef.current.subdivision) return;
+    applyPatternUpdate((cur) => resizePattern(cur, cur.bars, subdivision));
   }
 
   function handleClear() {
-    onChange(createEmptyPattern(pattern.bars, pattern.subdivision));
+    applyPatternUpdate((cur) => createEmptyPattern(cur.bars, cur.subdivision));
   }
 
   function handleStepBpm(delta: number) {
-    setPreviewBpm((prev) => Math.max(40, Math.min(260, prev + delta)));
+    setPreviewBpm((prev) => {
+      const next = clampBpm(prev + delta);
+      setBpmDraft(String(next));
+      return next;
+    });
+  }
+
+  function commitBpmDraft() {
+    const trimmed = bpmDraft.trim();
+    if (!trimmed) {
+      setBpmDraft(String(previewBpm));
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setBpmDraft(String(previewBpm));
+      return;
+    }
+    const clamped = clampBpm(parsed);
+    setPreviewBpm(clamped);
+    setBpmDraft(String(clamped));
   }
 
   return (
@@ -141,7 +223,7 @@ export function DrumNotationEditor({
             <span>{isPlaying ? 'Stop Preview' : 'Play Preview'}</span>
           </button>
 
-          <div className="synth-bpm-control" aria-label="Preview BPM">
+          <div className="synth-bpm-control" role="group" aria-label="Preview BPM">
             <button
               type="button"
               className="pill-btn bpm-step-btn"
@@ -154,13 +236,15 @@ export function DrumNotationEditor({
               type="number"
               className="text-input synth-bpm-input"
               aria-label="Preview BPM"
-              min={40}
-              max={260}
-              value={previewBpm}
-              onChange={(e) => {
-                const parsed = Number(e.target.value);
-                if (Number.isFinite(parsed) && parsed > 0) {
-                  setPreviewBpm(Math.max(40, Math.min(260, Math.round(parsed))));
+              min={MIN_BPM}
+              max={MAX_BPM}
+              value={bpmDraft}
+              onChange={(e) => setBpmDraft(e.target.value)}
+              onBlur={commitBpmDraft}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  commitBpmDraft();
                 }
               }}
             />
@@ -180,16 +264,16 @@ export function DrumNotationEditor({
           <div className="segmented-control" role="group" aria-label="Bar count">
             <button
               type="button"
-              className={`pill-btn ${pattern.bars === 1 ? 'is-active' : ''}`}
-              aria-pressed={pattern.bars === 1}
+              className={`pill-btn ${localPattern.bars === 1 ? 'is-active' : ''}`}
+              aria-pressed={localPattern.bars === 1}
               onClick={() => handleChangeBars(1)}
             >
               1 Bar
             </button>
             <button
               type="button"
-              className={`pill-btn ${pattern.bars === 2 ? 'is-active' : ''}`}
-              aria-pressed={pattern.bars === 2}
+              className={`pill-btn ${localPattern.bars === 2 ? 'is-active' : ''}`}
+              aria-pressed={localPattern.bars === 2}
               onClick={() => handleChangeBars(2)}
             >
               2 Bars
@@ -199,16 +283,16 @@ export function DrumNotationEditor({
           <div className="segmented-control" role="group" aria-label="Subdivision">
             <button
               type="button"
-              className={`pill-btn ${pattern.subdivision === '16th' ? 'is-active' : ''}`}
-              aria-pressed={pattern.subdivision === '16th'}
+              className={`pill-btn ${localPattern.subdivision === '16th' ? 'is-active' : ''}`}
+              aria-pressed={localPattern.subdivision === '16th'}
               onClick={() => handleChangeSubdivision('16th')}
             >
               16ths
             </button>
             <button
               type="button"
-              className={`pill-btn ${pattern.subdivision === 'triplet' ? 'is-active' : ''}`}
-              aria-pressed={pattern.subdivision === 'triplet'}
+              className={`pill-btn ${localPattern.subdivision === 'triplet' ? 'is-active' : ''}`}
+              aria-pressed={localPattern.subdivision === 'triplet'}
               onClick={() => handleChangeSubdivision('triplet')}
             >
               Triplets
@@ -247,7 +331,7 @@ export function DrumNotationEditor({
         </div>
       )}
 
-      <DrumStaffSvg pattern={pattern} activeStep={activeStep} title={`${title} drum staff`} />
+      <DrumStaffSvg pattern={localPattern} activeStep={activeStep} title={`${title} drum staff`} />
 
       {gridOpen && (
         <div className="drum-grid-panel" data-testid="drum-grid-panel">
@@ -288,7 +372,7 @@ export function DrumNotationEditor({
 
               {/* 8 Standard Kit Voice Rows */}
               {DRUM_VOICES.map((spec) => {
-                const row = pattern.rows[spec.id];
+                const row = localPattern.rows[spec.id];
                 return (
                   <div key={spec.id} className="drum-grid-row">
                     <div className="drum-grid-voice-label" title={spec.label}>
@@ -309,7 +393,9 @@ export function DrumNotationEditor({
                           className={`drum-grid-cell voice-group-${spec.group} ${hit ? `hit-${hit}` : 'is-off'} ${isBeatStart ? 'is-beat-start' : ''} ${isBarStart ? 'is-bar-start' : ''} ${activeStep === stepIdx ? 'is-playing' : ''}`}
                           aria-label={`${spec.label} bar ${barNum} step ${stepIdx + 1} (${label}): ${stateName}`}
                           aria-pressed={hit !== null}
-                          onClick={() => onChange(togglePatternVoiceStep(pattern, spec.id, stepIdx))}
+                          onClick={() =>
+                            applyPatternUpdate((cur) => togglePatternVoiceStep(cur, spec.id, stepIdx))
+                          }
                         >
                           {getHitGlyph(spec.id, hit)}
                         </button>
@@ -326,7 +412,7 @@ export function DrumNotationEditor({
                   <span className="voice-full">Sticking</span>
                 </div>
                 {stepLabels.map((label, stepIdx) => {
-                  const mark = pattern.sticking?.[stepIdx] ?? null;
+                  const mark = localPattern.sticking?.[stepIdx] ?? null;
                   const isBeatStart = stepIdx % stepsPerBeat === 0;
                   const isBarStart = stepIdx > 0 && stepIdx % stepsPerBar === 0;
                   const barNum = Math.floor(stepIdx / stepsPerBar) + 1;
@@ -338,7 +424,9 @@ export function DrumNotationEditor({
                       className={`drum-grid-cell sticking-cell ${mark ? `stick-${mark.toLowerCase()}` : 'is-off'} ${isBeatStart ? 'is-beat-start' : ''} ${isBarStart ? 'is-bar-start' : ''} ${activeStep === stepIdx ? 'is-playing' : ''}`}
                       aria-label={`Sticking bar ${barNum} step ${stepIdx + 1} (${label}): ${mark ?? 'off'}`}
                       aria-pressed={mark !== null}
-                      onClick={() => onChange(togglePatternStickingStep(pattern, stepIdx))}
+                      onClick={() =>
+                        applyPatternUpdate((cur) => togglePatternStickingStep(cur, stepIdx))
+                      }
                     >
                       {mark ?? ''}
                     </button>

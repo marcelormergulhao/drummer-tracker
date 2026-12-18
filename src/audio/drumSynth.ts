@@ -12,12 +12,13 @@ function getAudioContextCtor(): AudioContextCtor | null {
   return win.AudioContext ?? win.webkitAudioContext ?? null;
 }
 
-export function isWebAudioSupported(): boolean {
-  return getAudioContextCtor() !== null;
-}
-
 export interface DrumSynthController {
-  start(pattern: DrumPattern, bpm: number, onStep: (stepIndex: number) => void): { ok: boolean; error?: string };
+  start(
+    pattern: DrumPattern,
+    bpm: number,
+    onStep: (stepIndex: number) => void,
+    onError?: (message: string) => void,
+  ): { ok: boolean; error?: string };
   update(pattern: DrumPattern, bpm: number): void;
   stop(): void;
   dispose(): void;
@@ -41,6 +42,7 @@ function createNoiseBuffer(ctx: AudioContext): AudioBuffer | null {
 
 function triggerTone(
   ctx: AudioContext,
+  output: AudioNode,
   time: number,
   startFreq: number,
   endFreq: number,
@@ -58,13 +60,14 @@ function triggerTone(
   gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
 
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(output);
   osc.start(time);
   osc.stop(time + duration + 0.01);
 }
 
 function triggerNoise(
   ctx: AudioContext,
+  output: AudioNode,
   noiseBuffer: AudioBuffer | null,
   time: number,
   duration: number,
@@ -90,13 +93,14 @@ function triggerNoise(
     src.connect(gain);
   }
 
-  gain.connect(ctx.destination);
+  gain.connect(output);
   src.start(time);
   src.stop(time + duration + 0.01);
 }
 
 function triggerVoice(
   ctx: AudioContext,
+  output: AudioNode,
   noiseBuffer: AudioBuffer | null,
   voice: DrumVoice,
   hit: DrumHit,
@@ -104,19 +108,20 @@ function triggerVoice(
 ) {
   switch (voice) {
     case 'kick':
-      triggerTone(ctx, time, 145, 42, 0.14, 0.9, 'sine');
-      triggerTone(ctx, time, 95, 36, 0.06, 0.35, 'triangle');
+      triggerTone(ctx, output, time, 145, 42, 0.14, 0.9, 'sine');
+      triggerTone(ctx, output, time, 95, 36, 0.06, 0.35, 'triangle');
       break;
     case 'snare': {
       const level = hit === 'accent' ? 0.85 : hit === 'ghost' ? 0.2 : 0.55;
-      triggerTone(ctx, time, 210, 125, 0.09, level * 0.6, 'triangle');
-      triggerNoise(ctx, noiseBuffer, time, hit === 'ghost' ? 0.06 : 0.14, level, 'highpass', 1400);
+      triggerTone(ctx, output, time, 210, 125, 0.09, level * 0.6, 'triangle');
+      triggerNoise(ctx, output, noiseBuffer, time, hit === 'ghost' ? 0.06 : 0.14, level, 'highpass', 1400);
       break;
     }
     case 'hihat': {
       const isOpen = hit === 'open';
       triggerNoise(
         ctx,
+        output,
         noiseBuffer,
         time,
         isOpen ? 0.28 : 0.055,
@@ -127,21 +132,21 @@ function triggerVoice(
       break;
     }
     case 'crash':
-      triggerNoise(ctx, noiseBuffer, time, 0.52, 0.42, 'highpass', 3800);
-      triggerTone(ctx, time, 620, 480, 0.18, 0.08, 'square');
+      triggerNoise(ctx, output, noiseBuffer, time, 0.52, 0.42, 'highpass', 3800);
+      triggerTone(ctx, output, time, 620, 480, 0.18, 0.08, 'square');
       break;
     case 'ride':
-      triggerNoise(ctx, noiseBuffer, time, 0.22, 0.22, 'bandpass', 5600);
-      triggerTone(ctx, time, 2950, 2900, 0.24, 0.1, 'sine');
+      triggerNoise(ctx, output, noiseBuffer, time, 0.22, 0.22, 'bandpass', 5600);
+      triggerTone(ctx, output, time, 2950, 2900, 0.24, 0.1, 'sine');
       break;
     case 'highTom':
-      triggerTone(ctx, time, 230, 145, 0.16, 0.65, 'sine');
+      triggerTone(ctx, output, time, 230, 145, 0.16, 0.65, 'sine');
       break;
     case 'midTom':
-      triggerTone(ctx, time, 175, 105, 0.18, 0.65, 'sine');
+      triggerTone(ctx, output, time, 175, 105, 0.18, 0.65, 'sine');
       break;
     case 'floorTom':
-      triggerTone(ctx, time, 125, 65, 0.22, 0.72, 'sine');
+      triggerTone(ctx, output, time, 125, 65, 0.22, 0.72, 'sine');
       break;
   }
 }
@@ -149,6 +154,8 @@ function triggerVoice(
 export function createDrumSynth(): DrumSynthController {
   let ctx: AudioContext | null = null;
   let noiseBuffer: AudioBuffer | null = null;
+  let sessionGain: GainNode | null = null;
+  let sessionToken = 0;
   let playing = false;
   let intervalId: number | null = null;
   let nextStepTime = 0;
@@ -165,8 +172,27 @@ export function createDrumSynth(): DrumSynthController {
     visualTimers.clear();
   }
 
+  function silenceSessionGain() {
+    if (!sessionGain) return;
+    const gainToClose = sessionGain;
+    sessionGain = null;
+    try {
+      if (ctx) {
+        if (typeof gainToClose.gain.cancelScheduledValues === 'function') {
+          gainToClose.gain.cancelScheduledValues(ctx.currentTime);
+        }
+        gainToClose.gain.setValueAtTime(0, ctx.currentTime);
+      }
+      if (typeof gainToClose.disconnect === 'function') {
+        gainToClose.disconnect();
+      }
+    } catch {
+      // Ignore audio graph disconnect errors during stop/teardown
+    }
+  }
+
   function schedule() {
-    if (!playing || !ctx || !activePattern) return;
+    if (!playing || !ctx || !activePattern || !sessionGain) return;
 
     const totalSteps = getTotalSteps(activePattern.bars, activePattern.subdivision);
     const stepsPerBeat = getStepsPerBeat(activePattern.subdivision);
@@ -184,7 +210,7 @@ export function createDrumSynth(): DrumSynthController {
       for (const spec of DRUM_VOICES) {
         const hit = activePattern.rows[spec.id]?.[stepToPlay] ?? null;
         if (hit) {
-          triggerVoice(ctx, noiseBuffer, spec.id, hit, playAt);
+          triggerVoice(ctx, sessionGain, noiseBuffer, spec.id, hit, playAt);
         }
       }
 
@@ -208,31 +234,51 @@ export function createDrumSynth(): DrumSynthController {
   }
 
   function stop() {
+    sessionToken += 1;
     playing = false;
     if (intervalId !== null) {
       window.clearInterval(intervalId);
       intervalId = null;
     }
     clearVisualTimers();
+    silenceSessionGain();
     stepCallback = null;
   }
 
+  function beginScheduling(token: number) {
+    if (!ctx || !playing || token !== sessionToken) return;
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(1, ctx.currentTime);
+    masterGain.connect(ctx.destination);
+    sessionGain = masterGain;
+
+    currentStep = 0;
+    nextStepTime = ctx.currentTime + 0.02;
+    schedule();
+    intervalId = window.setInterval(schedule, LOOKAHEAD_MS);
+  }
+
   return {
-    start(pattern, bpm, onStep) {
+    start(pattern, bpm, onStep, onError) {
       const Ctor = getAudioContextCtor();
       if (!Ctor) {
         return { ok: false, error: 'Web Audio API is unavailable in this browser.' };
       }
 
+      let createdCtx: AudioContext | null = null;
       try {
         if (!ctx) {
-          ctx = new Ctor();
-          noiseBuffer = createNoiseBuffer(ctx);
-        }
-        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
-          void ctx.resume();
+          createdCtx = new Ctor();
+          const builtNoise = createNoiseBuffer(createdCtx);
+          ctx = createdCtx;
+          noiseBuffer = builtNoise;
         }
       } catch (err) {
+        if (createdCtx && typeof createdCtx.close === 'function') {
+          void createdCtx.close().catch(() => {});
+        }
+        ctx = null;
+        noiseBuffer = null;
         return {
           ok: false,
           error: err instanceof Error ? err.message : 'Unable to start Web Audio synth.',
@@ -240,15 +286,25 @@ export function createDrumSynth(): DrumSynthController {
       }
 
       stop();
+      const token = sessionToken;
       activePattern = pattern;
       activeBpm = bpm;
       stepCallback = onStep;
-      currentStep = 0;
-      nextStepTime = ctx.currentTime + 0.02;
       playing = true;
 
-      schedule();
-      intervalId = window.setInterval(schedule, LOOKAHEAD_MS);
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        void Promise.resolve(ctx.resume()).then(
+          () => beginScheduling(token),
+          (err) => {
+            if (token !== sessionToken) return;
+            stop();
+            onError?.(err instanceof Error ? err.message : 'Audio playback was blocked by the browser.');
+          },
+        );
+      } else {
+        beginScheduling(token);
+      }
+
       return { ok: true };
     },
 
