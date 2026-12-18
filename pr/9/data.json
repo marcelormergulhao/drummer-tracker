@@ -1,0 +1,2078 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-18T22:22:32.170Z",
+    "headRef": "HEAD",
+    "headSha": "26dc90e606cccd5743429127d2eef265e4d29815",
+    "baseRef": "origin/chore/arch-docs",
+    "prNumber": "9"
+  },
+  "c4": {
+    "contextMermaid": "flowchart LR\n    user[\"Person: Drummer (Tablet 1280x800 or Desktop)\"]\n    subgraph systemBoundary [\"Drummer Tracker System\"]\n        pwa[\"Software System: Drummer Tracker PWA (Offline-First React SPA)\"]\n    end\n    browser[\"Browser Platform (IndexedDB, Web Audio API, Service Worker, Screen Wake Lock)\"]\n    youtube[\"External System: YouTube IFrame API (Optional video + A-B loop)\"]\n    extTools[\"External Systems: Songsterr / Moises / Soundslice / Groove Scribe\"]\n\n    user -->|\"Practicing, logging reps, editing notation\"| pwa\n    pwa -->|\"Persists data, synthesizes audio, caches assets, keeps screen awake\"| browser\n    pwa -.->|\"Loads player script & controls playback when online\"| youtube\n    user -.->|\"Opens external charts/stems in new tab\"| extTools",
+    "containerMermaid": "flowchart TD\n    subgraph device [\"User Browser / Tablet PWA\"]\n        sw[\"Container: Service Worker (vite-plugin-pwa precache)\"]\n        spa[\"Container: React SPA (UI + Domain + Audio Engines)\"]\n        idb[(\"Container: IndexedDB 'drummer-tracker' (songs, sections, feeders, practiceLogs, meta)\")]\n    end\n    subgraph testing [\"Verification Containers\"]\n        vitest[\"Container: Vitest + jsdom + fake-indexeddb\"]\n        pw[\"Container: Playwright Chromium 1280x800 Touch\"]\n    end\n\n    sw -->|\"Serves cached assets offline\"| spa\n    spa <-->|\"Transactional async read/write via idb\"| idb\n    vitest -->|\"Imports src/ & injects isolated DrummerRepository\"| spa\n    pw -->|\"Drives built vite preview + real IndexedDB\"| sw"
+  },
+  "flows": [
+    {
+      "id": "F1-tempo-ladder",
+      "title": "Tempo Ladder Clean Rep -> Mastery Gates -> SM-2 Review",
+      "screen": "songs",
+      "summary": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
+      "modules": [
+        "src/components/TempoLadderCard.tsx",
+        "src/components/MasteryGatesPanel.tsx",
+        "src/components/Sm2RatingButtons.tsx",
+        "src/domain/practiceEngine.ts",
+        "src/storage/db.ts",
+        "src/App.tsx"
+      ],
+      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant Card as TempoLadderCard\n    participant App as App.tsx\n    participant Repo as db.ts\n    participant Domain as practiceEngine.ts\n    participant IDB as IndexedDB\n\n    User->>Card: Taps Clean Rep (5th clean rep)\n    Card->>App: onPatchSection(id, cur => applyCleanRep(cur))\n    App->>Repo: patchSection(id, updaterFn)\n    Repo->>IDB: Open readwrite tx & get(id)\n    IDB-->>Repo: Latest Section\n    Repo->>Domain: applyCleanRep(current)\n    Domain-->>Repo: workingBpm + stepBpm, bestCleanBpm updated, streak=0\n    Repo->>IDB: put(updated) & commit\n    App->>Repo: getSnapshot() guarded by snapshotSeqRef\n    Repo-->>App: Fresh StoreSnapshot\n    App->>Domain: Recompute dueReviewItems & L0-L5 mastery\n    App-->>User: Updated Tempo Ladder, Mastery Badges & Today Queue"
+    },
+    {
+      "id": "F2-audio-handoff",
+      "title": "Mutual Audio Hand-Off & Lookahead Playback",
+      "screen": "metronome",
+      "summary": "Single-active audio mutex ensuring YouTube, Web Audio Metronome, and Drum Synth cleanly silence each other on tablets.",
+      "modules": [
+        "src/audio/playbackCoordinator.ts",
+        "src/audio/metronomeEngine.ts",
+        "src/audio/drumSynth.ts",
+        "src/domain/metronome.ts",
+        "src/components/MetronomeView.tsx",
+        "src/components/CompactMetronomeBar.tsx",
+        "src/components/YouTubePlayer.tsx"
+      ],
+      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant YT as YouTubePlayer\n    participant Coord as playbackCoordinator.ts\n    participant Bar as CompactMetronomeBar\n    participant Engine as metronomeEngine.ts\n    participant WebAudio as Web Audio API\n\n    User->>YT: Starts A-B loop playback\n    YT->>Coord: claimAudioSource(\"youtube\", pauseYouTube)\n    User->>Bar: Taps Start Metronome\n    Bar->>Engine: start(config, callbacks)\n    Engine->>WebAudio: Ensure AudioContext & resume()\n    alt AudioContext unavailable or resume() rejects\n        Engine-->>Bar: onError -> visible alert\n    else AudioContext running\n        Engine->>Coord: claimAudioSource(\"metronome\", stopMetronome)\n        Coord->>YT: Invokes pauseYouTube()\n        Engine->>WebAudio: Create master sessionGain -> destination\n        loop Every 25ms lookahead (100ms ahead)\n            Engine->>WebAudio: Schedule clicks (muted on Gap Click mute bars)\n            Engine-->>Bar: Schedule visual beat flasher\n        end\n    end\n    User->>Bar: Taps Stop\n    Engine->>WebAudio: Cancel scheduled gain, set gain=0, disconnect\n    Engine->>Coord: releaseAudioSource(\"metronome\")"
+    },
+    {
+      "id": "F3-today-runner",
+      "title": "Today 4-Block Session Runner & Pad-Only Mode",
+      "screen": "today",
+      "summary": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
+      "modules": [
+        "src/components/TodayView.tsx",
+        "src/components/RepertoireShelfCard.tsx",
+        "src/domain/todaySession.ts",
+        "src/hooks/useBlockTimer.ts",
+        "src/audio/chime.ts",
+        "src/storage/db.ts"
+      ],
+      "mermaid": "flowchart TD\n    start[\"Open Today tab / foreground refresh todayKey\"]\n    check{\"Active song exists?\"}\n    empty[\"Empty State + CTA to Songs tab\"]\n    mode[\"Select Weekday 30m / Pad-Only / Weekend\"]\n    b1[\"Block 1: Warm-Up Feeders (matchWarmUpFeeders)\"]\n    b2[\"Block 2: Spaced Review (dueReviewItems)\"]\n    b3[\"Block 3: Priority Hotspots (selectPriorityHotspots)\"]\n    b4[\"Block 4: Play-Along & Repertoire Shelf\"]\n    log[\"Submit PracticeLog -> db.putPracticeLog -> refreshSnapshot\"]\n    stats[\"computePracticeStats updates streak & 7-day minutes\"]\n\n    start --> check\n    check -->|No| empty\n    check -->|Yes| mode\n    mode --> b1\n    mode --> b2\n    mode --> b3\n    mode --> b4\n    b1 --> log\n    b2 --> log\n    b3 --> log\n    b4 --> log\n    log --> stats"
+    },
+    {
+      "id": "F4-song-intake",
+      "title": "Song Intake, Single-Active Invariant & Chapter Import",
+      "screen": "songs",
+      "summary": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
+      "modules": [
+        "src/components/SongsView.tsx",
+        "src/components/SongFormModal.tsx",
+        "src/components/SongStudio.tsx",
+        "src/components/YouTubePlayer.tsx",
+        "src/domain/songStudio.ts",
+        "src/storage/db.ts"
+      ],
+      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant Songs as SongsView / SongStudio\n    participant App as App.tsx\n    participant Repo as db.ts\n    participant Domain as songStudio.ts\n\n    User->>Songs: Sets backlog song to Active\n    Songs->>App: onChangeSongStatus(songId, \"active\")\n    App->>Repo: setSongStatus(songId, \"active\")\n    Repo->>Domain: resolveStatusTransition(allSongs, sectionsBySong)\n    Note over Domain: Demotes prior Active song (practiced -> review, unstarted -> backlog)\n    Repo-->>App: Atomic write + refreshSnapshot\n    User->>Songs: Pastes YouTube chapters in Song Studio\n    Songs->>Domain: parseChaptersText(raw)\n    Songs->>App: onPutSections(parsedSections)\n    App->>Repo: Batch write sections to IndexedDB"
+    },
+    {
+      "id": "F5-drum-notation",
+      "title": "3-Way Drum Notation Studio, Synth Preview & Screenshots",
+      "screen": "feeders",
+      "summary": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
+      "modules": [
+        "src/components/DrumNotationEditor.tsx",
+        "src/components/DrumStaffSvg.tsx",
+        "src/components/SectionScreenshots.tsx",
+        "src/components/FeedersView.tsx",
+        "src/domain/drumNotation.ts",
+        "src/audio/drumSynth.ts",
+        "src/storage/imageCompression.ts"
+      ],
+      "mermaid": "flowchart LR\n    grid[\"Tap Step Grid Cell (Snare / Hi-Hat / Kick / Sticking)\"] --> cycle[\"drumNotation.ts: cycleHit / resizePattern\"]\n    cycle --> svg[\"DrumStaffSvg: Live 5-Line SVG Staff\"]\n    cycle --> persist[\"patchSection / patchFeeder -> IndexedDB\"]\n    grid --> synth[\"drumSynth.ts: Web Audio Kit Preview (via playbackCoordinator)\"]\n    upload[\"Attach Chart Image\"] --> validate[\"imageCompression.ts: Reject SVG / >15MB / Corrupt + Resize\"]\n    validate --> persist"
+    }
+  ],
+  "model": {
+    "components": [
+      {
+        "id": "src/App.tsx",
+        "name": "App.tsx",
+        "layer": "shell",
+        "communityId": 0,
+        "communityLabel": "src/hooks cluster",
+        "methods": [
+          {
+            "id": "src/App.tsx::App",
+            "name": "App",
+            "kind": "function",
+            "exported": true,
+            "line": 45,
+            "branches": 36,
+            "hash": "d008ce4baa74"
+          }
+        ],
+        "totalBranches": 36,
+        "imports": [
+          {
+            "target": "src/domain/types.ts",
+            "symbols": [
+              "AppTab",
+              "SongStatus"
+            ]
+          },
+          {
+            "target": "src/storage/db.ts",
+            "symbols": [
+              "drummerRepository",
+              "DrummerRepository",
+              "StoreSnapshot"
+            ]
+          },
+          {
+            "target": "src/hooks/useWakeLock.ts",
+            "symbols": [
+              "useWakeLock"
+            ]
+          },
+          {
+            "target": "src/components/SettingsModal.tsx",
+            "symbols": [
+              "SettingsModal"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "src/components/SettingsModal.tsx",
+        "name": "SettingsModal.tsx",
+        "layer": "ui",
+        "communityId": 0,
+        "communityLabel": "src/hooks cluster",
+        "methods": [
+          {
+            "id": "src/components/SettingsModal.tsx::SettingsModal",
+            "name": "SettingsModal",
+            "kind": "function",
+            "exported": true,
+            "line": 12,
+            "branches": 16,
+            "hash": "ea0026c20a62"
+          }
+        ],
+        "totalBranches": 16,
+        "imports": [
+          {
+            "target": "src/storage/db.ts",
+            "symbols": [
+              "StoreSnapshot"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "src/domain/types.ts",
+        "name": "types.ts",
+        "layer": "domain",
+        "communityId": 1,
+        "communityLabel": "src/domain cluster",
+        "methods": [],
+        "totalBranches": 0,
+        "imports": []
+      },
+      {
+        "id": "src/hooks/useWakeLock.ts",
+        "name": "useWakeLock.ts",
+        "layer": "hooks",
+        "communityId": 0,
+        "communityLabel": "src/hooks cluster",
+        "methods": [
+          {
+            "id": "src/hooks/useWakeLock.ts::useWakeLock",
+            "name": "useWakeLock",
+            "kind": "function",
+            "exported": true,
+            "line": 24,
+            "branches": 21,
+            "hash": "2b2a65301ddd"
+          }
+        ],
+        "totalBranches": 21,
+        "imports": []
+      },
+      {
+        "id": "src/main.tsx",
+        "name": "main.tsx",
+        "layer": "shell",
+        "communityId": 0,
+        "communityLabel": "src/hooks cluster",
+        "methods": [],
+        "totalBranches": 0,
+        "imports": [
+          {
+            "target": "src/App.tsx",
+            "symbols": [
+              "App"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "src/storage/db.ts",
+        "name": "db.ts",
+        "layer": "storage",
+        "communityId": 3,
+        "communityLabel": "src/storage cluster",
+        "methods": [
+          {
+            "id": "src/storage/db.ts::createRepository",
+            "name": "createRepository",
+            "kind": "function",
+            "exported": true,
+            "line": 65,
+            "branches": 14,
+            "hash": "b7a4915a11ed"
+          }
+        ],
+        "totalBranches": 14,
+        "imports": [
+          {
+            "target": "src/domain/types.ts",
+            "symbols": [
+              "Feeder",
+              "PracticeLog",
+              "Section",
+              "Song"
+            ]
+          },
+          {
+            "target": "src/storage/seedData.ts",
+            "symbols": [
+              "createStarterSeed"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "src/storage/seedData.ts",
+        "name": "seedData.ts",
+        "layer": "storage",
+        "communityId": 1,
+        "communityLabel": "src/domain cluster",
+        "methods": [
+          {
+            "id": "src/storage/seedData.ts::makeRow",
+            "name": "makeRow",
+            "kind": "function",
+            "exported": false,
+            "line": 5,
+            "branches": 1,
+            "hash": "4d3ff95faf87"
+          },
+          {
+            "id": "src/storage/seedData.ts::createStarterSeed",
+            "name": "createStarterSeed",
+            "kind": "function",
+            "exported": true,
+            "line": 35,
+            "branches": 0,
+            "hash": "2d43fb48641f"
+          }
+        ],
+        "totalBranches": 1,
+        "imports": [
+          {
+            "target": "src/domain/types.ts",
+            "symbols": [
+              "DrumHit",
+              "DrumPattern",
+              "Feeder",
+              "Section",
+              "Song"
+            ]
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "src/App.tsx",
+        "target": "src/components/SettingsModal.tsx",
+        "relation": "imports",
+        "symbols": [
+          "SettingsModal"
+        ]
+      },
+      {
+        "source": "src/App.tsx",
+        "target": "src/domain/types.ts",
+        "relation": "imports",
+        "symbols": [
+          "AppTab",
+          "SongStatus"
+        ]
+      },
+      {
+        "source": "src/App.tsx",
+        "target": "src/hooks/useWakeLock.ts",
+        "relation": "imports",
+        "symbols": [
+          "useWakeLock"
+        ]
+      },
+      {
+        "source": "src/App.tsx",
+        "target": "src/storage/db.ts",
+        "relation": "imports",
+        "symbols": [
+          "drummerRepository",
+          "DrummerRepository",
+          "StoreSnapshot"
+        ]
+      },
+      {
+        "source": "src/components/SettingsModal.tsx",
+        "target": "src/storage/db.ts",
+        "relation": "imports",
+        "symbols": [
+          "StoreSnapshot"
+        ]
+      },
+      {
+        "source": "src/main.tsx",
+        "target": "src/App.tsx",
+        "relation": "imports",
+        "symbols": [
+          "App"
+        ]
+      },
+      {
+        "source": "src/storage/db.ts",
+        "target": "src/domain/types.ts",
+        "relation": "imports",
+        "symbols": [
+          "Feeder",
+          "PracticeLog",
+          "Section",
+          "Song"
+        ]
+      },
+      {
+        "source": "src/storage/db.ts",
+        "target": "src/storage/seedData.ts",
+        "relation": "imports",
+        "symbols": [
+          "createStarterSeed"
+        ]
+      },
+      {
+        "source": "src/storage/seedData.ts",
+        "target": "src/domain/types.ts",
+        "relation": "imports",
+        "symbols": [
+          "DrumHit",
+          "DrumPattern",
+          "Feeder",
+          "Section",
+          "Song"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "key": "src/App.tsx::App=>src/components/SettingsModal.tsx::SettingsModal",
+        "sourceFile": "src/App.tsx",
+        "sourceSymbol": "App",
+        "targetFile": "src/components/SettingsModal.tsx",
+        "targetSymbol": "SettingsModal",
+        "crossFile": true
+      },
+      {
+        "key": "src/App.tsx::App=>src/hooks/useWakeLock.ts::useWakeLock",
+        "sourceFile": "src/App.tsx",
+        "sourceSymbol": "App",
+        "targetFile": "src/hooks/useWakeLock.ts",
+        "targetSymbol": "useWakeLock",
+        "crossFile": true
+      },
+      {
+        "key": "src/hooks/useWakeLock.ts::useWakeLock=>src/hooks/useWakeLock.ts::.release",
+        "sourceFile": "src/hooks/useWakeLock.ts",
+        "sourceSymbol": "useWakeLock",
+        "targetFile": "src/hooks/useWakeLock.ts",
+        "targetSymbol": ".release",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.deleteFeeder=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".deleteFeeder",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.deletePracticeLog=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".deletePracticeLog",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.deleteSection=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".deleteSection",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.deleteSong=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".deleteSong",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.getAllFeeders=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".getAllFeeders",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.getAllPracticeLogs=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".getAllPracticeLogs",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.getAllSections=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".getAllSections",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.getAllSongs=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".getAllSongs",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.getSectionsBySong=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".getSectionsBySong",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.getSnapshot=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".getSnapshot",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.init=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".init",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.init=>src/storage/seedData.ts::createStarterSeed",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".init",
+        "targetFile": "src/storage/seedData.ts",
+        "targetSymbol": "createStarterSeed",
+        "crossFile": true
+      },
+      {
+        "key": "src/storage/db.ts::.putFeeder=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".putFeeder",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.putPracticeLog=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".putPracticeLog",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.putSection=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".putSection",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/db.ts::.putSong=>src/storage/db.ts::getDb",
+        "sourceFile": "src/storage/db.ts",
+        "sourceSymbol": ".putSong",
+        "targetFile": "src/storage/db.ts",
+        "targetSymbol": "getDb",
+        "crossFile": false
+      },
+      {
+        "key": "src/storage/seedData.ts::createStarterSeed=>src/storage/seedData.ts::makeRow",
+        "sourceFile": "src/storage/seedData.ts",
+        "sourceSymbol": "createStarterSeed",
+        "targetFile": "src/storage/seedData.ts",
+        "targetSymbol": "makeRow",
+        "crossFile": false
+      }
+    ],
+    "screens": [
+      {
+        "id": "settings",
+        "label": "Settings",
+        "entry": "src/components/SettingsModal.tsx",
+        "modules": [
+          "src/App.tsx",
+          "src/components/SettingsModal.tsx",
+          "src/domain/types.ts",
+          "src/storage/db.ts",
+          "src/storage/seedData.ts"
+        ]
+      }
+    ],
+    "testSuites": [
+      {
+        "file": "e2e/app-shell.spec.ts",
+        "layer": "test-e2e",
+        "name": "app-shell.spec.ts",
+        "imports": [],
+        "tests": [
+          {
+            "id": "e2e/app-shell.spec.ts::::Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+            "suite": "app-shell.spec.ts",
+            "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+            "line": 41,
+            "file": "e2e/app-shell.spec.ts",
+            "hash": "c7de1142e3e5"
+          },
+          {
+            "id": "e2e/app-shell.spec.ts::::boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+            "suite": "app-shell.spec.ts",
+            "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+            "line": 42,
+            "file": "e2e/app-shell.spec.ts",
+            "hash": "c4997ae47599"
+          }
+        ],
+        "stringMentions": [
+          "@playwright/test",
+          "docs/pr-evidence/issue-2",
+          "aria-label",
+          "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+          "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+          "console",
+          "error",
+          "pageerror",
+          "heading",
+          "Holiday",
+          "navigation",
+          "Primary",
+          "button",
+          "Today",
+          "aria-current",
+          "page",
+          "header button, nav[aria-label=\"Primary\"] button",
+          "today.png",
+          "Songs",
+          "Locked Out of Heaven",
+          "songs.png",
+          "Feeders",
+          "Moeller 8th/16th Stamina",
+          "Gap-Click Pocket Lock",
+          "feeders.png",
+          "Metronome",
+          "Precision Metronome",
+          "serviceWorker",
+          "Settings",
+          "dialog",
+          "2 songs",
+          "6 feeders",
+          "Offline PWA cache ready",
+          "dialog button[aria-label=\"Close settings\"]",
+          "settings-modal.png",
+          "Close settings",
+          "domcontentloaded"
+        ]
+      },
+      {
+        "file": "src/App.test.tsx",
+        "layer": "test-unit",
+        "name": "App.test.tsx",
+        "imports": [
+          {
+            "target": "src/App.tsx",
+            "symbols": [
+              "App"
+            ]
+          },
+          {
+            "target": "src/storage/db.ts",
+            "symbols": [
+              "createRepository",
+              "DrummerRepository"
+            ]
+          }
+        ],
+        "tests": [
+          {
+            "id": "src/App.test.tsx::App Shell Behavioral UI::opens to Today by default showing Holiday as the active song and 4 practice blocks",
+            "suite": "App Shell Behavioral UI",
+            "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+            "line": 28,
+            "file": "src/App.test.tsx",
+            "hash": "a6f2eed74d89"
+          },
+          {
+            "id": "src/App.test.tsx::App Shell Behavioral UI::switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+            "suite": "App Shell Behavioral UI",
+            "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+            "line": 43,
+            "file": "src/App.test.tsx",
+            "hash": "48fd43bbff9b"
+          },
+          {
+            "id": "src/App.test.tsx::App Shell Behavioral UI::toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+            "suite": "App Shell Behavioral UI",
+            "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+            "line": 72,
+            "file": "src/App.test.tsx",
+            "hash": "89bfc2032270"
+          },
+          {
+            "id": "src/App.test.tsx::App Shell Behavioral UI::surfaces Wake Lock request rejection visibly as an alert",
+            "suite": "App Shell Behavioral UI",
+            "title": "surfaces Wake Lock request rejection visibly as an alert",
+            "line": 117,
+            "file": "src/App.test.tsx",
+            "hash": "76e53975dd91"
+          },
+          {
+            "id": "src/App.test.tsx::App Shell Behavioral UI::releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+            "suite": "App Shell Behavioral UI",
+            "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+            "line": 140,
+            "file": "src/App.test.tsx",
+            "hash": "bd858ccd7809"
+          },
+          {
+            "id": "src/App.test.tsx::App Shell Behavioral UI::opens and closes the Settings modal, restoring focus to the Settings trigger",
+            "suite": "App Shell Behavioral UI",
+            "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+            "line": 171,
+            "file": "src/App.test.tsx",
+            "hash": "6791f8bd958d"
+          }
+        ],
+        "stringMentions": [
+          "vitest",
+          "@testing-library/react",
+          "@testing-library/user-event",
+          "./App",
+          "./storage/db",
+          "wakeLock",
+          "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+          "today",
+          "navigation",
+          "Primary",
+          "button",
+          "Today",
+          "aria-current",
+          "page",
+          "heading",
+          "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+          "tabs",
+          "Songs",
+          "Locked Out of Heaven",
+          "Bruno Mars",
+          "Feeders",
+          "Moeller 8th/16th Stamina",
+          "Snare Accent/Ghost Grid",
+          "Single-Pedal Kick Doubles",
+          "Linear Fill R-L-K-K",
+          "Crash-Ride Drive & Transitions",
+          "Gap-Click Pocket Lock",
+          "Metronome",
+          "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+          "wakelock-on",
+          "aria-pressed",
+          "false",
+          "screen",
+          "true",
+          "wakelock-off",
+          "surfaces Wake Lock request rejection visibly as an alert",
+          "Battery saver blocked wake lock",
+          "wakelock-reject",
+          "alert",
+          "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+          "wakelock-race",
+          "opens and closes the Settings modal, restoring focus to the Settings trigger",
+          "settings",
+          "Settings",
+          "dialog"
+        ]
+      },
+      {
+        "file": "src/storage/db.test.ts",
+        "layer": "test-unit",
+        "name": "db.test.ts",
+        "imports": [
+          {
+            "target": "src/storage/db.ts",
+            "symbols": [
+              "createRepository",
+              "DrummerRepository"
+            ]
+          }
+        ],
+        "tests": [
+          {
+            "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+            "suite": "IndexedDB Persistence & Starter Seed",
+            "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+            "line": 20,
+            "file": "src/storage/db.test.ts",
+            "hash": "5ca0d2a76030"
+          },
+          {
+            "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::does not duplicate seeded records when initialized more than once",
+            "suite": "IndexedDB Persistence & Starter Seed",
+            "title": "does not duplicate seeded records when initialized more than once",
+            "line": 55,
+            "file": "src/storage/db.test.ts",
+            "hash": "32b56a40433d"
+          },
+          {
+            "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::preserves user deletions across reloads without re-seeding starter items",
+            "suite": "IndexedDB Persistence & Starter Seed",
+            "title": "preserves user deletions across reloads without re-seeding starter items",
+            "line": 73,
+            "file": "src/storage/db.test.ts",
+            "hash": "a37ec605dfc1"
+          }
+        ],
+        "stringMentions": [
+          "vitest",
+          "./db",
+          "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+          "first-launch",
+          "Holiday",
+          "Green Day",
+          "Locked Out of Heaven",
+          "Bruno Mars",
+          "active",
+          "backlog",
+          "pad",
+          "kit",
+          "does not duplicate seeded records when initialized more than once",
+          "preserves user deletions across reloads without re-seeding starter items"
+        ]
+      },
+      {
+        "file": "src/test/setup.ts",
+        "layer": "test-unit",
+        "name": "setup.ts",
+        "imports": [],
+        "tests": [],
+        "stringMentions": [
+          "@testing-library/jest-dom/vitest",
+          "fake-indexeddb/auto"
+        ]
+      }
+    ],
+    "testLinksByModule": {
+      "src/App.tsx": [
+        {
+          "testFile": "src/App.test.tsx",
+          "layer": "test-unit",
+          "relation": "direct",
+          "symbols": [
+            "App"
+          ],
+          "testCount": 6,
+          "tests": [
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "line": 28
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "suite": "App Shell Behavioral UI",
+              "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "line": 43
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "suite": "App Shell Behavioral UI",
+              "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "line": 72
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::surfaces Wake Lock request rejection visibly as an alert",
+              "suite": "App Shell Behavioral UI",
+              "title": "surfaces Wake Lock request rejection visibly as an alert",
+              "line": 117
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "suite": "App Shell Behavioral UI",
+              "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "line": 140
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "line": 171
+            }
+          ]
+        },
+        {
+          "testFile": "e2e/app-shell.spec.ts",
+          "layer": "test-e2e",
+          "relation": "e2e",
+          "symbols": [],
+          "testCount": 2,
+          "tests": [
+            {
+              "id": "e2e/app-shell.spec.ts::::Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+              "suite": "app-shell.spec.ts",
+              "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+              "line": 41
+            },
+            {
+              "id": "e2e/app-shell.spec.ts::::boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+              "suite": "app-shell.spec.ts",
+              "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+              "line": 42
+            }
+          ]
+        }
+      ],
+      "src/components/SettingsModal.tsx": [
+        {
+          "testFile": "src/App.test.tsx",
+          "layer": "test-unit",
+          "relation": "behavioral-ui",
+          "symbols": [],
+          "testCount": 6,
+          "tests": [
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "line": 28
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "suite": "App Shell Behavioral UI",
+              "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "line": 43
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "suite": "App Shell Behavioral UI",
+              "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "line": 72
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::surfaces Wake Lock request rejection visibly as an alert",
+              "suite": "App Shell Behavioral UI",
+              "title": "surfaces Wake Lock request rejection visibly as an alert",
+              "line": 117
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "suite": "App Shell Behavioral UI",
+              "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "line": 140
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "line": 171
+            }
+          ]
+        },
+        {
+          "testFile": "e2e/app-shell.spec.ts",
+          "layer": "test-e2e",
+          "relation": "e2e",
+          "symbols": [],
+          "testCount": 2,
+          "tests": [
+            {
+              "id": "e2e/app-shell.spec.ts::::Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+              "suite": "app-shell.spec.ts",
+              "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+              "line": 41
+            },
+            {
+              "id": "e2e/app-shell.spec.ts::::boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+              "suite": "app-shell.spec.ts",
+              "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+              "line": 42
+            }
+          ]
+        }
+      ],
+      "src/domain/types.ts": [
+        {
+          "testFile": "src/App.test.tsx",
+          "layer": "test-unit",
+          "relation": "behavioral-ui",
+          "symbols": [],
+          "testCount": 6,
+          "tests": [
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "line": 28
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "suite": "App Shell Behavioral UI",
+              "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "line": 43
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "suite": "App Shell Behavioral UI",
+              "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "line": 72
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::surfaces Wake Lock request rejection visibly as an alert",
+              "suite": "App Shell Behavioral UI",
+              "title": "surfaces Wake Lock request rejection visibly as an alert",
+              "line": 117
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "suite": "App Shell Behavioral UI",
+              "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "line": 140
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "line": 171
+            }
+          ]
+        },
+        {
+          "testFile": "src/storage/db.test.ts",
+          "layer": "test-unit",
+          "relation": "transitive",
+          "symbols": [],
+          "testCount": 3,
+          "tests": [
+            {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "line": 20
+            },
+            {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::does not duplicate seeded records when initialized more than once",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "does not duplicate seeded records when initialized more than once",
+              "line": 55
+            },
+            {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::preserves user deletions across reloads without re-seeding starter items",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "preserves user deletions across reloads without re-seeding starter items",
+              "line": 73
+            }
+          ]
+        }
+      ],
+      "src/hooks/useWakeLock.ts": [
+        {
+          "testFile": "e2e/app-shell.spec.ts",
+          "layer": "test-e2e",
+          "relation": "e2e",
+          "symbols": [],
+          "testCount": 2,
+          "tests": [
+            {
+              "id": "e2e/app-shell.spec.ts::::Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+              "suite": "app-shell.spec.ts",
+              "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+              "line": 41
+            },
+            {
+              "id": "e2e/app-shell.spec.ts::::boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+              "suite": "app-shell.spec.ts",
+              "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+              "line": 42
+            }
+          ]
+        }
+      ],
+      "src/main.tsx": [],
+      "src/storage/db.ts": [
+        {
+          "testFile": "src/App.test.tsx",
+          "layer": "test-unit",
+          "relation": "direct",
+          "symbols": [
+            "createRepository",
+            "DrummerRepository"
+          ],
+          "testCount": 6,
+          "tests": [
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "line": 28
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "suite": "App Shell Behavioral UI",
+              "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "line": 43
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "suite": "App Shell Behavioral UI",
+              "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "line": 72
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::surfaces Wake Lock request rejection visibly as an alert",
+              "suite": "App Shell Behavioral UI",
+              "title": "surfaces Wake Lock request rejection visibly as an alert",
+              "line": 117
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "suite": "App Shell Behavioral UI",
+              "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "line": 140
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "line": 171
+            }
+          ]
+        },
+        {
+          "testFile": "src/storage/db.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "symbols": [
+            "createRepository",
+            "DrummerRepository"
+          ],
+          "testCount": 3,
+          "tests": [
+            {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "line": 20
+            },
+            {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::does not duplicate seeded records when initialized more than once",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "does not duplicate seeded records when initialized more than once",
+              "line": 55
+            },
+            {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::preserves user deletions across reloads without re-seeding starter items",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "preserves user deletions across reloads without re-seeding starter items",
+              "line": 73
+            }
+          ]
+        },
+        {
+          "testFile": "e2e/app-shell.spec.ts",
+          "layer": "test-e2e",
+          "relation": "e2e",
+          "symbols": [],
+          "testCount": 2,
+          "tests": [
+            {
+              "id": "e2e/app-shell.spec.ts::::Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+              "suite": "app-shell.spec.ts",
+              "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+              "line": 41
+            },
+            {
+              "id": "e2e/app-shell.spec.ts::::boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+              "suite": "app-shell.spec.ts",
+              "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+              "line": 42
+            }
+          ]
+        }
+      ],
+      "src/storage/seedData.ts": [
+        {
+          "testFile": "src/App.test.tsx",
+          "layer": "test-unit",
+          "relation": "behavioral-ui",
+          "symbols": [],
+          "testCount": 6,
+          "tests": [
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+              "line": 28
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "suite": "App Shell Behavioral UI",
+              "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+              "line": 43
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "suite": "App Shell Behavioral UI",
+              "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+              "line": 72
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::surfaces Wake Lock request rejection visibly as an alert",
+              "suite": "App Shell Behavioral UI",
+              "title": "surfaces Wake Lock request rejection visibly as an alert",
+              "line": 117
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "suite": "App Shell Behavioral UI",
+              "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+              "line": 140
+            },
+            {
+              "id": "src/App.test.tsx::App Shell Behavioral UI::opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "suite": "App Shell Behavioral UI",
+              "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+              "line": 171
+            }
+          ]
+        },
+        {
+          "testFile": "src/storage/db.test.ts",
+          "layer": "test-unit",
+          "relation": "transitive",
+          "symbols": [],
+          "testCount": 3,
+          "tests": [
+            {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "line": 20
+            },
+            {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::does not duplicate seeded records when initialized more than once",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "does not duplicate seeded records when initialized more than once",
+              "line": 55
+            },
+            {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::preserves user deletions across reloads without re-seeding starter items",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "preserves user deletions across reloads without re-seeding starter items",
+              "line": 73
+            }
+          ]
+        }
+      ]
+    },
+    "graphifyMeta": {
+      "nodeCount": 106,
+      "edgeCount": 181,
+      "godNodes": [
+        {
+          "id": "src_storage_db_createrepository",
+          "label": "createRepository()",
+          "edges": 0,
+          "sourceFile": "src/storage/db.ts"
+        },
+        {
+          "id": "src_storage_db_drummerrepository",
+          "label": "DrummerRepository",
+          "edges": 0,
+          "sourceFile": "src/storage/db.ts"
+        },
+        {
+          "id": "src_storage_db_createrepository_getdb",
+          "label": "getDb()",
+          "edges": 0,
+          "sourceFile": "src/storage/db.ts"
+        },
+        {
+          "id": "src_domain_types_section",
+          "label": "Section",
+          "edges": 0,
+          "sourceFile": "src/domain/types.ts"
+        },
+        {
+          "id": "src_domain_types_song",
+          "label": "Song",
+          "edges": 0,
+          "sourceFile": "src/domain/types.ts"
+        },
+        {
+          "id": "src_domain_types_feeder",
+          "label": "Feeder",
+          "edges": 0,
+          "sourceFile": "src/domain/types.ts"
+        },
+        {
+          "id": "src_storage_db_storesnapshot",
+          "label": "StoreSnapshot",
+          "edges": 0,
+          "sourceFile": "src/storage/db.ts"
+        },
+        {
+          "id": "src_app_app",
+          "label": "App()",
+          "edges": 0,
+          "sourceFile": "src/App.tsx"
+        },
+        {
+          "id": "src_domain_types_practicelog",
+          "label": "PracticeLog",
+          "edges": 0,
+          "sourceFile": "src/domain/types.ts"
+        },
+        {
+          "id": "src_hooks_usewakelock_usewakelock",
+          "label": "useWakeLock()",
+          "edges": 0,
+          "sourceFile": "src/hooks/useWakeLock.ts"
+        }
+      ],
+      "communities": [
+        {
+          "id": 0,
+          "label": "src/hooks cluster",
+          "size": 25
+        },
+        {
+          "id": 1,
+          "label": "src/domain cluster",
+          "size": 18
+        },
+        {
+          "id": 2,
+          "label": "src/storage cluster",
+          "size": 18
+        },
+        {
+          "id": 3,
+          "label": "src/storage cluster",
+          "size": 8
+        },
+        {
+          "id": 4,
+          "label": "src/storage cluster",
+          "size": 8
+        },
+        {
+          "id": 5,
+          "label": "src/App.test.tsx cluster",
+          "size": 7
+        },
+        {
+          "id": 6,
+          "label": "e2e/app-shell.spec.ts cluster",
+          "size": 6
+        },
+        {
+          "id": 7,
+          "label": "src/storage cluster",
+          "size": 5
+        },
+        {
+          "id": 8,
+          "label": "src/storage cluster",
+          "size": 4
+        },
+        {
+          "id": 9,
+          "label": "src/storage cluster",
+          "size": 4
+        },
+        {
+          "id": 10,
+          "label": "src/test cluster",
+          "size": 3
+        }
+      ]
+    }
+  },
+  "diff": {
+    "components": {
+      "added": [
+        {
+          "id": "src/App.tsx",
+          "name": "App.tsx",
+          "layer": "shell",
+          "totalBranches": 36
+        },
+        {
+          "id": "src/components/SettingsModal.tsx",
+          "name": "SettingsModal.tsx",
+          "layer": "ui",
+          "totalBranches": 16
+        },
+        {
+          "id": "src/domain/types.ts",
+          "name": "types.ts",
+          "layer": "domain",
+          "totalBranches": 0
+        },
+        {
+          "id": "src/hooks/useWakeLock.ts",
+          "name": "useWakeLock.ts",
+          "layer": "hooks",
+          "totalBranches": 21
+        },
+        {
+          "id": "src/main.tsx",
+          "name": "main.tsx",
+          "layer": "shell",
+          "totalBranches": 0
+        },
+        {
+          "id": "src/storage/db.ts",
+          "name": "db.ts",
+          "layer": "storage",
+          "totalBranches": 14
+        },
+        {
+          "id": "src/storage/seedData.ts",
+          "name": "seedData.ts",
+          "layer": "storage",
+          "totalBranches": 1
+        }
+      ],
+      "modified": [],
+      "removed": []
+    },
+    "methods": {
+      "added": [
+        {
+          "file": "src/App.tsx",
+          "name": "App",
+          "line": 45,
+          "branches": 36
+        },
+        {
+          "file": "src/components/SettingsModal.tsx",
+          "name": "SettingsModal",
+          "line": 12,
+          "branches": 16
+        },
+        {
+          "file": "src/hooks/useWakeLock.ts",
+          "name": "useWakeLock",
+          "line": 24,
+          "branches": 21
+        },
+        {
+          "file": "src/storage/db.ts",
+          "name": "createRepository",
+          "line": 65,
+          "branches": 14
+        },
+        {
+          "file": "src/storage/seedData.ts",
+          "name": "makeRow",
+          "line": 5,
+          "branches": 1
+        },
+        {
+          "file": "src/storage/seedData.ts",
+          "name": "createStarterSeed",
+          "line": 35,
+          "branches": 0
+        }
+      ],
+      "altered": [],
+      "removed": []
+    },
+    "interactions": {
+      "added": [
+        {
+          "source": "src/App.tsx",
+          "target": "src/components/SettingsModal.tsx",
+          "relation": "imports",
+          "symbols": [
+            "SettingsModal"
+          ]
+        },
+        {
+          "source": "src/App.tsx",
+          "target": "src/domain/types.ts",
+          "relation": "imports",
+          "symbols": [
+            "AppTab",
+            "SongStatus"
+          ]
+        },
+        {
+          "source": "src/App.tsx",
+          "target": "src/hooks/useWakeLock.ts",
+          "relation": "imports",
+          "symbols": [
+            "useWakeLock"
+          ]
+        },
+        {
+          "source": "src/App.tsx",
+          "target": "src/storage/db.ts",
+          "relation": "imports",
+          "symbols": [
+            "drummerRepository",
+            "DrummerRepository",
+            "StoreSnapshot"
+          ]
+        },
+        {
+          "source": "src/components/SettingsModal.tsx",
+          "target": "src/storage/db.ts",
+          "relation": "imports",
+          "symbols": [
+            "StoreSnapshot"
+          ]
+        },
+        {
+          "source": "src/main.tsx",
+          "target": "src/App.tsx",
+          "relation": "imports",
+          "symbols": [
+            "App"
+          ]
+        },
+        {
+          "source": "src/storage/db.ts",
+          "target": "src/domain/types.ts",
+          "relation": "imports",
+          "symbols": [
+            "Feeder",
+            "PracticeLog",
+            "Section",
+            "Song"
+          ]
+        },
+        {
+          "source": "src/storage/db.ts",
+          "target": "src/storage/seedData.ts",
+          "relation": "imports",
+          "symbols": [
+            "createStarterSeed"
+          ]
+        },
+        {
+          "source": "src/storage/seedData.ts",
+          "target": "src/domain/types.ts",
+          "relation": "imports",
+          "symbols": [
+            "DrumHit",
+            "DrumPattern",
+            "Feeder",
+            "Section",
+            "Song"
+          ]
+        }
+      ],
+      "removed": []
+    },
+    "calls": {
+      "added": [
+        {
+          "key": "src/App.tsx::App=>src/components/SettingsModal.tsx::SettingsModal",
+          "sourceFile": "src/App.tsx",
+          "sourceSymbol": "App",
+          "targetFile": "src/components/SettingsModal.tsx",
+          "targetSymbol": "SettingsModal",
+          "crossFile": true
+        },
+        {
+          "key": "src/App.tsx::App=>src/hooks/useWakeLock.ts::useWakeLock",
+          "sourceFile": "src/App.tsx",
+          "sourceSymbol": "App",
+          "targetFile": "src/hooks/useWakeLock.ts",
+          "targetSymbol": "useWakeLock",
+          "crossFile": true
+        },
+        {
+          "key": "src/storage/db.ts::.init=>src/storage/seedData.ts::createStarterSeed",
+          "sourceFile": "src/storage/db.ts",
+          "sourceSymbol": ".init",
+          "targetFile": "src/storage/seedData.ts",
+          "targetSymbol": "createStarterSeed",
+          "crossFile": true
+        }
+      ],
+      "removed": []
+    },
+    "tests": {
+      "added": [
+        {
+          "file": "e2e/app-shell.spec.ts",
+          "suite": "app-shell.spec.ts",
+          "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+          "line": 41
+        },
+        {
+          "file": "e2e/app-shell.spec.ts",
+          "suite": "app-shell.spec.ts",
+          "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+          "line": 42
+        },
+        {
+          "file": "src/App.test.tsx",
+          "suite": "App Shell Behavioral UI",
+          "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+          "line": 28
+        },
+        {
+          "file": "src/App.test.tsx",
+          "suite": "App Shell Behavioral UI",
+          "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+          "line": 43
+        },
+        {
+          "file": "src/App.test.tsx",
+          "suite": "App Shell Behavioral UI",
+          "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+          "line": 72
+        },
+        {
+          "file": "src/App.test.tsx",
+          "suite": "App Shell Behavioral UI",
+          "title": "surfaces Wake Lock request rejection visibly as an alert",
+          "line": 117
+        },
+        {
+          "file": "src/App.test.tsx",
+          "suite": "App Shell Behavioral UI",
+          "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+          "line": 140
+        },
+        {
+          "file": "src/App.test.tsx",
+          "suite": "App Shell Behavioral UI",
+          "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+          "line": 171
+        },
+        {
+          "file": "src/storage/db.test.ts",
+          "suite": "IndexedDB Persistence & Starter Seed",
+          "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+          "line": 20
+        },
+        {
+          "file": "src/storage/db.test.ts",
+          "suite": "IndexedDB Persistence & Starter Seed",
+          "title": "does not duplicate seeded records when initialized more than once",
+          "line": 55
+        },
+        {
+          "file": "src/storage/db.test.ts",
+          "suite": "IndexedDB Persistence & Starter Seed",
+          "title": "preserves user deletions across reloads without re-seeding starter items",
+          "line": 73
+        }
+      ],
+      "modified": [],
+      "removed": []
+    },
+    "traceability": [
+      {
+        "module": "src/App.tsx",
+        "layer": "shell",
+        "status": "added",
+        "addedMethods": [
+          {
+            "file": "src/App.tsx",
+            "name": "App",
+            "line": 45,
+            "branches": 36
+          }
+        ],
+        "alteredMethods": [],
+        "prTests": [
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+            "line": 28
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+            "line": 43
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+            "line": 72
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "surfaces Wake Lock request rejection visibly as an alert",
+            "line": 117
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+            "line": 140
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+            "line": 171
+          },
+          {
+            "testFile": "e2e/app-shell.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+            "line": 41
+          },
+          {
+            "testFile": "e2e/app-shell.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+            "line": 42
+          }
+        ],
+        "existingTests": [],
+        "covered": true,
+        "hasNewPrTests": true
+      },
+      {
+        "module": "src/components/SettingsModal.tsx",
+        "layer": "ui",
+        "status": "added",
+        "addedMethods": [
+          {
+            "file": "src/components/SettingsModal.tsx",
+            "name": "SettingsModal",
+            "line": 12,
+            "branches": 16
+          }
+        ],
+        "alteredMethods": [],
+        "prTests": [
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+            "line": 28
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+            "line": 43
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+            "line": 72
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "surfaces Wake Lock request rejection visibly as an alert",
+            "line": 117
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+            "line": 140
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+            "line": 171
+          },
+          {
+            "testFile": "e2e/app-shell.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+            "line": 41
+          },
+          {
+            "testFile": "e2e/app-shell.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+            "line": 42
+          }
+        ],
+        "existingTests": [],
+        "covered": true,
+        "hasNewPrTests": true
+      },
+      {
+        "module": "src/domain/types.ts",
+        "layer": "domain",
+        "status": "added",
+        "addedMethods": [],
+        "alteredMethods": [],
+        "prTests": [
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+            "line": 28
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+            "line": 43
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+            "line": 72
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "surfaces Wake Lock request rejection visibly as an alert",
+            "line": 117
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+            "line": 140
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+            "line": 171
+          },
+          {
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "relation": "transitive",
+            "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+            "line": 20
+          },
+          {
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "relation": "transitive",
+            "title": "does not duplicate seeded records when initialized more than once",
+            "line": 55
+          },
+          {
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "relation": "transitive",
+            "title": "preserves user deletions across reloads without re-seeding starter items",
+            "line": 73
+          }
+        ],
+        "existingTests": [],
+        "covered": true,
+        "hasNewPrTests": true
+      },
+      {
+        "module": "src/hooks/useWakeLock.ts",
+        "layer": "hooks",
+        "status": "added",
+        "addedMethods": [
+          {
+            "file": "src/hooks/useWakeLock.ts",
+            "name": "useWakeLock",
+            "line": 24,
+            "branches": 21
+          }
+        ],
+        "alteredMethods": [],
+        "prTests": [
+          {
+            "testFile": "e2e/app-shell.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+            "line": 41
+          },
+          {
+            "testFile": "e2e/app-shell.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+            "line": 42
+          }
+        ],
+        "existingTests": [],
+        "covered": true,
+        "hasNewPrTests": true
+      },
+      {
+        "module": "src/main.tsx",
+        "layer": "shell",
+        "status": "added",
+        "addedMethods": [],
+        "alteredMethods": [],
+        "prTests": [],
+        "existingTests": [],
+        "covered": false,
+        "hasNewPrTests": false
+      },
+      {
+        "module": "src/storage/db.ts",
+        "layer": "storage",
+        "status": "added",
+        "addedMethods": [
+          {
+            "file": "src/storage/db.ts",
+            "name": "createRepository",
+            "line": 65,
+            "branches": 14
+          }
+        ],
+        "alteredMethods": [],
+        "prTests": [
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+            "line": 28
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+            "line": 43
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+            "line": 72
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "surfaces Wake Lock request rejection visibly as an alert",
+            "line": 117
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+            "line": 140
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+            "line": 171
+          },
+          {
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+            "line": 20
+          },
+          {
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "does not duplicate seeded records when initialized more than once",
+            "line": 55
+          },
+          {
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "relation": "direct",
+            "title": "preserves user deletions across reloads without re-seeding starter items",
+            "line": 73
+          },
+          {
+            "testFile": "e2e/app-shell.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "title": "Drummer Tracker App Shell (Redmi Pad 2 1280x800)",
+            "line": 41
+          },
+          {
+            "testFile": "e2e/app-shell.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "title": "boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
+            "line": 42
+          }
+        ],
+        "existingTests": [],
+        "covered": true,
+        "hasNewPrTests": true
+      },
+      {
+        "module": "src/storage/seedData.ts",
+        "layer": "storage",
+        "status": "added",
+        "addedMethods": [
+          {
+            "file": "src/storage/seedData.ts",
+            "name": "makeRow",
+            "line": 5,
+            "branches": 1
+          },
+          {
+            "file": "src/storage/seedData.ts",
+            "name": "createStarterSeed",
+            "line": 35,
+            "branches": 0
+          }
+        ],
+        "alteredMethods": [],
+        "prTests": [
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "opens to Today by default showing Holiday as the active song and 4 practice blocks",
+            "line": 28
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data",
+            "line": 43
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "toggles Screen Wake Lock when supported and degrades gracefully when unsupported",
+            "line": 72
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "surfaces Wake Lock request rejection visibly as an alert",
+            "line": 117
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "releases late-resolving Wake Lock sentinel if toggled off while request is pending",
+            "line": 140
+          },
+          {
+            "testFile": "src/App.test.tsx",
+            "layer": "test-unit",
+            "relation": "behavioral-ui",
+            "title": "opens and closes the Settings modal, restoring focus to the Settings trigger",
+            "line": 171
+          },
+          {
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "relation": "transitive",
+            "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+            "line": 20
+          },
+          {
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "relation": "transitive",
+            "title": "does not duplicate seeded records when initialized more than once",
+            "line": 55
+          },
+          {
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "relation": "transitive",
+            "title": "preserves user deletions across reloads without re-seeding starter items",
+            "line": 73
+          }
+        ],
+        "existingTests": [],
+        "covered": true,
+        "hasNewPrTests": true
+      }
+    ],
+    "uncoveredModules": [
+      "src/main.tsx"
+    ],
+    "hasChanges": true
+  }
+}
