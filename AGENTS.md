@@ -21,3 +21,7 @@ Uses the five default triage labels (`needs-triage`, `needs-info`, `ready-for-ag
 ### Domain docs
 
 Single-context layout (`GLOSSARY.md` at repo root and `docs/adr/`). See `docs/agents/domain.md`.
+
+### Architecture diagrams & PR test traceability
+
+Run `npm run arch:pr` (skill: `.agents/skills/arch-docs/SKILL.md`) before creating or updating a PR; update `docs/architecture/flows.json` when adding a screen or user-triggered flow.
