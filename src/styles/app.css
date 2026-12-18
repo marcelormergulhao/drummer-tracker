@@ -618,6 +618,7 @@ h3 {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .song-artist {
@@ -630,6 +631,7 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .song-summary {
@@ -2539,6 +2541,12 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+.ladder-bpm-input:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+  border-color: var(--accent-amber);
+}
+
 .ladder-bpm-box.is-working .ladder-bpm-input {
   color: var(--accent-amber);
 }
@@ -2582,6 +2590,10 @@ h3 {
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
   white-space: nowrap;
+}
+
+.ladder-celebration-slot:empty {
+  display: none;
 }
 
 .ladder-celebration {
@@ -2700,6 +2712,11 @@ h3 {
   font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
+}
+
+.sm2-rate-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .sm2-rate-btn.is-hard {

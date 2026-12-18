@@ -71,8 +71,8 @@ export function toLocalDateKey(date: Date = new Date()): string {
 
 export function addDaysToDateKey(dateKey: string, days: number): string {
   const [y, m, d] = dateKey.split('-').map(Number);
-  const localDate = new Date(y, (m || 1) - 1, (d || 1) + days);
-  return toLocalDateKey(localDate);
+  const utcDate = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + days));
+  return `${utcDate.getUTCFullYear()}-${pad2(utcDate.getUTCMonth() + 1)}-${pad2(utcDate.getUTCDate())}`;
 }
 
 export function clampBpm(value: number, min = MIN_BPM, max = MAX_BPM): number {
@@ -101,7 +101,8 @@ export function createInitialColdRecallSm2(todayKey: string = toLocalDateKey()):
   return {
     easeFactor: DEFAULT_EASE_FACTOR,
     intervalDays: INITIAL_COLD_RECALL_INTERVAL_DAYS,
-    repetitions: 0,
+    // Start at repetitions=2 so passing Good/Easy reviews scale forward from 14d instead of collapsing to 1d/4d.
+    repetitions: 2,
     dueDate: addDaysToDateKey(todayKey, INITIAL_COLD_RECALL_INTERVAL_DAYS),
   };
 }
@@ -196,22 +197,17 @@ export function computeSongMastery(song: Song, sections: Section[]): SongMastery
   const l2UpToSpeed = gateSections.length > 0 && atSpeedCount === gateSections.length;
   const { l3PlayAlong, l4Drumless, l5ColdRecall } = song;
 
-  let level: MasteryLevel = 0;
-  if (l0Mapped && l1Decoded) {
-    level = 1;
-    if (l2UpToSpeed) {
-      level = 2;
-      if (l3PlayAlong) {
-        level = 3;
-        if (l4Drumless) {
-          level = 4;
-          if (l5ColdRecall) {
-            level = 5;
-          }
-        }
-      }
-    }
-  }
+  const level: MasteryLevel = l5ColdRecall
+    ? 5
+    : l4Drumless
+      ? 4
+      : l3PlayAlong
+        ? 3
+        : l2UpToSpeed
+          ? 2
+          : l1Decoded
+            ? 1
+            : 0;
 
   return {
     level,

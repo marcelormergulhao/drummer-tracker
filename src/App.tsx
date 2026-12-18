@@ -34,6 +34,7 @@ import {
 import { useWakeLock } from './hooks/useWakeLock';
 import { FeedersView } from './components/FeedersView';
 import { SettingsModal } from './components/SettingsModal';
+import { Sm2RatingButtons } from './components/Sm2RatingButtons';
 import { SongsView } from './components/SongsView';
 
 interface AppProps {
@@ -65,6 +66,7 @@ export function App({ repository = drummerRepository }: AppProps) {
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
   );
+  const [todayKey, setTodayKey] = useState(() => toLocalDateKey());
   const snapshotSeqRef = useRef(0);
 
   const wakeLock = useWakeLock();
@@ -97,11 +99,22 @@ export function App({ repository = drummerRepository }: AppProps) {
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
+    const refreshTodayKey = () => {
+      const next = toLocalDateKey();
+      setTodayKey((prev) => (prev === next ? prev : next));
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refreshTodayKey();
+    };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+    window.addEventListener('focus', refreshTodayKey);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.removeEventListener('focus', refreshTodayKey);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 
@@ -133,8 +146,8 @@ export function App({ repository = drummerRepository }: AppProps) {
   }, [activeSections, snapshot.feeders]);
 
   const dueReviewItems = useMemo(
-    () => getDueReviewItems(snapshot.songs, snapshot.sections, toLocalDateKey()),
-    [snapshot.songs, snapshot.sections],
+    () => getDueReviewItems(snapshot.songs, snapshot.sections, todayKey),
+    [snapshot.songs, snapshot.sections, todayKey],
   );
 
   async function refreshSnapshot() {
@@ -420,29 +433,10 @@ export function App({ repository = drummerRepository }: AppProps) {
                               : `Full song · ${item.bpm} BPM · Due ${item.sm2.dueDate}`}
                           </span>
                         </div>
-                        <div className="sm2-rating-row" role="group" aria-label={`Rate ${item.label}`}>
-                          <button
-                            type="button"
-                            className="sm2-rate-btn is-hard"
-                            onClick={() => void handleRateDueReview(item, 'hard')}
-                          >
-                            Hard
-                          </button>
-                          <button
-                            type="button"
-                            className="sm2-rate-btn is-good"
-                            onClick={() => void handleRateDueReview(item, 'good')}
-                          >
-                            Good
-                          </button>
-                          <button
-                            type="button"
-                            className="sm2-rate-btn is-easy"
-                            onClick={() => void handleRateDueReview(item, 'easy')}
-                          >
-                            Easy
-                          </button>
-                        </div>
+                        <Sm2RatingButtons
+                          ariaLabel={`Rate ${item.label}`}
+                          onRate={(rating) => handleRateDueReview(item, rating)}
+                        />
                       </li>
                     ))}
                   </ul>

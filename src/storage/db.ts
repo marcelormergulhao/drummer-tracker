@@ -206,7 +206,7 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
           ? { ...patch(current), id: current.id, updatedAt: now }
           : { ...current, ...patch, id: current.id, updatedAt: now };
 
-      if (updated.status === 'active') {
+      if (updated.status === 'active' && current.status !== 'active') {
         const [allSongs, allSections] = await Promise.all([
           songStore.getAll(),
           tx.objectStore('sections').getAll(),

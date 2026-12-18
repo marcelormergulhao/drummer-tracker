@@ -59,10 +59,13 @@ describe('Local calendar date helpers', () => {
     expect(toLocalDateKey(lateNight)).toBe('2026-05-09');
   });
 
-  it('adds days across month and leap-year boundaries deterministically', () => {
+  it('adds days across month, leap-year, and DST boundaries deterministically', () => {
     expect(addDaysToDateKey('2026-05-30', 3)).toBe('2026-06-02');
     expect(addDaysToDateKey('2024-02-28', 1)).toBe('2024-02-29');
     expect(addDaysToDateKey('2026-12-25', 14)).toBe('2027-01-08');
+    // Spring-forward & fall-back DST windows
+    expect(addDaysToDateKey('2026-03-07', 2)).toBe('2026-03-09');
+    expect(addDaysToDateKey('2026-11-01', 1)).toBe('2026-11-02');
   });
 });
 
@@ -260,7 +263,7 @@ describe('Mastery Gates (L0-L5)', () => {
     expect(song.sm2).toEqual({
       easeFactor: 2.5,
       intervalDays: 14,
-      repetitions: 0,
+      repetitions: 2,
       dueDate: '2026-05-24',
     });
     expect(computeSongMastery(song, sections).level).toBe(4);
@@ -271,9 +274,44 @@ describe('Mastery Gates (L0-L5)', () => {
     expect(computeSongMastery(song, sections).level).toBe(5);
     expect(computeSongMastery(song, sections).label).toBe('L5');
   });
+
+  it('reflects highest achieved manual gate (L3-L5) in mastery level while keeping L1/L2 hotspot counts honest', () => {
+    const song = toggleSongMasteryGate(makeSong({ status: 'active' }), 'l5ColdRecall', true, '2026-05-10');
+    const sections = [makeSection({ isHotspot: true, targetBpm: 148, bestCleanBpm: 118 })];
+
+    const mastery = computeSongMastery(song, sections);
+    expect(mastery.level).toBe(5);
+    expect(mastery.label).toBe('L5');
+    expect(mastery.l1Decoded).toBe(true);
+    expect(mastery.l2UpToSpeed).toBe(false);
+    expect(mastery.decodedCount).toBe(1);
+    expect(mastery.atSpeedCount).toBe(0);
+  });
 });
 
 describe('SM-2 Spaced Repetition Engine', () => {
+  it('advances 14-day Cold Recall intervals on Good/Easy instead of collapsing to 1d, and resets on Hard', () => {
+    const song = toggleSongMasteryGate(makeSong(), 'l4Drumless', true, '2026-05-10');
+    const initialRecall = song.sm2!;
+    expect(initialRecall.intervalDays).toBe(14);
+    expect(initialRecall.dueDate).toBe('2026-05-24');
+
+    const good = rateSm2(initialRecall, 'good', '2026-05-24', '2026-05-24T12:00:00.000Z');
+    expect(good.intervalDays).toBe(35); // round(14 * 2.5)
+    expect(good.repetitions).toBe(3);
+    expect(good.dueDate).toBe('2026-06-28');
+
+    const easy = rateSm2(initialRecall, 'easy', '2026-05-24', '2026-05-24T12:00:00.000Z');
+    expect(easy.intervalDays).toBe(46); // round(14 * 2.5 * 1.3)
+    expect(easy.easeFactor).toBe(2.65);
+    expect(easy.dueDate).toBe('2026-07-09');
+
+    const hard = rateSm2(initialRecall, 'hard', '2026-05-24', '2026-05-24T12:00:00.000Z');
+    expect(hard.intervalDays).toBe(1);
+    expect(hard.repetitions).toBe(0);
+    expect(hard.easeFactor).toBe(2.35);
+    expect(hard.dueDate).toBe('2026-05-25');
+  });
   it('progresses intervals and ease factor accurately for Hard, Good, and Easy ratings', () => {
     const initial: Sm2State = {
       easeFactor: 2.5,

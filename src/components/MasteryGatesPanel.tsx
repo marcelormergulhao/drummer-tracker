@@ -9,6 +9,7 @@ import {
   type ManualMasteryGate,
   type Sm2Rating,
 } from '../domain/practiceEngine';
+import { Sm2RatingButtons } from './Sm2RatingButtons';
 
 interface MasteryGatesPanelProps {
   song: Song;
@@ -25,7 +26,7 @@ export function MasteryGatesPanel({ song, sections, onPatchSong }: MasteryGatesP
   }
 
   function handleRateColdRecall(rating: Sm2Rating) {
-    void onPatchSong((cur) => ({
+    return onPatchSong((cur) => ({
       ...cur,
       sm2: rateSm2(cur.sm2 ?? createInitialColdRecallSm2(), rating),
     }));
@@ -127,7 +128,7 @@ export function MasteryGatesPanel({ song, sections, onPatchSong }: MasteryGatesP
         </li>
       </ul>
 
-      {coldRecallActive && song.sm2 && (
+      {coldRecallActive && (
         <div className="sm2-inline-box cold-recall-box" data-testid="cold-recall-sm2-box">
           <div className="sm2-inline-info">
             <span className="sm2-inline-title">
@@ -135,33 +136,15 @@ export function MasteryGatesPanel({ song, sections, onPatchSong }: MasteryGatesP
               <strong>Cold Recall SM-2</strong>
             </span>
             <span className="sm2-inline-meta">
-              Due {song.sm2.dueDate} · {song.sm2.intervalDays}d interval · EF{' '}
-              {song.sm2.easeFactor.toFixed(2)}
+              {song.sm2
+                ? `Due ${song.sm2.dueDate} · ${song.sm2.intervalDays}d interval · EF ${song.sm2.easeFactor.toFixed(2)}`
+                : 'Ready (14d Cold Recall) · Rate a cold pass to schedule next review'}
             </span>
           </div>
-          <div className="sm2-rating-row" role="group" aria-label="Rate whole-song cold recall">
-            <button
-              type="button"
-              className="sm2-rate-btn is-hard"
-              onClick={() => handleRateColdRecall('hard')}
-            >
-              Hard
-            </button>
-            <button
-              type="button"
-              className="sm2-rate-btn is-good"
-              onClick={() => handleRateColdRecall('good')}
-            >
-              Good
-            </button>
-            <button
-              type="button"
-              className="sm2-rate-btn is-easy"
-              onClick={() => handleRateColdRecall('easy')}
-            >
-              Easy
-            </button>
-          </div>
+          <Sm2RatingButtons
+            ariaLabel="Rate whole-song cold recall"
+            onRate={handleRateColdRecall}
+          />
         </div>
       )}
     </section>

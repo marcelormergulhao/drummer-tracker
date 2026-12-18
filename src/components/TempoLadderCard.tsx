@@ -13,9 +13,11 @@ import {
   createInitialHotspotSm2,
   getSectionProgressPercent,
   isHotspotDecoded,
+  isSectionDecoded,
   rateSm2,
   type Sm2Rating,
 } from '../domain/practiceEngine';
+import { Sm2RatingButtons } from './Sm2RatingButtons';
 
 interface TempoLadderCardProps {
   section: Section;
@@ -49,6 +51,8 @@ export function TempoLadderCard({ section, onPatchSection }: TempoLadderCardProp
   const progressPct = getSectionProgressPercent(section);
   const progressBarWidth = Math.min(100, Math.max(0, progressPct));
   const decodedThresholdBpm = Math.ceil(section.targetBpm * DECODE_THRESHOLD_RATIO);
+  const sectionDecoded = isSectionDecoded(section);
+  const sectionAtSpeed = section.targetBpm > 0 && section.bestCleanBpm >= section.targetBpm;
   const hotspotDecoded = isHotspotDecoded(section);
 
   function commitBpmField(field: 'workingBpm' | 'bestCleanBpm' | 'targetBpm', raw: string) {
@@ -104,7 +108,7 @@ export function TempoLadderCard({ section, onPatchSection }: TempoLadderCardProp
   }
 
   function handleRateSm2(rating: Sm2Rating) {
-    void onPatchSection((cur) => ({
+    return onPatchSection((cur) => ({
       ...cur,
       sm2: rateSm2(cur.sm2 ?? createInitialHotspotSm2(), rating),
     }));
@@ -122,7 +126,7 @@ export function TempoLadderCard({ section, onPatchSection }: TempoLadderCardProp
           <div className="ladder-heading-row">
             <h2>{section.name}</h2>
             <span
-              className={`ladder-pct-badge ${progressPct >= 100 ? 'is-complete' : progressPct >= 70 ? 'is-decoded' : ''}`}
+              className={`ladder-pct-badge ${sectionAtSpeed ? 'is-complete' : sectionDecoded ? 'is-decoded' : ''}`}
             >
               {progressPct}%
             </span>
@@ -221,7 +225,11 @@ export function TempoLadderCard({ section, onPatchSection }: TempoLadderCardProp
       </div>
 
       <div className="ladder-streak-row">
-        <div className="streak-pips" aria-label={`Clean streak ${section.streak} of ${STREAK_TARGET}`}>
+        <div
+          className="streak-pips"
+          role="img"
+          aria-label={`Clean streak ${section.streak} of ${STREAK_TARGET}`}
+        >
           {STREAK_INDICES.map((idx) => (
             <span
               key={idx}
@@ -235,12 +243,14 @@ export function TempoLadderCard({ section, onPatchSection }: TempoLadderCardProp
         </span>
       </div>
 
-      {celebrationMsg && (
-        <div className="ladder-celebration" role="status">
-          <Sparkles size={16} aria-hidden="true" />
-          <span>{celebrationMsg}</span>
-        </div>
-      )}
+      <div className="ladder-celebration-slot" role="status" aria-live="polite">
+        {celebrationMsg && (
+          <div className="ladder-celebration">
+            <Sparkles size={16} aria-hidden="true" />
+            <span>{celebrationMsg}</span>
+          </div>
+        )}
+      </div>
 
       <div className="ladder-actions">
         <button
@@ -283,29 +293,10 @@ export function TempoLadderCard({ section, onPatchSection }: TempoLadderCardProp
           </div>
 
           {hotspotDecoded && (
-            <div className="sm2-rating-row" role="group" aria-label="Rate hotspot cold review">
-              <button
-                type="button"
-                className="sm2-rate-btn is-hard"
-                onClick={() => handleRateSm2('hard')}
-              >
-                Hard
-              </button>
-              <button
-                type="button"
-                className="sm2-rate-btn is-good"
-                onClick={() => handleRateSm2('good')}
-              >
-                Good
-              </button>
-              <button
-                type="button"
-                className="sm2-rate-btn is-easy"
-                onClick={() => handleRateSm2('easy')}
-              >
-                Easy
-              </button>
-            </div>
+            <Sm2RatingButtons
+              ariaLabel="Rate hotspot cold review"
+              onRate={handleRateSm2}
+            />
           )}
         </div>
       )}

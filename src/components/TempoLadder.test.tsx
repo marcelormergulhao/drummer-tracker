@@ -138,13 +138,14 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
       expect(intro.sm2?.intervalDays).toBe(4);
     });
 
-    // Check L3, L4, L5 Mastery Gates
+    // Check L3, L4, L5 Mastery Gates -> badge updates to L5, promotes song to Mastered + 14d Cold Recall
     await user.click(within(gatesPanel).getByLabelText(/L3 · Full Play-Along/i));
     await user.click(within(gatesPanel).getByLabelText(/L4 · Drumless Lock/i));
     await user.click(within(gatesPanel).getByLabelText(/L5 · Cold Recall/i));
 
     const expectedRecallDue = addDaysToDateKey(toLocalDateKey(), 14);
     await waitFor(async () => {
+      expect(within(gatesPanel).getByTestId('mastery-level-badge')).toHaveTextContent('L5');
       const songs = await repo.getAllSongs();
       const holiday = songs.find((s) => s.id === 'song-holiday')!;
       expect(holiday.l3PlayAlong).toBe(true);
@@ -155,7 +156,17 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
       expect(holiday.sm2?.dueDate).toBe(expectedRecallDue);
     });
 
-    // Rate whole-song Cold Recall SM-2 as Hard -> resets to 1-day interval
+    // Rate whole-song Cold Recall SM-2 as Good -> scales forward from 14d to 35d (not collapsing to 1d!)
+    await user.click(within(gatesPanel).getByRole('button', { name: 'Good' }));
+    const expectedGoodDue = addDaysToDateKey(toLocalDateKey(), 35);
+    await waitFor(async () => {
+      const songs = await repo.getAllSongs();
+      const holiday = songs.find((s) => s.id === 'song-holiday')!;
+      expect(holiday.sm2?.intervalDays).toBe(35);
+      expect(holiday.sm2?.dueDate).toBe(expectedGoodDue);
+    });
+
+    // Rate Hard -> resets to 1-day interval
     await user.click(within(gatesPanel).getByRole('button', { name: 'Hard' }));
     const expectedHardDue = addDaysToDateKey(toLocalDateKey(), 1);
     await waitFor(async () => {

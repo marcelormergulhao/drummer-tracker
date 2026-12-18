@@ -113,6 +113,7 @@ test.describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 (Redmi Pad 2 1280x800)
     await gatesPanel.getByText('L4 · Drumless Lock').tap();
     await gatesPanel.getByText('L5 · Cold Recall (14d)').tap();
 
+    await expect(gatesPanel.getByTestId('mastery-level-badge')).toHaveText('L5');
     await expect(page.getByLabel('Status for Holiday')).toHaveValue('mastered');
     const coldRecallBox = gatesPanel.getByTestId('cold-recall-sm2-box');
     await expect(coldRecallBox).toBeVisible();
@@ -122,13 +123,15 @@ test.describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 (Redmi Pad 2 1280x800)
     await assertNoHorizontalOverflow(page);
     await page.screenshot({ path: screenshotPath(testInfo, 'mastery-gates.png') });
 
-    // Return to Songs shelf and verify computed mastery badges + Mastered grouping
+    // Return to Songs shelf and verify computed mastery badges (L0 Backlog, L5 Mastered)
     await page.getByRole('button', { name: /Back to Songs/i }).tap();
     await expect(page.getByRole('heading', { name: 'Repertoire Shelf' })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Mastered/i })).toBeVisible();
 
     const badges = page.getByTestId('song-mastery-badge');
     await expect(badges).toHaveCount(2);
+    await expect(page.locator('.song-card', { hasText: 'Holiday' }).getByTestId('song-mastery-badge')).toHaveText('L5');
+    await expect(page.locator('.song-card', { hasText: 'Locked Out of Heaven' }).getByTestId('song-mastery-badge')).toHaveText('L0');
     await assertNoHorizontalOverflow(page);
     await page.screenshot({ path: screenshotPath(testInfo, 'songs-mastery-badges.png') });
 
@@ -144,6 +147,7 @@ test.describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 (Redmi Pad 2 1280x800)
     await expect(reloadedLadder.getByTestId('hotspot-sm2-box')).toContainText('1d interval');
 
     const reloadedGates = page.getByTestId('mastery-gates-panel');
+    await expect(reloadedGates.getByTestId('mastery-level-badge')).toHaveText('L5');
     await expect(page.getByLabel('Status for Holiday')).toHaveValue('mastered');
     await expect(reloadedGates.getByLabel(/L3 · Full Play-Along/i)).toBeChecked();
     await expect(reloadedGates.getByLabel(/L4 · Drumless Lock/i)).toBeChecked();
