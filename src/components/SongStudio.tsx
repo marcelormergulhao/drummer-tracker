@@ -6,6 +6,7 @@ import {
   ClipboardPaste,
   ExternalLink,
   Flame,
+  Image as ImageIcon,
   Music2,
   Pencil,
   Plus,
@@ -25,7 +26,10 @@ import {
   sanitizeHttpUrl,
   type GenrePreset,
 } from '../domain/songStudio';
+import { createEmptyPattern } from '../domain/drumNotation';
 import { useDialog } from '../hooks/useDialog';
+import { DrumNotationEditor } from './DrumNotationEditor';
+import { SectionScreenshots } from './SectionScreenshots';
 import { YouTubePlayer } from './YouTubePlayer';
 
 interface SongStudioProps {
@@ -71,6 +75,7 @@ export function SongStudio({
   const [presetId, setPresetId] = useState<GenrePreset['id']>('pop-punk');
   const [chaptersOpen, setChaptersOpen] = useState(false);
   const [customTagInput, setCustomTagInput] = useState('');
+  const [autoOpenGridSectionId, setAutoOpenGridSectionId] = useState<string | null>(null);
 
   // Keep selectedSectionId valid as sections are added/removed or song switches
   useEffect(() => {
@@ -463,17 +468,59 @@ export function SongStudio({
                 </div>
               </div>
 
-              <div className="notation-placeholder">
-                <Music2 size={18} aria-hidden="true" className="notation-placeholder-icon" />
-                <div>
-                  <strong>Drum Notation &amp; Chart Screenshots</strong>
-                  <p className="muted-text">
-                    {selectedSection.pattern
-                      ? `${selectedSection.pattern.bars}-bar built-in groove pattern saved · Live 5-line SVG staff & screenshot zoom arrive in Issue #4.`
-                      : '5-line SVG drum staff editor, Web Audio synth preview & chart screenshots arrive in Issue #4.'}
-                  </p>
+              <div className="reference-notation-section">
+                <div className="reference-subsection-header">
+                  <Music2 size={16} aria-hidden="true" className="notation-placeholder-icon" />
+                  <strong>Built-in Drum Notation</strong>
                 </div>
+
+                {selectedSection.pattern ? (
+                  <DrumNotationEditor
+                    key={selectedSection.id}
+                    pattern={selectedSection.pattern}
+                    bpm={selectedSection.workingBpm || song.bpm}
+                    title={selectedSection.name}
+                    defaultGridOpen={autoOpenGridSectionId === selectedSection.id}
+                    onChange={(next) => commitSectionPatch({ pattern: next })}
+                  />
+                ) : (
+                  <div className="notation-empty-card">
+                    <div className="notation-empty-body">
+                      <strong>No built-in drum pattern yet</strong>
+                      <p className="muted-text">
+                        Sketch a 1- or 2-bar groove on the 5-line drum staff and preview it offline.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      onClick={() => {
+                        setAutoOpenGridSectionId(selectedSection.id);
+                        commitSectionPatch({ pattern: createEmptyPattern(1, '16th') });
+                      }}
+                    >
+                      <Plus size={16} aria-hidden="true" />
+                      <span>Add Drum Pattern</span>
+                    </button>
+                  </div>
+                )}
               </div>
+
+              <SectionScreenshots
+                screenshots={selectedSection.screenshots}
+                onAdd={(added) =>
+                  commitSectionPatch((cur) => ({
+                    ...cur,
+                    screenshots: [...cur.screenshots, ...added],
+                  }))
+                }
+                onRemove={(attachmentId) =>
+                  commitSectionPatch((cur) => ({
+                    ...cur,
+                    screenshots: cur.screenshots.filter((s) => s.id !== attachmentId),
+                  }))
+                }
+              />
             </>
           ) : (
             <div className="empty-section-state">
@@ -631,6 +678,18 @@ export function SongStudio({
 
                       <div className="studio-section-sub">
                         {timeRange && <span className="time-chip">{timeRange}</span>}
+                        {sec.pattern && (
+                          <span className="ref-mini-chip" title="Built-in drum notation saved">
+                            <Music2 size={12} aria-hidden="true" />
+                            <span>{sec.pattern.bars}B</span>
+                          </span>
+                        )}
+                        {sec.screenshots.length > 0 && (
+                          <span className="ref-mini-chip" title={`${sec.screenshots.length} chart screenshot(s)`}>
+                            <ImageIcon size={12} aria-hidden="true" />
+                            <span>{sec.screenshots.length}</span>
+                          </span>
+                        )}
                         {sec.tags.map((tag) => (
                           <span key={tag} className="tag-chip">
                             {tag}
