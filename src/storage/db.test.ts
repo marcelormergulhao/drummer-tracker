@@ -45,6 +45,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(holidaySections.some((sec) => sec.isHotspot)).toBe(true);
     expect(lockedOutSections.length).toBeGreaterThanOrEqual(4);
     expect(lockedOutSections.some((sec) => sec.isHotspot)).toBe(true);
+    expect(lockedOutSections.every((sec) => sec.bestCleanBpm === 0)).toBe(true);
 
     expect(snapshot.feeders).toHaveLength(6);
     expect(snapshot.feeders.filter((f) => f.surface === 'pad').length).toBeGreaterThanOrEqual(2);

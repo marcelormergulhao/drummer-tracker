@@ -87,6 +87,9 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
             db.createObjectStore('meta', { keyPath: 'key' });
           }
         },
+      }).catch((err) => {
+        dbPromise = null;
+        throw err;
       });
     }
     return dbPromise;
@@ -213,10 +216,16 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
     },
 
     async close() {
-      if (!dbPromise) return;
-      const db = await dbPromise;
-      db.close();
-      dbPromise = null;
+      const pending = dbPromise;
+      if (!pending) return;
+      try {
+        const db = await pending;
+        db.close();
+      } finally {
+        if (dbPromise === pending) {
+          dbPromise = null;
+        }
+      }
     },
   };
 }

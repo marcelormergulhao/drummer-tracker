@@ -1,6 +1,15 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 const EVIDENCE_DIR = 'docs/pr-evidence/issue-2';
+
+function shouldUpdateEvidence(): boolean {
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  return env?.UPDATE_PR_EVIDENCE === '1';
+}
+
+function screenshotPath(testInfo: TestInfo, filename: string): string {
+  return shouldUpdateEvidence() ? `${EVIDENCE_DIR}/${filename}` : testInfo.outputPath(filename);
+}
 
 async function assertNoHorizontalOverflow(page: Page) {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
@@ -30,10 +39,10 @@ async function assertMinTouchTargets(page: Page, selector: string) {
 }
 
 test.describe('Drummer Tracker App Shell (Redmi Pad 2 1280x800)', () => {
-  test('boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline', async ({
-    page,
-    context,
-  }) => {
+  test('boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline', async (
+    { page, context },
+    testInfo,
+  ) => {
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
     page.on('console', (msg) => {
@@ -45,44 +54,37 @@ test.describe('Drummer Tracker App Shell (Redmi Pad 2 1280x800)', () => {
 
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Today' })).toHaveAttribute('aria-selected', 'true');
+
+    const nav = page.getByRole('navigation', { name: 'Primary' });
+    await expect(nav.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
 
     // Touch targets & layout check on Today
     await assertNoHorizontalOverflow(page);
-    await assertMinTouchTargets(page, 'header button, nav[role="tablist"] button');
-    await page.screenshot({ path: `${EVIDENCE_DIR}/today.png` });
+    await assertMinTouchTargets(page, 'header button, nav[aria-label="Primary"] button');
+    await page.screenshot({ path: screenshotPath(testInfo, 'today.png') });
 
     // Switch to Songs
-    await page.getByRole('tab', { name: 'Songs' }).tap();
+    await nav.getByRole('button', { name: 'Songs' }).tap();
+    await expect(nav.getByRole('button', { name: 'Songs' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByText('Locked Out of Heaven')).toBeVisible();
     await assertNoHorizontalOverflow(page);
-    await page.screenshot({ path: `${EVIDENCE_DIR}/songs.png` });
+    await page.screenshot({ path: screenshotPath(testInfo, 'songs.png') });
 
     // Switch to Feeders
-    await page.getByRole('tab', { name: 'Feeders' }).tap();
+    await nav.getByRole('button', { name: 'Feeders' }).tap();
+    await expect(nav.getByRole('button', { name: 'Feeders' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByText('Moeller 8th/16th Stamina')).toBeVisible();
     await expect(page.getByText('Gap-Click Pocket Lock')).toBeVisible();
     await assertNoHorizontalOverflow(page);
-    await page.screenshot({ path: `${EVIDENCE_DIR}/feeders.png` });
+    await page.screenshot({ path: screenshotPath(testInfo, 'feeders.png') });
 
     // Switch to Metronome
-    await page.getByRole('tab', { name: 'Metronome' }).tap();
+    await nav.getByRole('button', { name: 'Metronome' }).tap();
+    await expect(nav.getByRole('button', { name: 'Metronome' })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { name: 'Precision Metronome' })).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
-    // Open Settings Modal
-    await page.getByRole('button', { name: 'Settings' }).tap();
-    const dialog = page.getByRole('dialog', { name: 'Settings' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('2 songs');
-    await expect(dialog).toContainText('6 feeders');
-    await assertMinTouchTargets(page, '[role="dialog"] button[aria-label="Close settings"]');
-    await page.screenshot({ path: `${EVIDENCE_DIR}/settings-modal.png` });
-
-    await page.getByRole('button', { name: 'Close settings' }).tap();
-    await expect(dialog).toBeHidden();
-
-    // Ensure Service Worker is active and controlling this client before going offline
+    // Ensure Service Worker is active and controlling before opening Settings / going offline
     const swReady = await page.evaluate(async () => {
       if (!('serviceWorker' in navigator)) return false;
       const reg = await navigator.serviceWorker.ready;
@@ -94,12 +96,25 @@ test.describe('Drummer Tracker App Shell (Redmi Pad 2 1280x800)', () => {
       timeout: 15_000,
     });
 
+    // Open Settings Modal (uses native <dialog>)
+    await page.getByRole('button', { name: 'Settings' }).tap();
+    const dialog = page.getByRole('dialog', { name: 'Settings' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('2 songs');
+    await expect(dialog).toContainText('6 feeders');
+    await expect(dialog).toContainText('Offline PWA cache ready');
+    await assertMinTouchTargets(page, 'dialog button[aria-label="Close settings"]');
+    await page.screenshot({ path: screenshotPath(testInfo, 'settings-modal.png') });
+
+    await page.getByRole('button', { name: 'Close settings' }).tap();
+    await expect(dialog).toBeHidden();
+
     // Simulate offline tablet reload
     await context.setOffline(true);
     await page.reload({ waitUntil: 'domcontentloaded' });
 
     await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
-    await page.getByRole('tab', { name: 'Feeders' }).tap();
+    await nav.getByRole('button', { name: 'Feeders' }).tap();
     await expect(page.getByText('Moeller 8th/16th Stamina')).toBeVisible();
     await expect(page.getByText('Gap-Click Pocket Lock')).toBeVisible();
     await assertNoHorizontalOverflow(page);

@@ -1,13 +1,9 @@
-import type { DrumHit, DrumPattern, Feeder, Section, Song, StickingMark } from '../domain/types';
+import type { DrumHit, DrumPattern, Feeder, Section, Song } from '../domain/types';
 
 const SEED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
 
 function makeRow(hits: Record<number, DrumHit>, length = 16): (DrumHit | null)[] {
   return Array.from({ length }, (_, idx) => hits[idx] ?? null);
-}
-
-function makeSticking(marks: StickingMark[]): (StickingMark | null)[] {
-  return marks.map((m) => m);
 }
 
 const HOLIDAY_CHORUS_PATTERN: DrumPattern = {
@@ -171,7 +167,7 @@ export function createStarterSeed(): SeedBundle {
       endSec: 45,
       targetBpm: 144,
       workingBpm: 105,
-      bestCleanBpm: 105,
+      bestCleanBpm: 0,
       streak: 0,
       stepBpm: 3,
       isHotspot: true,
@@ -190,7 +186,7 @@ export function createStarterSeed(): SeedBundle {
       endSec: 68,
       targetBpm: 144,
       workingBpm: 108,
-      bestCleanBpm: 108,
+      bestCleanBpm: 0,
       streak: 0,
       stepBpm: 3,
       isHotspot: true,
@@ -208,7 +204,7 @@ export function createStarterSeed(): SeedBundle {
       endSec: 102,
       targetBpm: 144,
       workingBpm: 115,
-      bestCleanBpm: 115,
+      bestCleanBpm: 0,
       streak: 0,
       stepBpm: 5,
       isHotspot: false,
@@ -226,7 +222,7 @@ export function createStarterSeed(): SeedBundle {
       endSec: 233,
       targetBpm: 144,
       workingBpm: 105,
-      bestCleanBpm: 105,
+      bestCleanBpm: 0,
       streak: 0,
       stepBpm: 3,
       isHotspot: true,
@@ -256,10 +252,10 @@ export function createStarterSeed(): SeedBundle {
             12: 'accent', 13: 'hit', 14: 'hit', 15: 'hit',
           }),
         },
-        sticking: makeSticking([
+        sticking: [
           'R', 'L', 'R', 'L', 'R', 'L', 'R', 'L',
           'R', 'L', 'R', 'L', 'R', 'L', 'R', 'L',
-        ]),
+        ],
       },
       updatedAt: SEED_TIMESTAMP,
     },
@@ -279,10 +275,10 @@ export function createStarterSeed(): SeedBundle {
             8: 'ghost', 9: 'ghost', 12: 'accent', 15: 'ghost',
           }),
         },
-        sticking: makeSticking([
+        sticking: [
           'R', 'L', 'R', 'L', 'L', 'R', 'L', 'L',
           'R', 'L', 'R', 'L', 'L', 'R', 'L', 'L',
-        ]),
+        ],
       },
       updatedAt: SEED_TIMESTAMP,
     },
@@ -321,10 +317,10 @@ export function createStarterSeed(): SeedBundle {
           floorTom: makeRow({ 12: 'hit', 13: 'hit' }),
           kick: makeRow({ 2: 'hit', 3: 'hit', 6: 'hit', 7: 'hit', 10: 'hit', 11: 'hit', 14: 'hit', 15: 'hit' }),
         },
-        sticking: makeSticking([
+        sticking: [
           'R', 'L', 'K', 'K', 'R', 'L', 'K', 'K',
           'R', 'L', 'K', 'K', 'R', 'L', 'K', 'K',
-        ]),
+        ],
       },
       updatedAt: SEED_TIMESTAMP,
     },

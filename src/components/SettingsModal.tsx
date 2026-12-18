@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Database, Download, RotateCcw, Upload, Wifi, WifiOff, X } from 'lucide-react';
 import type { StoreSnapshot } from '../storage/db';
 
@@ -10,29 +10,78 @@ interface SettingsModalProps {
 }
 
 export function SettingsModal({ open, onClose, snapshot, isOnline }: SettingsModalProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
+
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    if (dialog) {
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        // jsdom lacks HTMLDialogElement.showModal; fall back to open attribute + manual focus.
+        dialog.setAttribute('open', '');
+      }
+    }
+    closeButtonRef.current?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (dialog) {
+        if (typeof dialog.close === 'function' && dialog.open) {
+          dialog.close();
+        } else {
+          dialog.removeAttribute('open');
+        }
+      }
+      previousFocus?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
 
+  const swControlled =
+    typeof navigator !== 'undefined' && Boolean(navigator.serviceWorker?.controller);
+
+  const connectionLabel = isOnline
+    ? swControlled
+      ? 'Online · Offline PWA cache ready'
+      : 'Online · Service Worker not active yet'
+    : swControlled
+      ? 'Offline Mode · Running from local cache'
+      : 'Offline Mode · Local IndexedDB active';
+
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settings-modal-title"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <dialog
+      ref={dialogRef}
+      className="modal-dialog"
+      aria-modal="true"
+      aria-labelledby="settings-modal-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className="modal-panel">
         <div className="modal-header">
           <h2 id="settings-modal-title">Settings</h2>
           <button
+            ref={closeButtonRef}
             type="button"
             className="icon-button"
             aria-label="Close settings"
@@ -59,7 +108,7 @@ export function SettingsModal({ open, onClose, snapshot, isOnline }: SettingsMod
             </div>
             <div className="connection-row">
               {isOnline ? <Wifi size={16} aria-hidden="true" /> : <WifiOff size={16} aria-hidden="true" />}
-              <span>{isOnline ? 'Online · Offline PWA cache ready' : 'Offline Mode · Running from local cache'}</span>
+              <span>{connectionLabel}</span>
             </div>
           </section>
 
@@ -100,6 +149,6 @@ export function SettingsModal({ open, onClose, snapshot, isOnline }: SettingsMod
           </section>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

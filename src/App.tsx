@@ -10,6 +10,7 @@ import {
   Settings,
   Sliders,
   Sun,
+  X,
 } from 'lucide-react';
 import type { AppTab, SongStatus } from './domain/types';
 import { drummerRepository, type DrummerRepository, type StoreSnapshot } from './storage/db';
@@ -152,7 +153,6 @@ export function App({ repository = drummerRepository }: AppProps) {
           <button
             type="button"
             className={`wake-button ${wakeLock.active ? 'is-active' : ''}`}
-            aria-label="Screen Wake Lock"
             aria-pressed={wakeLock.active}
             disabled={!wakeLock.supported}
             title={
@@ -181,17 +181,14 @@ export function App({ repository = drummerRepository }: AppProps) {
         </div>
       </header>
 
-      <nav className="tab-nav" role="tablist" aria-label="Primary workspaces">
+      <nav className="tab-nav" aria-label="Primary">
         {NAV_TABS.map(({ id, label, icon: Icon }) => {
           const selected = activeTab === id;
           return (
             <button
               key={id}
-              id={`tab-${id}`}
               type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls={`panel-${id}`}
+              aria-current={selected ? 'page' : undefined}
               className={`tab-button ${selected ? 'is-selected' : ''}`}
               onClick={() => setActiveTab(id)}
             >
@@ -202,7 +199,21 @@ export function App({ repository = drummerRepository }: AppProps) {
         })}
       </nav>
 
-      <main className="workspace" id={`panel-${activeTab}`} role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
+      {wakeLock.error && (
+        <div className="wake-error-banner" role="alert">
+          <span>Screen Wake Lock unavailable: {wakeLock.error}</span>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Dismiss wake lock warning"
+            onClick={wakeLock.clearError}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      <main className="workspace">
         {loading ? (
           <div className="state-banner">Loading local drum studio…</div>
         ) : loadError ? (
