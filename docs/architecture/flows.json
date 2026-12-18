@@ -1,0 +1,85 @@
+{
+  "c4": {
+    "contextMermaid": "flowchart LR\n    user[\"Person: Drummer (Tablet 1280x800 or Desktop)\"]\n    subgraph systemBoundary [\"Drummer Tracker System\"]\n        pwa[\"Software System: Drummer Tracker PWA (Offline-First React SPA)\"]\n    end\n    browser[\"Browser Platform (IndexedDB, Web Audio API, Service Worker, Screen Wake Lock)\"]\n    youtube[\"External System: YouTube IFrame API (Optional video + A-B loop)\"]\n    extTools[\"External Systems: Songsterr / Moises / Soundslice / Groove Scribe\"]\n\n    user -->|\"Practicing, logging reps, editing notation\"| pwa\n    pwa -->|\"Persists data, synthesizes audio, caches assets, keeps screen awake\"| browser\n    pwa -.->|\"Loads player script & controls playback when online\"| youtube\n    user -.->|\"Opens external charts/stems in new tab\"| extTools",
+    "containerMermaid": "flowchart TD\n    subgraph device [\"User Browser / Tablet PWA\"]\n        sw[\"Container: Service Worker (vite-plugin-pwa precache)\"]\n        spa[\"Container: React SPA (UI + Domain + Audio Engines)\"]\n        idb[(\"Container: IndexedDB 'drummer-tracker' (songs, sections, feeders, practiceLogs, meta)\")]\n    end\n    subgraph testing [\"Verification Containers\"]\n        vitest[\"Container: Vitest + jsdom + fake-indexeddb\"]\n        pw[\"Container: Playwright Chromium 1280x800 Touch\"]\n    end\n\n    sw -->|\"Serves cached assets offline\"| spa\n    spa <-->|\"Transactional async read/write via idb\"| idb\n    vitest -->|\"Imports src/ & injects isolated DrummerRepository\"| spa\n    pw -->|\"Drives built vite preview + real IndexedDB\"| sw"
+  },
+  "flows": [
+    {
+      "id": "F1-tempo-ladder",
+      "title": "Tempo Ladder Clean Rep -> Mastery Gates -> SM-2 Review",
+      "screen": "songs",
+      "summary": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
+      "modules": [
+        "src/components/TempoLadderCard.tsx",
+        "src/components/MasteryGatesPanel.tsx",
+        "src/components/Sm2RatingButtons.tsx",
+        "src/domain/practiceEngine.ts",
+        "src/storage/db.ts",
+        "src/App.tsx"
+      ],
+      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant Card as TempoLadderCard\n    participant App as App.tsx\n    participant Repo as db.ts\n    participant Domain as practiceEngine.ts\n    participant IDB as IndexedDB\n\n    User->>Card: Taps Clean Rep (5th clean rep)\n    Card->>App: onPatchSection(id, cur => applyCleanRep(cur))\n    App->>Repo: patchSection(id, updaterFn)\n    Repo->>IDB: Open readwrite tx & get(id)\n    IDB-->>Repo: Latest Section\n    Repo->>Domain: applyCleanRep(current)\n    Domain-->>Repo: workingBpm + stepBpm, bestCleanBpm updated, streak=0\n    Repo->>IDB: put(updated) & commit\n    App->>Repo: getSnapshot() guarded by snapshotSeqRef\n    Repo-->>App: Fresh StoreSnapshot\n    App->>Domain: Recompute dueReviewItems & L0-L5 mastery\n    App-->>User: Updated Tempo Ladder, Mastery Badges & Today Queue"
+    },
+    {
+      "id": "F2-audio-handoff",
+      "title": "Mutual Audio Hand-Off & Lookahead Playback",
+      "screen": "metronome",
+      "summary": "Single-active audio mutex ensuring YouTube, Web Audio Metronome, and Drum Synth cleanly silence each other on tablets.",
+      "modules": [
+        "src/audio/playbackCoordinator.ts",
+        "src/audio/metronomeEngine.ts",
+        "src/audio/drumSynth.ts",
+        "src/domain/metronome.ts",
+        "src/components/MetronomeView.tsx",
+        "src/components/CompactMetronomeBar.tsx",
+        "src/components/YouTubePlayer.tsx"
+      ],
+      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant YT as YouTubePlayer\n    participant Coord as playbackCoordinator.ts\n    participant Bar as CompactMetronomeBar\n    participant Engine as metronomeEngine.ts\n    participant WebAudio as Web Audio API\n\n    User->>YT: Starts A-B loop playback\n    YT->>Coord: claimAudioSource(\"youtube\", pauseYouTube)\n    User->>Bar: Taps Start Metronome\n    Bar->>Engine: start(config, callbacks)\n    Engine->>WebAudio: Ensure AudioContext & resume()\n    alt AudioContext unavailable or resume() rejects\n        Engine-->>Bar: onError -> visible alert\n    else AudioContext running\n        Engine->>Coord: claimAudioSource(\"metronome\", stopMetronome)\n        Coord->>YT: Invokes pauseYouTube()\n        Engine->>WebAudio: Create master sessionGain -> destination\n        loop Every 25ms lookahead (100ms ahead)\n            Engine->>WebAudio: Schedule clicks (muted on Gap Click mute bars)\n            Engine-->>Bar: Schedule visual beat flasher\n        end\n    end\n    User->>Bar: Taps Stop\n    Engine->>WebAudio: Cancel scheduled gain, set gain=0, disconnect\n    Engine->>Coord: releaseAudioSource(\"metronome\")"
+    },
+    {
+      "id": "F3-today-runner",
+      "title": "Today 4-Block Session Runner & Pad-Only Mode",
+      "screen": "today",
+      "summary": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
+      "modules": [
+        "src/components/TodayView.tsx",
+        "src/components/RepertoireShelfCard.tsx",
+        "src/domain/todaySession.ts",
+        "src/hooks/useBlockTimer.ts",
+        "src/audio/chime.ts",
+        "src/storage/db.ts"
+      ],
+      "mermaid": "flowchart TD\n    start[\"Open Today tab / foreground refresh todayKey\"]\n    check{\"Active song exists?\"}\n    empty[\"Empty State + CTA to Songs tab\"]\n    mode[\"Select Weekday 30m / Pad-Only / Weekend\"]\n    b1[\"Block 1: Warm-Up Feeders (matchWarmUpFeeders)\"]\n    b2[\"Block 2: Spaced Review (dueReviewItems)\"]\n    b3[\"Block 3: Priority Hotspots (selectPriorityHotspots)\"]\n    b4[\"Block 4: Play-Along & Repertoire Shelf\"]\n    log[\"Submit PracticeLog -> db.putPracticeLog -> refreshSnapshot\"]\n    stats[\"computePracticeStats updates streak & 7-day minutes\"]\n\n    start --> check\n    check -->|No| empty\n    check -->|Yes| mode\n    mode --> b1\n    mode --> b2\n    mode --> b3\n    mode --> b4\n    b1 --> log\n    b2 --> log\n    b3 --> log\n    b4 --> log\n    log --> stats"
+    },
+    {
+      "id": "F4-song-intake",
+      "title": "Song Intake, Single-Active Invariant & Chapter Import",
+      "screen": "songs",
+      "summary": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
+      "modules": [
+        "src/components/SongsView.tsx",
+        "src/components/SongFormModal.tsx",
+        "src/components/SongStudio.tsx",
+        "src/components/YouTubePlayer.tsx",
+        "src/domain/songStudio.ts",
+        "src/storage/db.ts"
+      ],
+      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant Songs as SongsView / SongStudio\n    participant App as App.tsx\n    participant Repo as db.ts\n    participant Domain as songStudio.ts\n\n    User->>Songs: Sets backlog song to Active\n    Songs->>App: onChangeSongStatus(songId, \"active\")\n    App->>Repo: setSongStatus(songId, \"active\")\n    Repo->>Domain: resolveStatusTransition(allSongs, sectionsBySong)\n    Note over Domain: Demotes prior Active song (practiced -> review, unstarted -> backlog)\n    Repo-->>App: Atomic write + refreshSnapshot\n    User->>Songs: Pastes YouTube chapters in Song Studio\n    Songs->>Domain: parseChaptersText(raw)\n    Songs->>App: onPutSections(parsedSections)\n    App->>Repo: Batch write sections to IndexedDB"
+    },
+    {
+      "id": "F5-drum-notation",
+      "title": "3-Way Drum Notation Studio, Synth Preview & Screenshots",
+      "screen": "feeders",
+      "summary": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
+      "modules": [
+        "src/components/DrumNotationEditor.tsx",
+        "src/components/DrumStaffSvg.tsx",
+        "src/components/SectionScreenshots.tsx",
+        "src/components/FeedersView.tsx",
+        "src/domain/drumNotation.ts",
+        "src/audio/drumSynth.ts",
+        "src/storage/imageCompression.ts"
+      ],
+      "mermaid": "flowchart LR\n    grid[\"Tap Step Grid Cell (Snare / Hi-Hat / Kick / Sticking)\"] --> cycle[\"drumNotation.ts: cycleHit / resizePattern\"]\n    cycle --> svg[\"DrumStaffSvg: Live 5-Line SVG Staff\"]\n    cycle --> persist[\"patchSection / patchFeeder -> IndexedDB\"]\n    grid --> synth[\"drumSynth.ts: Web Audio Kit Preview (via playbackCoordinator)\"]\n    upload[\"Attach Chart Image\"] --> validate[\"imageCompression.ts: Reject SVG / >15MB / Corrupt + Resize\"]\n    validate --> persist"
+    }
+  ]
+}
