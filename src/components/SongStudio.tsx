@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Section, Song, SongStatus } from '../domain/types';
-import type { SectionPatch } from '../storage/db';
+import type { SectionPatch, SongPatch } from '../storage/db';
 import {
   GENRE_PRESETS,
   createSectionsFromPreset,
@@ -27,9 +27,12 @@ import {
   type GenrePreset,
 } from '../domain/songStudio';
 import { createEmptyPattern } from '../domain/drumNotation';
+import { computeSongMastery, ensureHotspotSm2 } from '../domain/practiceEngine';
 import { useDialog } from '../hooks/useDialog';
 import { DrumNotationEditor } from './DrumNotationEditor';
+import { MasteryGatesPanel } from './MasteryGatesPanel';
 import { SectionScreenshots } from './SectionScreenshots';
+import { TempoLadderCard } from './TempoLadderCard';
 import { YouTubePlayer } from './YouTubePlayer';
 
 interface SongStudioProps {
@@ -42,6 +45,7 @@ interface SongStudioProps {
   onDeleteSong: () => void;
   onChangeStatus: (status: SongStatus) => Promise<boolean> | void;
   onUpdateSong: (updated: Song) => Promise<boolean> | void;
+  onPatchSong: (patch: SongPatch) => Promise<boolean> | void;
   onPutSection: (section: Section) => Promise<boolean> | void;
   onPatchSection: (sectionId: string, patch: SectionPatch) => Promise<boolean> | void;
   onPutSections: (sections: Section[]) => Promise<boolean> | void;
@@ -58,6 +62,7 @@ export function SongStudio({
   onDeleteSong,
   onChangeStatus,
   onUpdateSong,
+  onPatchSong,
   onPutSection,
   onPatchSection,
   onPutSections,
@@ -184,7 +189,7 @@ export function SongStudio({
 
   function handleToggleHotspot() {
     if (!selectedSection) return;
-    commitSectionPatch((cur) => ({ ...cur, isHotspot: !cur.isHotspot }));
+    commitSectionPatch((cur) => ensureHotspotSm2({ ...cur, isHotspot: !cur.isHotspot }));
   }
 
   function handleToggleTag(tag: string) {
@@ -307,10 +312,11 @@ export function SongStudio({
   const trimmedDraftLink = draftLink.trim();
   const safeSectionLink = trimmedDraftLink ? sanitizeHttpUrl(trimmedDraftLink) : undefined;
   const linkInvalid = Boolean(trimmedDraftLink) && !safeSectionLink;
+  const songMastery = useMemo(() => computeSongMastery(song, orderedSections), [song, orderedSections]);
 
   return (
     <div className="studio-layout" data-testid="song-studio">
-      {/* Left Pane: YouTube Player + Selected Section Reference */}
+      {/* Left Pane: YouTube Player + Tempo Ladder + Selected Section Reference */}
       <div className="studio-left">
         <YouTubePlayer
           song={song}
@@ -322,6 +328,13 @@ export function SongStudio({
           onMarkEnd={handleMarkEnd}
           onDurationDetected={setVideoDurationSec}
         />
+
+        {selectedSection && (
+          <TempoLadderCard
+            section={selectedSection}
+            onPatchSection={commitSectionPatch}
+          />
+        )}
 
         <section className="studio-card section-reference-card" aria-label="Selected Section Reference">
           {selectedSection ? (
@@ -589,10 +602,19 @@ export function SongStudio({
             <p className="studio-song-meta">
               <span>{song.artist}</span>
               <span className="bpm-chip">{song.bpm} BPM</span>
+              <span className={`mastery-badge mastery-level-${songMastery.level}`}>
+                {songMastery.label}
+              </span>
               <span className={`status-badge status-${song.status}`}>{song.status}</span>
             </p>
           </div>
         </section>
+
+        <MasteryGatesPanel
+          song={song}
+          sections={orderedSections}
+          onPatchSong={onPatchSong}
+        />
 
         <section className="studio-card studio-sections-card" aria-label="Song Sections">
           <div className="studio-quick-actions">
