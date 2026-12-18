@@ -44,6 +44,8 @@ export interface StoreSnapshot {
   practiceLogs: PracticeLog[];
 }
 
+export type SectionPatch = Partial<Omit<Section, 'id' | 'songId'>> | ((current: Section) => Section);
+
 export interface DrummerRepository {
   init(): Promise<void>;
   getSnapshot(): Promise<StoreSnapshot>;
@@ -54,6 +56,7 @@ export interface DrummerRepository {
   getAllSections(): Promise<Section[]>;
   getSectionsBySong(songId: string): Promise<Section[]>;
   putSection(section: Section): Promise<void>;
+  patchSection(sectionId: string, patch: SectionPatch): Promise<Section | null>;
   putSections(sections: Section[]): Promise<void>;
   deleteSection(sectionId: string): Promise<void>;
   getAllFeeders(): Promise<Feeder[]>;
@@ -235,6 +238,24 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
     async putSection(section) {
       const db = await getDb();
       await db.put('sections', section);
+    },
+
+    async patchSection(sectionId, patch) {
+      const db = await getDb();
+      const tx = db.transaction('sections', 'readwrite');
+      const current = await tx.store.get(sectionId);
+      if (!current) {
+        await tx.done;
+        return null;
+      }
+      const now = new Date().toISOString();
+      const updated: Section =
+        typeof patch === 'function'
+          ? { ...patch(current), id: current.id, songId: current.songId, updatedAt: now }
+          : { ...current, ...patch, id: current.id, songId: current.songId, updatedAt: now };
+      await tx.store.put(updated);
+      await tx.done;
+      return updated;
     },
 
     async putSections(sections) {

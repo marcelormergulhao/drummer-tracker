@@ -137,6 +137,16 @@ export function sanitizeHttpUrl(input?: string | null): string | undefined {
   }
 }
 
+export function normalizeYouTubeUrl(input?: string | null): string | undefined {
+  const trimmed = input?.trim();
+  if (!trimmed) return undefined;
+  if (parseYouTubeVideoId(trimmed)) {
+    const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    return sanitizeHttpUrl(withScheme);
+  }
+  return sanitizeHttpUrl(trimmed);
+}
+
 function parseTimestampToken(token: string): number | null {
   const parts = token.split(':').map((p) => Number(p));
   if (parts.some((n) => !Number.isInteger(n) || n < 0)) return null;
@@ -155,11 +165,12 @@ function parseTimestampToken(token: string): number | null {
 }
 
 const TIMESTAMP_PATTERN = '(?:\\d{1,2}:)?\\d{1,2}:\\d{2}';
+const HAS_TIMESTAMP_RE = /\d:\d{2}/;
 const LEADING_CHAPTER_RE = new RegExp(
-  `^(${TIMESTAMP_PATTERN})(?:\\s*[-–—]\\s*(${TIMESTAMP_PATTERN}))?\\s*[-–—:|•]*\\s*(.+)$`,
+  `^(${TIMESTAMP_PATTERN})(?:\\s*[-–—]\\s*(${TIMESTAMP_PATTERN}))?(?:\\s*[-–—:|•]+\\s*|\\s+)(.+)$`,
 );
 const TRAILING_CHAPTER_RE = new RegExp(
-  `^(.+?)\\s*[-–—:|•]*\\s*(${TIMESTAMP_PATTERN})(?:\\s*[-–—]\\s*(${TIMESTAMP_PATTERN}))?$`,
+  `^(.+?)(?:\\s*[-–—:|•]+\\s*|\\s+)(${TIMESTAMP_PATTERN})(?:\\s*[-–—]\\s*(${TIMESTAMP_PATTERN}))?$`,
 );
 
 export function parseYouTubeChapters(text: string, fallbackDurationSec?: number): ParsedChapter[] {
@@ -170,7 +181,7 @@ export function parseYouTubeChapters(text: string, fallbackDurationSec?: number)
 
   for (let idx = 0; idx < lines.length; idx += 1) {
     const line = lines[idx].trim();
-    if (!line) continue;
+    if (!line || !HAS_TIMESTAMP_RE.test(line)) continue;
 
     let startToken: string | undefined;
     let endToken: string | undefined;
@@ -303,6 +314,10 @@ export function resolveStatusTransition(
   nextStatus: SongStatus,
   now = new Date().toISOString(),
 ): Song[] {
+  if (!songs.some((song) => song.id === targetSongId)) {
+    return songs;
+  }
+
   return songs.map((song) => {
     if (song.id === targetSongId) {
       if (song.status === nextStatus) return song;

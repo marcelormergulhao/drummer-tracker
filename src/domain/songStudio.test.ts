@@ -6,6 +6,7 @@ import {
   collectTechniqueTags,
   createSectionsFromPreset,
   formatSeconds,
+  normalizeYouTubeUrl,
   parseYouTubeChapters,
   parseYouTubeVideoId,
   resolveStatusTransition,
@@ -81,6 +82,14 @@ describe('sanitizeHttpUrl', () => {
     expect(sanitizeHttpUrl('not-a-url')).toBeUndefined();
     expect(sanitizeHttpUrl('   ')).toBeUndefined();
     expect(sanitizeHttpUrl(undefined)).toBeUndefined();
+  });
+
+  it('normalizes schemeless YouTube URLs consistently while rejecting unsafe schemes', () => {
+    expect(normalizeYouTubeUrl('youtube.com/watch?v=dQw4w9WgXcQ')).toBe(
+      'https://youtube.com/watch?v=dQw4w9WgXcQ',
+    );
+    expect(normalizeYouTubeUrl('youtu.be/9bZkp7q19f0')).toBe('https://youtu.be/9bZkp7q19f0');
+    expect(normalizeYouTubeUrl('javascript:alert(1)')).toBeUndefined();
   });
 });
 
@@ -215,6 +224,12 @@ describe('resolveStatusTransition', () => {
 
     expect(result.find((s) => s.id === 'song-a')?.status).toBe('active');
     expect(result.find((s) => s.id === 'song-b')?.status).toBe('mastered');
+  });
+
+  it('leaves songs unchanged when targetSongId does not exist', () => {
+    const active = makeSong({ id: 'song-a', status: 'active' });
+    const result = resolveStatusTransition([active], {}, 'non-existent', 'active');
+    expect(result).toEqual([active]);
   });
 });
 

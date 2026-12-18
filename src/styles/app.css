@@ -1396,6 +1396,7 @@ h3 {
 
 .tag-toggle-btn {
   min-height: 44px;
+  min-width: 44px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);

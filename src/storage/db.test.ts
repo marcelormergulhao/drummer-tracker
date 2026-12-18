@@ -191,4 +191,27 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     await repo.deleteSong('song-custom');
     expect(await repo.getSectionsBySong('song-custom')).toHaveLength(0);
   });
+
+  it('merges concurrent patchSection writes transactionally without lost updates', async () => {
+    const repo = makeRepo('patch-section-concurrent');
+    await repo.init();
+
+    await Promise.all([
+      repo.patchSection('sec-holiday-intro', { note: 'Updated note' }),
+      repo.patchSection('sec-holiday-intro', (cur) => ({
+        ...cur,
+        tags: [...cur.tags, 'Ghost Notes'],
+      })),
+      repo.patchSection('sec-holiday-intro', (cur) => ({
+        ...cur,
+        isHotspot: !cur.isHotspot,
+      })),
+    ]);
+
+    const sections = await repo.getSectionsBySong('song-holiday');
+    const intro = sections.find((s) => s.id === 'sec-holiday-intro')!;
+    expect(intro.note).toBe('Updated note');
+    expect(intro.tags).toContain('Ghost Notes');
+    expect(intro.isHotspot).toBe(false);
+  });
 });

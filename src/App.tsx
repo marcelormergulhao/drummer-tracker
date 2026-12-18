@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarCheck2,
   Drum,
@@ -14,7 +14,12 @@ import {
 } from 'lucide-react';
 import type { AppTab, Section, Song, SongStatus } from './domain/types';
 import { sanitizeHttpUrl } from './domain/songStudio';
-import { drummerRepository, type DrummerRepository, type StoreSnapshot } from './storage/db';
+import {
+  drummerRepository,
+  type DrummerRepository,
+  type SectionPatch,
+  type StoreSnapshot,
+} from './storage/db';
 import { useWakeLock } from './hooks/useWakeLock';
 import { SettingsModal } from './components/SettingsModal';
 import { SongsView } from './components/SongsView';
@@ -43,20 +48,23 @@ export function App({ repository = drummerRepository }: AppProps) {
   const [snapshot, setSnapshot] = useState<StoreSnapshot>(EMPTY_SNAPSHOT);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [writeError, setWriteError] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
   );
+  const snapshotSeqRef = useRef(0);
 
   const wakeLock = useWakeLock();
 
   useEffect(() => {
     let cancelled = false;
     async function hydrate() {
+      const seq = ++snapshotSeqRef.current;
       try {
         await repository.init();
         const data = await repository.getSnapshot();
-        if (!cancelled) {
+        if (!cancelled && seq === snapshotSeqRef.current) {
           setSnapshot(data);
           setLoadError(null);
         }
@@ -113,38 +121,51 @@ export function App({ repository = drummerRepository }: AppProps) {
   }, [activeSections, snapshot.feeders]);
 
   async function refreshSnapshot() {
+    const seq = ++snapshotSeqRef.current;
     const data = await repository.getSnapshot();
-    setSnapshot(data);
+    if (seq === snapshotSeqRef.current) {
+      setSnapshot(data);
+    }
   }
 
-  async function handleSaveSong(song: Song) {
-    await repository.putSong(song);
-    await refreshSnapshot();
+  async function runMutation(action: () => Promise<unknown>): Promise<boolean> {
+    try {
+      setWriteError(null);
+      await action();
+      await refreshSnapshot();
+      return true;
+    } catch (err) {
+      setWriteError(err instanceof Error ? err.message : 'Failed to save changes locally.');
+      return false;
+    }
   }
 
-  async function handleDeleteSong(songId: string) {
-    await repository.deleteSong(songId);
-    await refreshSnapshot();
+  function handleSaveSong(song: Song): Promise<boolean> {
+    return runMutation(() => repository.putSong(song));
   }
 
-  async function handleChangeSongStatus(songId: string, nextStatus: SongStatus) {
-    await repository.setSongStatus(songId, nextStatus);
-    await refreshSnapshot();
+  function handleDeleteSong(songId: string): Promise<boolean> {
+    return runMutation(() => repository.deleteSong(songId));
   }
 
-  async function handlePutSection(section: Section) {
-    await repository.putSection(section);
-    await refreshSnapshot();
+  function handleChangeSongStatus(songId: string, nextStatus: SongStatus): Promise<boolean> {
+    return runMutation(() => repository.setSongStatus(songId, nextStatus));
   }
 
-  async function handlePutSections(sections: Section[]) {
-    await repository.putSections(sections);
-    await refreshSnapshot();
+  function handlePutSection(section: Section): Promise<boolean> {
+    return runMutation(() => repository.putSection(section));
   }
 
-  async function handleDeleteSection(sectionId: string) {
-    await repository.deleteSection(sectionId);
-    await refreshSnapshot();
+  function handlePatchSection(sectionId: string, patch: SectionPatch): Promise<boolean> {
+    return runMutation(() => repository.patchSection(sectionId, patch));
+  }
+
+  function handlePutSections(sections: Section[]): Promise<boolean> {
+    return runMutation(() => repository.putSections(sections));
+  }
+
+  function handleDeleteSection(sectionId: string): Promise<boolean> {
+    return runMutation(() => repository.deleteSection(sectionId));
   }
 
   const activeSongsterr = sanitizeHttpUrl(activeSong?.externalLinks.songsterr);
@@ -247,6 +268,20 @@ export function App({ repository = drummerRepository }: AppProps) {
             className="icon-button"
             aria-label="Dismiss wake lock warning"
             onClick={wakeLock.clearError}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {writeError && (
+        <div className="wake-error-banner" role="alert">
+          <span>Storage save failed: {writeError}</span>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Dismiss storage error"
+            onClick={() => setWriteError(null)}
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -398,6 +433,7 @@ export function App({ repository = drummerRepository }: AppProps) {
             onDeleteSong={handleDeleteSong}
             onChangeSongStatus={handleChangeSongStatus}
             onPutSection={handlePutSection}
+            onPatchSection={handlePatchSection}
             onPutSections={handlePutSections}
             onDeleteSection={handleDeleteSection}
           />

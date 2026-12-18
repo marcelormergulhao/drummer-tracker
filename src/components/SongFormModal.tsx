@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import type { ExternalLinks, Song, SongStatus } from '../domain/types';
-import { parseYouTubeVideoId, sanitizeHttpUrl } from '../domain/songStudio';
+import { normalizeYouTubeUrl, parseYouTubeVideoId, sanitizeHttpUrl } from '../domain/songStudio';
+import { useDialog } from '../hooks/useDialog';
 
 export interface SongFormValues {
   title: string;
@@ -16,12 +17,12 @@ interface SongFormModalProps {
   open: boolean;
   initialSong: Song | null;
   onClose: () => void;
-  onSave: (values: SongFormValues) => Promise<void> | void;
+  onSave: (values: SongFormValues) => Promise<boolean> | boolean;
 }
 
 export function SongFormModal({ open, initialSong, onClose, onSave }: SongFormModalProps) {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useDialog(open, onClose, titleInputRef);
 
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
@@ -50,40 +51,6 @@ export function SongFormModal({ open, initialSong, onClose, onSave }: SongFormMo
     setSaving(false);
   }, [open, initialSong]);
 
-  useEffect(() => {
-    if (!open) return;
-    const dialog = dialogRef.current;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    if (dialog) {
-      if (typeof dialog.showModal === 'function') {
-        if (!dialog.open) dialog.showModal();
-      } else {
-        dialog.setAttribute('open', '');
-      }
-    }
-    titleInputRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      if (dialog) {
-        if (typeof dialog.close === 'function' && dialog.open) {
-          dialog.close();
-        } else {
-          dialog.removeAttribute('open');
-        }
-      }
-      previousFocus?.focus();
-    };
-  }, [open, onClose]);
-
   if (!open) return null;
 
   const trimmedYoutube = youtubeUrl.trim();
@@ -108,7 +75,7 @@ export function SongFormModal({ open, initialSong, onClose, onSave }: SongFormMo
       return;
     }
 
-    const cleanYoutube = trimmedYoutube ? sanitizeHttpUrl(trimmedYoutube) : undefined;
+    const cleanYoutube = trimmedYoutube ? normalizeYouTubeUrl(trimmedYoutube) : undefined;
     if (trimmedYoutube && !cleanYoutube) {
       setError('YouTube URL must be a valid http(s) link or left blank.');
       return;
@@ -136,7 +103,7 @@ export function SongFormModal({ open, initialSong, onClose, onSave }: SongFormMo
     setSaving(true);
     setError(null);
     try {
-      await onSave({
+      const ok = await onSave({
         title: cleanTitle,
         artist: cleanArtist,
         bpm: Math.round(parsedBpm),
@@ -144,7 +111,11 @@ export function SongFormModal({ open, initialSong, onClose, onSave }: SongFormMo
         youtubeUrl: cleanYoutube,
         externalLinks,
       });
-      onClose();
+      if (ok) {
+        onClose();
+      } else {
+        setError('Could not save song to local storage.');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save song.');
     } finally {

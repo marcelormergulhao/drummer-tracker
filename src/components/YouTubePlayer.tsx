@@ -10,7 +10,12 @@ import {
   Youtube,
 } from 'lucide-react';
 import type { Section, Song } from '../domain/types';
-import { formatSeconds, parseYouTubeVideoId, sanitizeHttpUrl } from '../domain/songStudio';
+import {
+  formatSeconds,
+  normalizeYouTubeUrl,
+  parseYouTubeVideoId,
+  sanitizeHttpUrl,
+} from '../domain/songStudio';
 
 interface YTPlayerInstance {
   destroy(): void;
@@ -80,6 +85,7 @@ function loadYouTubeIframeApi(): Promise<YTPlayerConstructor> {
       script.src = 'https://www.youtube.com/iframe_api';
       script.async = true;
       script.onerror = () => {
+        script.remove();
         ytApiPromise = null;
         reject(new Error('Failed to load YouTube IFrame API'));
       };
@@ -119,8 +125,8 @@ export function YouTubePlayer({
   const videoId = parseYouTubeVideoId(song.youtubeUrl);
 
   const [playerReady, setPlayerReady] = useState(false);
-  const [embedError, setEmbedError] = useState<number | null>(null);
-  const [apiLoadFailed, setApiLoadFailed] = useState(false);
+  const [embedError, setEmbedError] = useState<{ videoId: string; code: number } | null>(null);
+  const [apiFailedForVideo, setApiFailedForVideo] = useState<string | null>(null);
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
   const [loopActive, setLoopActive] = useState(false);
   const [detectedTitle, setDetectedTitle] = useState<string | null>(null);
@@ -132,22 +138,27 @@ export function YouTubePlayer({
     setSwapError(null);
   }, [song.id, song.youtubeUrl]);
 
-  const canEmbed = isOnline && Boolean(videoId) && embedError === null && !apiLoadFailed;
+  const activeEmbedError = embedError && embedError.videoId === videoId ? embedError.code : null;
+  const activeApiFailed = apiFailedForVideo !== null && apiFailedForVideo === videoId;
+  const canEmbed = isOnline && Boolean(videoId) && activeEmbedError === null && !activeApiFailed;
 
-  // Reset error flags when URL or connectivity changes
+  // Reset per-video player UI state when video or connectivity changes
   useEffect(() => {
-    setEmbedError(null);
-    setApiLoadFailed(false);
     setPlayerReady(false);
+    setPlaybackRate(1.0);
     setDetectedTitle(null);
     setLoopActive(false);
+    if (isOnline) {
+      setApiFailedForVideo(null);
+    }
   }, [videoId, isOnline]);
 
   useEffect(() => {
-    if (!isOnline || !videoId) return;
+    if (!canEmbed || !videoId) return;
 
     let cancelled = false;
     let createdPlayer: YTPlayerInstance | null = null;
+    const currentVideoId = videoId;
 
     async function mountPlayer() {
       try {
@@ -159,7 +170,7 @@ export function YouTubePlayer({
         hostRef.current.appendChild(targetDiv);
 
         createdPlayer = new PlayerCtor(targetDiv, {
-          videoId: videoId!,
+          videoId: currentVideoId,
           width: '100%',
           height: '100%',
           playerVars: {
@@ -183,7 +194,7 @@ export function YouTubePlayer({
             },
             onError: ({ data }) => {
               if (cancelled) return;
-              setEmbedError(data);
+              setEmbedError({ videoId: currentVideoId, code: data });
               setPlayerReady(false);
               setLoopActive(false);
             },
@@ -192,7 +203,7 @@ export function YouTubePlayer({
         playerRef.current = createdPlayer;
       } catch {
         if (!cancelled) {
-          setApiLoadFailed(true);
+          setApiFailedForVideo(currentVideoId);
           setPlayerReady(false);
         }
       }
@@ -214,7 +225,7 @@ export function YouTubePlayer({
         playerRef.current = null;
       }
     };
-  }, [isOnline, videoId]);
+  }, [canEmbed, videoId]);
 
   const loopStart = selectedSection?.startSec;
   const loopEnd = selectedSection?.endSec;
@@ -280,7 +291,7 @@ export function YouTubePlayer({
       await onSwapYoutubeUrl(undefined);
       return;
     }
-    const safe = sanitizeHttpUrl(trimmed);
+    const safe = normalizeYouTubeUrl(trimmed);
     if (!safe) {
       setSwapError('Enter a valid http(s) YouTube URL.');
       return;
@@ -313,19 +324,19 @@ export function YouTubePlayer({
         detail:
           'Your sections, timestamps, Hotspots, and technique tags remain 100% editable offline.',
       }
-    : embedError === 101 || embedError === 150
+    : activeEmbedError === 101 || activeEmbedError === 150
       ? {
           icon: AlertTriangle,
-          title: `Embedding blocked by video owner (Error ${embedError})`,
+          title: `Embedding blocked by video owner (Error ${activeEmbedError})`,
           detail:
             'Open the track in YouTube/Moises/Songsterr below, or swap in an embeddable drum cover URL.',
         }
-      : embedError !== null || apiLoadFailed
+      : activeEmbedError !== null || activeApiFailed
         ? {
             icon: AlertTriangle,
             title:
-              embedError !== null
-                ? `YouTube player unavailable (Error ${embedError})`
+              activeEmbedError !== null
+                ? `YouTube player unavailable (Error ${activeEmbedError})`
                 : 'Could not load YouTube IFrame API',
             detail:
               'Use the 1-tap external links below or paste another YouTube URL to retry.',
@@ -450,7 +461,7 @@ export function YouTubePlayer({
         </div>
       )}
 
-      <form className="swap-url-form" onSubmit={(e) => void handleSwapSubmit(e)}>
+      <form className="swap-url-form" onSubmit={(e) => void handleSwapSubmit(e)} noValidate>
         <div className="swap-url-input-wrap">
           <Link2 size={16} aria-hidden="true" className="swap-url-icon" />
           <input

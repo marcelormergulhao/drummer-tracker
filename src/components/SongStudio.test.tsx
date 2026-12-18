@@ -149,7 +149,7 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     });
   });
 
-  it('handles YouTube speed presets, Mark Start/End, and blocked embed Error 150 fallback with URL swapper', async () => {
+  it('handles YouTube speed presets, Mark Start/End, A–B loop wrap, and blocked embed Error 150 fallback + player remount on URL swap', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('youtube-fallback');
     await repo.init();
@@ -159,22 +159,25 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     const holiday = initial.songs.find((s) => s.id === 'song-holiday')!;
     await repo.putSong({ ...holiday, youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
 
-    let capturedOptions: MockYTOptions | null = null;
-    const mockPlayer: MockYTPlayer = {
-      destroy: vi.fn(),
-      setPlaybackRate: vi.fn(),
-      getCurrentTime: vi.fn().mockReturnValue(64.8),
-      getDuration: vi.fn().mockReturnValue(232),
-      seekTo: vi.fn(),
-      playVideo: vi.fn(),
-      pauseVideo: vi.fn(),
-      getVideoData: vi.fn().mockReturnValue({ title: 'Green Day - Holiday (Drum Cover)' }),
-    };
+    const constructedOptions: MockYTOptions[] = [];
+    const createdPlayers: MockYTPlayer[] = [];
+    let currentTime = 10.4;
 
     class FakeYTPlayer {
       constructor(_el: HTMLElement, options: MockYTOptions) {
-        capturedOptions = options;
-        return mockPlayer as unknown as FakeYTPlayer;
+        constructedOptions.push(options);
+        const instance: MockYTPlayer = {
+          destroy: vi.fn(),
+          setPlaybackRate: vi.fn(),
+          getCurrentTime: vi.fn(() => currentTime),
+          getDuration: vi.fn().mockReturnValue(232),
+          seekTo: vi.fn(),
+          playVideo: vi.fn(),
+          pauseVideo: vi.fn(),
+          getVideoData: vi.fn().mockReturnValue({ title: 'Green Day - Holiday (Drum Cover)' }),
+        };
+        createdPlayers.push(instance);
+        return instance as unknown as FakeYTPlayer;
       }
     }
     (window as unknown as { YT: { Player: typeof FakeYTPlayer } }).YT = { Player: FakeYTPlayer };
@@ -184,27 +187,42 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     await user.click(screen.getByRole('button', { name: /Open Studio for Holiday/i }));
     await screen.findByRole('heading', { name: /Holiday/i });
 
-    await waitFor(() => expect(capturedOptions).not.toBeNull());
+    await waitFor(() => expect(constructedOptions).toHaveLength(1));
+    expect(constructedOptions[0].videoId).toBe('dQw4w9WgXcQ');
+    const firstPlayer = createdPlayers[0];
+
     act(() => {
-      capturedOptions?.events?.onReady?.({ target: mockPlayer });
+      constructedOptions[0].events?.onReady?.({ target: firstPlayer });
     });
 
-    // Test 0.75x speed preset & Mark Start
+    // Test 0.75x speed preset, Mark Start, and Mark End
     await user.click(screen.getByRole('button', { name: '0.75x' }));
-    expect(mockPlayer.setPlaybackRate).toHaveBeenCalledWith(0.75);
+    expect(firstPlayer.setPlaybackRate).toHaveBeenCalledWith(0.75);
+    expect(screen.getByRole('button', { name: '0.75x' })).toHaveAttribute('aria-pressed', 'true');
 
     await user.click(screen.getByRole('button', { name: /Mark Start/i }));
+    currentTime = 22.9;
+    await user.click(screen.getByRole('button', { name: /Mark End/i }));
+
     await waitFor(async () => {
       const sections = await repo.getSectionsBySong('song-holiday');
-      expect(sections[0].startSec).toBe(64);
+      expect(sections[0].startSec).toBe(10);
+      expect(sections[0].endSec).toBe(22);
     });
 
-    // Trigger Error 150 (blocked embed)
+    // Enable A–B Loop and advance time past endSec (22) to verify seekTo(10, true) wrap
+    currentTime = 23.0;
+    const loopBtn = screen.getByRole('button', { name: /A–B Loop/i });
+    await user.click(loopBtn);
+    await waitFor(() => expect(firstPlayer.seekTo).toHaveBeenCalledWith(10, true));
+
+    // Trigger Error 150 (blocked embed) -> destroys failed player and shows fallback
     act(() => {
-      capturedOptions?.events?.onError?.({ data: 150, target: mockPlayer });
+      constructedOptions[0].events?.onError?.({ data: 150, target: firstPlayer });
     });
 
     expect(await screen.findByText(/Embedding blocked/i)).toBeInTheDocument();
+    expect(firstPlayer.destroy).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('link', { name: /Open in YouTube/i })).toHaveAttribute(
       'href',
       'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
@@ -212,10 +230,10 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     expect(screen.getByRole('link', { name: /Songsterr/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Moises/i })).toBeInTheDocument();
 
-    // Swap YouTube URL inline
+    // Swap YouTube URL inline (schemeless URL should also normalize cleanly)
     const swapInput = screen.getByLabelText(/Swap YouTube URL/i);
     await user.clear(swapInput);
-    await user.type(swapInput, 'https://youtu.be/9bZkp7q19f0');
+    await user.type(swapInput, 'youtu.be/9bZkp7q19f0');
     await user.click(screen.getByRole('button', { name: /Apply URL/i }));
 
     await waitFor(async () => {
@@ -224,5 +242,10 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
         'https://youtu.be/9bZkp7q19f0',
       );
     });
+
+    // Verify new YT.Player is mounted with swapped videoId and speed pill reset to 1.0x
+    await waitFor(() => expect(constructedOptions).toHaveLength(2));
+    expect(constructedOptions[1].videoId).toBe('9bZkp7q19f0');
+    expect(screen.getByRole('button', { name: '1.0x' })).toHaveAttribute('aria-pressed', 'true');
   });
 });

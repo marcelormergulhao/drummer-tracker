@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { Database, Download, RotateCcw, Upload, Wifi, WifiOff, X } from 'lucide-react';
 import type { StoreSnapshot } from '../storage/db';
+import { useDialog } from '../hooks/useDialog';
 
 interface SettingsModalProps {
   open: boolean;
@@ -10,45 +11,8 @@ interface SettingsModalProps {
 }
 
 export function SettingsModal({ open, onClose, snapshot, isOnline }: SettingsModalProps) {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const dialog = dialogRef.current;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    if (dialog) {
-      if (typeof dialog.showModal === 'function') {
-        if (!dialog.open) dialog.showModal();
-      } else {
-        // jsdom lacks HTMLDialogElement.showModal; fall back to open attribute + manual focus.
-        dialog.setAttribute('open', '');
-      }
-    }
-    closeButtonRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      if (dialog) {
-        if (typeof dialog.close === 'function' && dialog.open) {
-          dialog.close();
-        } else {
-          dialog.removeAttribute('open');
-        }
-      }
-      previousFocus?.focus();
-    };
-  }, [open, onClose]);
+  const dialogRef = useDialog(open, onClose, closeButtonRef);
 
   if (!open) return null;
 

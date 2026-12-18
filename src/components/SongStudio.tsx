@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Section, Song, SongStatus } from '../domain/types';
+import type { SectionPatch } from '../storage/db';
 import {
   GENRE_PRESETS,
   createSectionsFromPreset,
@@ -24,6 +25,7 @@ import {
   sanitizeHttpUrl,
   type GenrePreset,
 } from '../domain/songStudio';
+import { useDialog } from '../hooks/useDialog';
 import { YouTubePlayer } from './YouTubePlayer';
 
 interface SongStudioProps {
@@ -34,11 +36,12 @@ interface SongStudioProps {
   onBack: () => void;
   onEditSong: () => void;
   onDeleteSong: () => void;
-  onChangeStatus: (status: SongStatus) => Promise<void> | void;
-  onUpdateSong: (updated: Song) => Promise<void> | void;
-  onPutSection: (section: Section) => Promise<void> | void;
-  onPutSections: (sections: Section[]) => Promise<void> | void;
-  onDeleteSection: (sectionId: string) => Promise<void> | void;
+  onChangeStatus: (status: SongStatus) => Promise<boolean> | void;
+  onUpdateSong: (updated: Song) => Promise<boolean> | void;
+  onPutSection: (section: Section) => Promise<boolean> | void;
+  onPatchSection: (sectionId: string, patch: SectionPatch) => Promise<boolean> | void;
+  onPutSections: (sections: Section[]) => Promise<boolean> | void;
+  onDeleteSection: (sectionId: string) => Promise<boolean> | void;
 }
 
 export function SongStudio({
@@ -52,6 +55,7 @@ export function SongStudio({
   onChangeStatus,
   onUpdateSong,
   onPutSection,
+  onPatchSection,
   onPutSections,
   onDeleteSection,
 }: SongStudioProps) {
@@ -91,26 +95,26 @@ export function SongStudio({
   const [draftNote, setDraftNote] = useState('');
   const [draftLink, setDraftLink] = useState('');
 
+  // Sync all text/number drafts only when switching the selected section
   useEffect(() => {
     setDraftName(selectedSection?.name ?? '');
     setDraftStart(selectedSection?.startSec !== undefined ? String(selectedSection.startSec) : '');
     setDraftEnd(selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '');
     setDraftNote(selectedSection?.note ?? '');
     setDraftLink(selectedSection?.link ?? '');
-  }, [
-    selectedSection?.id,
-    selectedSection?.startSec,
-    selectedSection?.endSec,
-  ]);
+    // Intentionally keyed only on selectedSection?.id so live timing updates never wipe unsaved text drafts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedSection?.id]);
 
-  function commitSectionPatch(patch: Partial<Section>) {
+  // Sync start/end drafts independently when updated externally (e.g. YouTube Mark Start/End)
+  useEffect(() => {
+    setDraftStart(selectedSection?.startSec !== undefined ? String(selectedSection.startSec) : '');
+    setDraftEnd(selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '');
+  }, [selectedSection?.startSec, selectedSection?.endSec]);
+
+  function commitSectionPatch(patch: SectionPatch) {
     if (!selectedSection) return;
-    const updated: Section = {
-      ...selectedSection,
-      ...patch,
-      updatedAt: new Date().toISOString(),
-    };
-    void onPutSection(updated);
+    void onPatchSection(selectedSection.id, patch);
   }
 
   function handleNameBlur() {
@@ -175,16 +179,15 @@ export function SongStudio({
 
   function handleToggleHotspot() {
     if (!selectedSection) return;
-    commitSectionPatch({ isHotspot: !selectedSection.isHotspot });
+    commitSectionPatch((cur) => ({ ...cur, isHotspot: !cur.isHotspot }));
   }
 
   function handleToggleTag(tag: string) {
     if (!selectedSection) return;
-    const exists = selectedSection.tags.includes(tag);
-    const nextTags = exists
-      ? selectedSection.tags.filter((t) => t !== tag)
-      : [...selectedSection.tags, tag];
-    commitSectionPatch({ tags: nextTags });
+    commitSectionPatch((cur) => ({
+      ...cur,
+      tags: cur.tags.includes(tag) ? cur.tags.filter((t) => t !== tag) : [...cur.tags, tag],
+    }));
   }
 
   function handleAddCustomTag(event: FormEvent) {
@@ -192,9 +195,9 @@ export function SongStudio({
     if (!selectedSection) return;
     const tag = customTagInput.trim();
     if (!tag) return;
-    if (!selectedSection.tags.includes(tag)) {
-      commitSectionPatch({ tags: [...selectedSection.tags, tag] });
-    }
+    commitSectionPatch((cur) =>
+      cur.tags.includes(tag) ? cur : { ...cur, tags: [...cur.tags, tag] },
+    );
     setCustomTagInput('');
   }
 
@@ -287,21 +290,13 @@ export function SongStudio({
   async function handleMarkStart(sec: number) {
     if (!selectedSection) return;
     setDraftStart(String(sec));
-    await onPutSection({
-      ...selectedSection,
-      startSec: sec,
-      updatedAt: new Date().toISOString(),
-    });
+    await onPatchSection(selectedSection.id, { startSec: sec });
   }
 
   async function handleMarkEnd(sec: number) {
     if (!selectedSection) return;
     setDraftEnd(String(sec));
-    await onPutSection({
-      ...selectedSection,
-      endSec: sec,
-      updatedAt: new Date().toISOString(),
-    });
+    await onPatchSection(selectedSection.id, { endSec: sec });
   }
 
   const trimmedDraftLink = draftLink.trim();
@@ -703,48 +698,14 @@ function PasteChaptersModal({
   onClose,
   onImport,
 }: PasteChaptersModalProps) {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const dialogRef = useDialog(open, onClose, textareaRef);
   const [text, setText] = useState('');
 
   useEffect(() => {
     if (!open) return;
     setText('');
   }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const dialog = dialogRef.current;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    if (dialog) {
-      if (typeof dialog.showModal === 'function') {
-        if (!dialog.open) dialog.showModal();
-      } else {
-        dialog.setAttribute('open', '');
-      }
-    }
-    textareaRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      if (dialog) {
-        if (typeof dialog.close === 'function' && dialog.open) {
-          dialog.close();
-        } else {
-          dialog.removeAttribute('open');
-        }
-      }
-      previousFocus?.focus();
-    };
-  }, [open, onClose]);
 
   const parsed = useMemo(
     () => parseYouTubeChapters(text, fallbackDurationSec),

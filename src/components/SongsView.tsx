@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Flame, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import type { Feeder, Section, Song, SongStatus } from '../domain/types';
+import type { SectionPatch } from '../storage/db';
 import { collectTechniqueTags } from '../domain/songStudio';
+import { useDialog } from '../hooks/useDialog';
 import { SongFormModal, type SongFormValues } from './SongFormModal';
 import { SongStudio } from './SongStudio';
 
@@ -19,12 +21,13 @@ interface SongsViewProps {
   selectedSongId: string | null;
   isOnline: boolean;
   onSelectSong: (songId: string | null) => void;
-  onSaveSong: (song: Song) => Promise<void>;
-  onDeleteSong: (songId: string) => Promise<void>;
-  onChangeSongStatus: (songId: string, status: SongStatus) => Promise<void>;
-  onPutSection: (section: Section) => Promise<void>;
-  onPutSections: (sections: Section[]) => Promise<void>;
-  onDeleteSection: (sectionId: string) => Promise<void>;
+  onSaveSong: (song: Song) => Promise<boolean>;
+  onDeleteSong: (songId: string) => Promise<boolean>;
+  onChangeSongStatus: (songId: string, status: SongStatus) => Promise<boolean>;
+  onPutSection: (section: Section) => Promise<boolean>;
+  onPatchSection: (sectionId: string, patch: SectionPatch) => Promise<boolean>;
+  onPutSections: (sections: Section[]) => Promise<boolean>;
+  onDeleteSection: (sectionId: string) => Promise<boolean>;
 }
 
 export function SongsView({
@@ -38,12 +41,14 @@ export function SongsView({
   onDeleteSong,
   onChangeSongStatus,
   onPutSection,
+  onPatchSection,
   onPutSections,
   onDeleteSection,
 }: SongsViewProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [editingSong, setEditingSong] = useState<Song | null>(null);
   const [deletingSong, setDeletingSong] = useState<Song | null>(null);
+  const [deletingBusy, setDeletingBusy] = useState(false);
 
   const selectedSong = useMemo(
     () => (selectedSongId ? songs.find((s) => s.id === selectedSongId) ?? null : null),
@@ -65,7 +70,7 @@ export function SongsView({
     setFormOpen(true);
   }
 
-  async function handleFormSave(values: SongFormValues) {
+  async function handleFormSave(values: SongFormValues): Promise<boolean> {
     const now = new Date().toISOString();
     const record: Song = editingSong
       ? {
@@ -91,17 +96,24 @@ export function SongsView({
           l5ColdRecall: false,
           updatedAt: now,
         };
-    await onSaveSong(record);
+    return onSaveSong(record);
   }
 
   async function handleConfirmDelete() {
-    if (!deletingSong) return;
+    if (!deletingSong || deletingBusy) return;
     const idToDelete = deletingSong.id;
-    setDeletingSong(null);
-    if (selectedSongId === idToDelete) {
-      onSelectSong(null);
+    setDeletingBusy(true);
+    try {
+      const ok = await onDeleteSong(idToDelete);
+      if (ok) {
+        setDeletingSong(null);
+        if (selectedSongId === idToDelete) {
+          onSelectSong(null);
+        }
+      }
+    } finally {
+      setDeletingBusy(false);
     }
-    await onDeleteSong(idToDelete);
   }
 
   const selectedSongSections = useMemo(
@@ -113,6 +125,7 @@ export function SongsView({
     <>
       {selectedSong ? (
         <SongStudio
+          key={selectedSong.id}
           song={selectedSong}
           sections={selectedSongSections}
           allTechniqueTags={allTechniqueTags}
@@ -123,6 +136,7 @@ export function SongsView({
           onChangeStatus={(next) => onChangeSongStatus(selectedSong.id, next)}
           onUpdateSong={onSaveSong}
           onPutSection={onPutSection}
+          onPatchSection={onPatchSection}
           onPutSections={onPutSections}
           onDeleteSection={onDeleteSection}
         />
@@ -271,7 +285,10 @@ export function SongsView({
 
       <DeleteSongModal
         song={deletingSong}
-        onClose={() => setDeletingSong(null)}
+        busy={deletingBusy}
+        onClose={() => {
+          if (!deletingBusy) setDeletingSong(null);
+        }}
         onConfirm={handleConfirmDelete}
       />
     </>
@@ -280,47 +297,14 @@ export function SongsView({
 
 interface DeleteSongModalProps {
   song: Song | null;
+  busy: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void> | void;
 }
 
-function DeleteSongModal({ song, onClose, onConfirm }: DeleteSongModalProps) {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
+function DeleteSongModal({ song, busy, onClose, onConfirm }: DeleteSongModalProps) {
   const cancelRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    if (!song) return;
-    const dialog = dialogRef.current;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    if (dialog) {
-      if (typeof dialog.showModal === 'function') {
-        if (!dialog.open) dialog.showModal();
-      } else {
-        dialog.setAttribute('open', '');
-      }
-    }
-    cancelRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      if (dialog) {
-        if (typeof dialog.close === 'function' && dialog.open) {
-          dialog.close();
-        } else {
-          dialog.removeAttribute('open');
-        }
-      }
-      previousFocus?.focus();
-    };
-  }, [song, onClose]);
+  const dialogRef = useDialog(Boolean(song), onClose, cancelRef);
 
   if (!song) return null;
 
@@ -357,15 +341,22 @@ function DeleteSongModal({ song, onClose, onConfirm }: DeleteSongModalProps) {
             This cannot be undone.
           </p>
           <div className="modal-footer">
-            <button ref={cancelRef} type="button" className="btn-secondary" onClick={onClose}>
+            <button
+              ref={cancelRef}
+              type="button"
+              className="btn-secondary"
+              disabled={busy}
+              onClick={onClose}
+            >
               Cancel
             </button>
             <button
               type="button"
               className="btn-danger"
+              disabled={busy}
               onClick={() => void onConfirm()}
             >
-              Delete
+              {busy ? 'Deleting…' : 'Delete'}
             </button>
           </div>
         </div>
