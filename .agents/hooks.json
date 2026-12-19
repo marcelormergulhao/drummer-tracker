@@ -1,0 +1,16 @@
+{
+  "arch-pr-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/pr-arch-gate.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
