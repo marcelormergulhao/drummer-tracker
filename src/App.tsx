@@ -13,17 +13,28 @@ import {
   X,
 } from 'lucide-react';
 import type { AppTab, Feeder, Section, Song, SongStatus } from './domain/types';
+import {
+  createInitialColdRecallSm2,
+  createInitialHotspotSm2,
+  getDueReviewItems,
+  rateSm2,
+  toLocalDateKey,
+  type DueReviewItem,
+  type Sm2Rating,
+} from './domain/practiceEngine';
 import { sanitizeHttpUrl } from './domain/songStudio';
 import {
   drummerRepository,
   type DrummerRepository,
   type FeederPatch,
   type SectionPatch,
+  type SongPatch,
   type StoreSnapshot,
 } from './storage/db';
 import { useWakeLock } from './hooks/useWakeLock';
 import { FeedersView } from './components/FeedersView';
 import { SettingsModal } from './components/SettingsModal';
+import { Sm2RatingButtons } from './components/Sm2RatingButtons';
 import { SongsView } from './components/SongsView';
 
 interface AppProps {
@@ -55,6 +66,7 @@ export function App({ repository = drummerRepository }: AppProps) {
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
   );
+  const [todayKey, setTodayKey] = useState(() => toLocalDateKey());
   const snapshotSeqRef = useRef(0);
 
   const wakeLock = useWakeLock();
@@ -87,11 +99,22 @@ export function App({ repository = drummerRepository }: AppProps) {
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
+    const refreshTodayKey = () => {
+      const next = toLocalDateKey();
+      setTodayKey((prev) => (prev === next ? prev : next));
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refreshTodayKey();
+    };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+    window.addEventListener('focus', refreshTodayKey);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.removeEventListener('focus', refreshTodayKey);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 
@@ -122,6 +145,11 @@ export function App({ repository = drummerRepository }: AppProps) {
       .slice(0, 3);
   }, [activeSections, snapshot.feeders]);
 
+  const dueReviewItems = useMemo(
+    () => getDueReviewItems(snapshot.songs, snapshot.sections, todayKey),
+    [snapshot.songs, snapshot.sections, todayKey],
+  );
+
   async function refreshSnapshot() {
     const seq = ++snapshotSeqRef.current;
     const data = await repository.getSnapshot();
@@ -144,6 +172,23 @@ export function App({ repository = drummerRepository }: AppProps) {
 
   function handleSaveSong(song: Song): Promise<boolean> {
     return runMutation(() => repository.putSong(song));
+  }
+
+  function handlePatchSong(songId: string, patch: SongPatch): Promise<boolean> {
+    return runMutation(() => repository.patchSong(songId, patch));
+  }
+
+  function handleRateDueReview(item: DueReviewItem, rating: Sm2Rating): Promise<boolean> {
+    if (item.kind === 'section') {
+      return handlePatchSection(item.sectionId, (cur) => ({
+        ...cur,
+        sm2: rateSm2(cur.sm2 ?? createInitialHotspotSm2(), rating),
+      }));
+    }
+    return handlePatchSong(item.songId, (cur) => ({
+      ...cur,
+      sm2: rateSm2(cur.sm2 ?? createInitialColdRecallSm2(), rating),
+    }));
   }
 
   function handleDeleteSong(songId: string): Promise<boolean> {
@@ -364,7 +409,7 @@ export function App({ repository = drummerRepository }: AppProps) {
                 </ul>
               </article>
 
-              <article className="block-card">
+              <article className="block-card" data-testid="today-spaced-review">
                 <div className="block-header">
                   <span className="block-badge">5 min</span>
                   <h2>2. Spaced Review</h2>
@@ -372,9 +417,30 @@ export function App({ repository = drummerRepository }: AppProps) {
                 <p className="muted-text">
                   SM-2 cold checks (max 2 due items/day) appear once hotspots reach 70% target BPM.
                 </p>
-                <div className="placeholder-pill">
-                  0 items due today · SM-2 queue activates in Issue #7
-                </div>
+                {dueReviewItems.length === 0 ? (
+                  <div className="placeholder-pill">
+                    0 items due today · Hotspots enroll automatically at ≥70% target BPM
+                  </div>
+                ) : (
+                  <ul className="due-review-list">
+                    {dueReviewItems.map((item) => (
+                      <li key={`${item.kind}-${item.id}`} className="due-review-item">
+                        <div className="due-review-info">
+                          <strong>{item.label}</strong>
+                          <span className="due-review-meta">
+                            {item.kind === 'section'
+                              ? `${item.workingBpm}/${item.targetBpm} BPM · Due ${item.sm2.dueDate}`
+                              : `Full song · ${item.bpm} BPM · Due ${item.sm2.dueDate}`}
+                          </span>
+                        </div>
+                        <Sm2RatingButtons
+                          ariaLabel={`Rate ${item.label}`}
+                          onRate={(rating) => handleRateDueReview(item, rating)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </article>
 
               <article className="block-card">
@@ -444,6 +510,7 @@ export function App({ repository = drummerRepository }: AppProps) {
             isOnline={isOnline}
             onSelectSong={setSelectedSongId}
             onSaveSong={handleSaveSong}
+            onPatchSong={handlePatchSong}
             onDeleteSong={handleDeleteSong}
             onChangeSongStatus={handleChangeSongStatus}
             onPutSection={handlePutSection}

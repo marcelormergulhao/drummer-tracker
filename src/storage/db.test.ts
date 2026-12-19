@@ -232,4 +232,43 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(updated.name).toBe('Moeller Stamina Pro');
     expect(updated.defaultBpm).toBe(136);
   });
+
+  it('merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement', async () => {
+    const repo = makeRepo('patch-song-concurrent');
+    await repo.init();
+
+    await Promise.all([
+      repo.patchSong('song-holiday', (cur) => ({ ...cur, l3PlayAlong: true })),
+      repo.patchSong('song-holiday', (cur) => ({
+        ...cur,
+        l4Drumless: true,
+        l5ColdRecall: true,
+        status: 'mastered',
+        sm2: {
+          easeFactor: 2.5,
+          intervalDays: 14,
+          repetitions: 0,
+          dueDate: '2026-06-01',
+        },
+      })),
+    ]);
+
+    let snap = await repo.getSnapshot();
+    const holiday = snap.songs.find((s) => s.id === 'song-holiday')!;
+    expect(holiday.l3PlayAlong).toBe(true);
+    expect(holiday.l4Drumless).toBe(true);
+    expect(holiday.l5ColdRecall).toBe(true);
+    expect(holiday.status).toBe('mastered');
+    expect(holiday.sm2?.dueDate).toBe('2026-06-01');
+
+    // Promoting Locked Out of Heaven to active via patchSong keeps single-Active invariant
+    await repo.patchSong('song-holiday', { status: 'active' });
+    await repo.patchSong('song-locked-out-of-heaven', { status: 'active' });
+
+    snap = await repo.getSnapshot();
+    expect(snap.songs.filter((s) => s.status === 'active').map((s) => s.id)).toEqual([
+      'song-locked-out-of-heaven',
+    ]);
+    expect(snap.songs.find((s) => s.id === 'song-holiday')?.status).toBe('review');
+  });
 });
