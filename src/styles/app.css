@@ -712,25 +712,159 @@ h3 {
   gap: 8px;
 }
 
-/* Metronome Shell */
+/* Precision Metronome Tab & Compact Embedded Bar */
 .metronome-layout {
   display: flex;
   justify-content: center;
-  padding-top: 8px;
+  padding-top: 0;
 }
 
 .metronome-shell {
   width: 100%;
-  max-width: 760px;
-  padding: 28px;
+  max-width: 920px;
+  padding: 16px 24px;
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.metronome-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.metronome-status-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bar-counter-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.gap-muted-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-pad-soft);
+  border: 1px solid rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.beat-flasher-stage {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.beat-flasher-stage.is-muted-bar {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.12);
+}
+
+.beat-pad {
+  min-height: 70px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 2px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  justify-content: center;
+  gap: 3px;
+  transition: background-color 60ms ease, border-color 60ms ease, box-shadow 60ms ease, transform 60ms ease;
+}
+
+.beat-pad-number {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.beat-pad-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.beat-pad.is-downbeat-pad {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.beat-pad.is-lit {
+  background: rgba(34, 197, 94, 0.24);
+  border-color: var(--accent-green);
+  box-shadow: 0 0 24px rgba(34, 197, 94, 0.45);
+  transform: scale(1.02);
+}
+
+.beat-pad.is-lit .beat-pad-number,
+.beat-pad.is-lit .beat-pad-label {
+  color: #dcfce7;
+}
+
+.beat-pad.is-downbeat-pad.is-lit {
+  background: rgba(245, 158, 11, 0.28);
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.58);
+}
+
+.beat-pad.is-downbeat-pad.is-lit .beat-pad-number,
+.beat-pad.is-downbeat-pad.is-lit .beat-pad-label {
+  color: #fef3c7;
+}
+
+.beat-pad.is-sub-lit {
+  opacity: 0.85;
+}
+
+.beat-pad.is-gap-lit,
+.beat-pad.is-downbeat-pad.is-gap-lit {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: var(--accent-pad);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.5);
+}
+
+.beat-pad.is-gap-lit .beat-pad-number,
+.beat-pad.is-gap-lit .beat-pad-label,
+.beat-pad.is-downbeat-pad.is-gap-lit .beat-pad-number,
+.beat-pad.is-downbeat-pad.is-gap-lit .beat-pad-label {
+  color: #e0f2fe;
+}
+
+.metronome-tempo-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .metronome-bpm-display {
@@ -740,7 +874,7 @@ h3 {
 }
 
 .bpm-giant {
-  font-size: 4rem;
+  font-size: 3.3rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -748,28 +882,103 @@ h3 {
 }
 
 .bpm-unit {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--text-secondary);
 }
 
-.beat-flasher-preview {
+.metronome-bpm-controls {
   display: flex;
-  gap: 16px;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.beat-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--bg-elevated);
-  border: 2px solid var(--border-strong);
+.bpm-nudge-btn {
+  min-width: 50px;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
 }
 
-.beat-dot.is-downbeat {
+.text-input.metronome-bpm-input {
+  width: 86px;
+  flex: 0 0 86px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.metronome-primary-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.metronome-transport-btn,
+.metronome-tap-btn {
+  min-height: 50px;
+  padding: 0 20px;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.metronome-transport-btn {
   background: var(--accent-amber);
-  border-color: #fde68a;
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+  color: #0d1117;
+  border: 1px solid #fbbf24;
+}
+
+.metronome-transport-btn.is-running {
+  background: rgba(248, 113, 113, 0.22);
+  border-color: var(--accent-danger);
+  color: #fecaca;
+}
+
+.metronome-tap-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .metronome-tap-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent-amber);
+  }
+}
+
+.metronome-error {
+  margin: 0;
+}
+
+.metronome-subdivision-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.metronome-section-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.subdivision-pill {
+  min-width: 68px;
 }
 
 .metronome-features {
@@ -781,18 +990,175 @@ h3 {
 }
 
 .feature-tile {
-  padding: 14px 16px;
-  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
-.feature-tile span {
-  font-size: 0.86rem;
+.mode-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mode-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.96rem;
+}
+
+.mode-icon-amber {
+  color: var(--accent-amber);
+  flex-shrink: 0;
+}
+
+.mode-icon-sky {
+  color: var(--accent-pad);
+  flex-shrink: 0;
+}
+
+.mode-card-hint {
+  margin: 0;
+  font-size: 0.84rem;
   color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.mode-inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mode-inputs-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Compact Embedded Metronome Bar (Song Studio & Feeders) */
+.compact-metronome-bar {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.feeder-detail-card .compact-metronome-bar {
+  background: var(--bg-elevated);
+}
+
+.compact-metro-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.compact-metro-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+
+.compact-metro-context {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.compact-beat-flasher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compact-beat-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--border-strong);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.compact-beat-dot.is-downbeat-pad {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.compact-beat-dot.is-lit {
+  background: rgba(34, 197, 94, 0.28);
+  border-color: var(--accent-green);
+  color: #dcfce7;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+}
+
+.compact-beat-dot.is-downbeat-pad.is-lit {
+  background: rgba(245, 158, 11, 0.32);
+  border-color: var(--accent-amber);
+  color: #fef3c7;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.6);
+}
+
+.compact-beat-dot.is-gap-lit,
+.compact-beat-dot.is-downbeat-pad.is-gap-lit {
+  background: rgba(56, 189, 248, 0.3);
+  border-color: var(--accent-pad);
+  color: #e0f2fe;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.compact-gap-muted {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-pad-soft);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.compact-metro-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.compact-bpm-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.compact-bpm-value {
+  min-width: 74px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-amber);
 }
 
 /* Settings Modal */

@@ -1,5 +1,6 @@
 import type { DrumHit, DrumPattern, DrumVoice } from '../domain/types';
 import { DRUM_VOICES, getStepsPerBeat, getTotalSteps } from '../domain/drumNotation';
+import { claimAudioSource, releaseAudioSource } from './playbackCoordinator';
 
 type AudioContextCtor = typeof AudioContext;
 
@@ -18,6 +19,7 @@ export interface DrumSynthController {
     bpm: number,
     onStep: (stepIndex: number) => void,
     onError?: (message: string) => void,
+    onStop?: () => void,
   ): { ok: boolean; error?: string };
   update(pattern: DrumPattern, bpm: number): void;
   stop(): void;
@@ -163,6 +165,7 @@ export function createDrumSynth(): DrumSynthController {
   let activePattern: DrumPattern | null = null;
   let activeBpm = 120;
   let stepCallback: ((stepIndex: number) => void) | null = null;
+  let stopCallback: (() => void) | null = null;
   const visualTimers = new Set<number>();
 
   function clearVisualTimers() {
@@ -233,7 +236,8 @@ export function createDrumSynth(): DrumSynthController {
     }
   }
 
-  function stop() {
+  function stopInternal(notifyStop: boolean) {
+    const onStopCb = notifyStop ? stopCallback : null;
     sessionToken += 1;
     playing = false;
     if (intervalId !== null) {
@@ -242,7 +246,19 @@ export function createDrumSynth(): DrumSynthController {
     }
     clearVisualTimers();
     silenceSessionGain();
+    releaseAudioSource('drum-synth', stopFromCoordinator);
     stepCallback = null;
+    stopCallback = null;
+    onStopCb?.();
+  }
+
+  function stopFromCoordinator() {
+    if (!playing) return;
+    stopInternal(true);
+  }
+
+  function stop() {
+    stopInternal(false);
   }
 
   function beginScheduling(token: number) {
@@ -259,7 +275,7 @@ export function createDrumSynth(): DrumSynthController {
   }
 
   return {
-    start(pattern, bpm, onStep, onError) {
+    start(pattern, bpm, onStep, onError, onStop) {
       const Ctor = getAudioContextCtor();
       if (!Ctor) {
         return { ok: false, error: 'Web Audio API is unavailable in this browser.' };
@@ -290,7 +306,9 @@ export function createDrumSynth(): DrumSynthController {
       activePattern = pattern;
       activeBpm = bpm;
       stepCallback = onStep;
+      stopCallback = onStop ?? null;
       playing = true;
+      claimAudioSource('drum-synth', stopFromCoordinator);
 
       if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
         void Promise.resolve(ctx.resume()).then(

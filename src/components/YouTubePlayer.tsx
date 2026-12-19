@@ -16,6 +16,7 @@ import {
   parseYouTubeVideoId,
   sanitizeHttpUrl,
 } from '../domain/songStudio';
+import { claimAudioSource, releaseAudioSource } from '../audio/playbackCoordinator';
 
 interface YTPlayerInstance {
   destroy(): void;
@@ -160,6 +161,15 @@ export function YouTubePlayer({
     let createdPlayer: YTPlayerInstance | null = null;
     const currentVideoId = videoId;
 
+    const pauseForCoordinator = () => {
+      try {
+        playerRef.current?.pauseVideo?.();
+      } catch {
+        // Ignore pause errors on partially torn-down YouTube iframes.
+      }
+      releaseAudioSource('youtube', pauseForCoordinator);
+    };
+
     async function mountPlayer() {
       try {
         const PlayerCtor = await loadYouTubeIframeApi();
@@ -192,8 +202,17 @@ export function YouTubePlayer({
                 setDetectedTitle(ytTitle);
               }
             },
+            onStateChange: ({ data }) => {
+              if (cancelled) return;
+              if (data === 1) {
+                claimAudioSource('youtube', pauseForCoordinator);
+              } else if (data === 0 || data === 2 || data === -1) {
+                releaseAudioSource('youtube', pauseForCoordinator);
+              }
+            },
             onError: ({ data }) => {
               if (cancelled) return;
+              releaseAudioSource('youtube', pauseForCoordinator);
               setEmbedError({ videoId: currentVideoId, code: data });
               setPlayerReady(false);
               setLoopActive(false);
@@ -213,6 +232,7 @@ export function YouTubePlayer({
 
     return () => {
       cancelled = true;
+      releaseAudioSource('youtube', pauseForCoordinator);
       setPlayerReady(false);
       if (createdPlayer) {
         try {

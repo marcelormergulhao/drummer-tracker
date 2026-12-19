@@ -33,6 +33,7 @@ import {
 } from './storage/db';
 import { useWakeLock } from './hooks/useWakeLock';
 import { FeedersView } from './components/FeedersView';
+import { MetronomeView } from './components/MetronomeView';
 import { SettingsModal } from './components/SettingsModal';
 import { Sm2RatingButtons } from './components/Sm2RatingButtons';
 import { SongsView } from './components/SongsView';
@@ -527,40 +528,7 @@ export function App({ repository = drummerRepository }: AppProps) {
             onDeleteFeeder={handleDeleteFeeder}
           />
         ) : (
-          <div className="metronome-layout">
-            <div className="metronome-shell">
-              <span className="eyebrow">Web Audio Lookahead Engine · Coming in Issue #6</span>
-              <h1>Precision Metronome</h1>
-              <div className="metronome-bpm-display">
-                <span className="bpm-giant">{activeSong?.bpm ?? 120}</span>
-                <span className="bpm-unit">BPM</span>
-              </div>
-              <div className="beat-flasher-preview" aria-hidden="true">
-                <span className="beat-dot is-downbeat" />
-                <span className="beat-dot" />
-                <span className="beat-dot" />
-                <span className="beat-dot" />
-              </div>
-              <div className="metronome-features">
-                <div className="feature-tile">
-                  <strong>Subdivisions</strong>
-                  <span>1/4 · 1/8 · 1/16 · Triplet</span>
-                </div>
-                <div className="feature-tile">
-                  <strong>Tap Tempo</strong>
-                  <span>Instant groove lock</span>
-                </div>
-                <div className="feature-tile">
-                  <strong>Auto-Ladder</strong>
-                  <span>+X BPM every N bars</span>
-                </div>
-                <div className="feature-tile">
-                  <strong>Gap Click</strong>
-                  <span>X bars ON / Y bars MUTE</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          <MetronomeView initialBpm={activeSong?.bpm ?? 120} />
         )}
       </main>
 
