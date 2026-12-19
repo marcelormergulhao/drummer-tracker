@@ -80,6 +80,21 @@
         "src/storage/imageCompression.ts"
       ],
       "mermaid": "flowchart LR\n    grid[\"Tap Step Grid Cell (Snare / Hi-Hat / Kick / Sticking)\"] --> cycle[\"drumNotation.ts: cycleHit / resizePattern\"]\n    cycle --> svg[\"DrumStaffSvg: Live 5-Line SVG Staff\"]\n    cycle --> persist[\"patchSection / patchFeeder -> IndexedDB\"]\n    grid --> synth[\"drumSynth.ts: Web Audio Kit Preview (via playbackCoordinator)\"]\n    upload[\"Attach Chart Image\"] --> validate[\"imageCompression.ts: Reject SVG / >15MB / Corrupt + Resize\"]\n    validate --> persist"
+    },
+    {
+      "id": "F6-backup-sync",
+      "title": "Portable JSON Backup, Smart Merge & Starter Sample Restore",
+      "screen": "settings",
+      "summary": "Exports self-contained JSON backups (including base64 chart screenshots), validates imports at the trust boundary, and merges or replaces IndexedDB atomically while preserving the single-Active song invariant.",
+      "modules": [
+        "src/components/SettingsModal.tsx",
+        "src/domain/backup.ts",
+        "src/domain/songStudio.ts",
+        "src/storage/db.ts",
+        "src/storage/seedData.ts",
+        "src/App.tsx"
+      ],
+      "mermaid": "flowchart LR\n    export[\"SettingsModal: Export JSON\"] --> build[\"backup.ts: createBackupPayload -> Blob download\"]\n    pick[\"SettingsModal: Choose .json file\"] --> parse[\"backup.ts: parseAndValidateBackup (schema, types, raster dataUrl)\"]\n    parse -->|Invalid| alert[\"Show role=alert error without touching IndexedDB\"]\n    parse -->|Valid| mode{\"Confirm Mode\"}\n    mode -->|Smart Merge| merge[\"db.ts: importBackup('merge') -> mergeBackupSmart (newest updatedAt + single-Active)\"]\n    mode -->|Full Replace| replace[\"db.ts: importBackup('replace') -> clear + atomic put + single-Active\"]\n    merge --> refresh[\"App.refreshSnapshot()\"]\n    replace --> refresh\n    reload[\"Reload Starter Samples\"] --> missing[\"db.ts: reloadStarterSamples -> computeMissingStarterSamples (keeps custom songs)\"]\n    missing --> refresh"
     }
   ]
 }

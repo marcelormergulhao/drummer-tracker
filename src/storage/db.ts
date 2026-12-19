@@ -1,5 +1,13 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Feeder, PracticeLog, Section, Song, SongStatus } from '../domain/types';
+import type { BackupPayload, Feeder, PracticeLog, Section, Song, SongStatus } from '../domain/types';
+import {
+  computeMissingStarterSamples,
+  mergeBackupSmart,
+  prepareFullReplace,
+  type BackupImportMode,
+  type BackupMergeSummary,
+  type StarterRestoreSummary,
+} from '../domain/backup';
 import { resolveStatusTransition } from '../domain/songStudio';
 import { createStarterSeed } from './seedData';
 
@@ -69,6 +77,8 @@ export interface DrummerRepository {
   getAllPracticeLogs(): Promise<PracticeLog[]>;
   putPracticeLog(log: PracticeLog): Promise<void>;
   deletePracticeLog(logId: string): Promise<void>;
+  importBackup(payload: BackupPayload, mode: BackupImportMode): Promise<BackupMergeSummary>;
+  reloadStarterSamples(): Promise<StarterRestoreSummary>;
   close(): Promise<void>;
 }
 
@@ -364,6 +374,68 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
     async deletePracticeLog(logId) {
       const db = await getDb();
       await db.delete('practiceLogs', logId);
+    },
+
+    async importBackup(payload, mode) {
+      const db = await getDb();
+      const tx = db.transaction(['songs', 'sections', 'feeders', 'practiceLogs', 'meta'], 'readwrite');
+
+      if (mode === 'replace') {
+        const { data, summary } = prepareFullReplace(payload);
+        await Promise.all([
+          tx.objectStore('songs').clear(),
+          tx.objectStore('sections').clear(),
+          tx.objectStore('feeders').clear(),
+          tx.objectStore('practiceLogs').clear(),
+        ]);
+        for (const song of data.songs) await tx.objectStore('songs').put(song);
+        for (const section of data.sections) await tx.objectStore('sections').put(section);
+        for (const feeder of data.feeders) await tx.objectStore('feeders').put(feeder);
+        for (const log of data.practiceLogs) await tx.objectStore('practiceLogs').put(log);
+        await tx.objectStore('meta').put({ key: SEED_META_KEY, value: true });
+        await tx.done;
+        return summary;
+      }
+
+      const [songs, sections, feeders, practiceLogs] = await Promise.all([
+        tx.objectStore('songs').getAll(),
+        tx.objectStore('sections').getAll(),
+        tx.objectStore('feeders').getAll(),
+        tx.objectStore('practiceLogs').getAll(),
+      ]);
+      const { merged, summary } = mergeBackupSmart(
+        { songs, sections, feeders, practiceLogs },
+        payload,
+      );
+      for (const song of merged.songs) await tx.objectStore('songs').put(song);
+      for (const section of merged.sections) await tx.objectStore('sections').put(section);
+      for (const feeder of merged.feeders) await tx.objectStore('feeders').put(feeder);
+      for (const log of merged.practiceLogs) await tx.objectStore('practiceLogs').put(log);
+      await tx.objectStore('meta').put({ key: SEED_META_KEY, value: true });
+      await tx.done;
+      return summary;
+    },
+
+    async reloadStarterSamples() {
+      const db = await getDb();
+      const seed = createStarterSeed();
+      const tx = db.transaction(['songs', 'sections', 'feeders', 'meta'], 'readwrite');
+      const [songs, sections, feeders] = await Promise.all([
+        tx.objectStore('songs').getAll(),
+        tx.objectStore('sections').getAll(),
+        tx.objectStore('feeders').getAll(),
+      ]);
+      const missing = computeMissingStarterSamples({ songs, sections, feeders }, seed);
+      for (const song of missing.songs) await tx.objectStore('songs').put(song);
+      for (const section of missing.sections) await tx.objectStore('sections').put(section);
+      for (const feeder of missing.feeders) await tx.objectStore('feeders').put(feeder);
+      await tx.objectStore('meta').put({ key: SEED_META_KEY, value: true });
+      await tx.done;
+      return {
+        songsAdded: missing.songs.length,
+        sectionsAdded: missing.sections.length,
+        feedersAdded: missing.feeders.length,
+      };
     },
 
     async close() {

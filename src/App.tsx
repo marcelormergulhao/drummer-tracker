@@ -10,7 +10,8 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import type { AppTab, Feeder, PracticeLog, Section, Song, SongStatus } from './domain/types';
+import type { AppTab, BackupPayload, Feeder, PracticeLog, Section, Song, SongStatus } from './domain/types';
+import type { BackupImportMode, BackupMergeSummary, StarterRestoreSummary } from './domain/backup';
 import {
   createInitialColdRecallSm2,
   createInitialHotspotSm2,
@@ -212,6 +213,33 @@ export function App({ repository = drummerRepository }: AppProps) {
     return runMutation(() => repository.deletePracticeLog(logId));
   }
 
+  async function handleImportBackup(
+    payload: BackupPayload,
+    mode: BackupImportMode,
+  ): Promise<BackupMergeSummary | null> {
+    try {
+      setWriteError(null);
+      const summary = await repository.importBackup(payload, mode);
+      await refreshSnapshot();
+      return summary;
+    } catch (err) {
+      setWriteError(err instanceof Error ? err.message : 'Failed to import backup.');
+      return null;
+    }
+  }
+
+  async function handleReloadSamples(): Promise<StarterRestoreSummary | null> {
+    try {
+      setWriteError(null);
+      const summary = await repository.reloadStarterSamples();
+      await refreshSnapshot();
+      return summary;
+    } catch (err) {
+      setWriteError(err instanceof Error ? err.message : 'Failed to reload starter samples.');
+      return null;
+    }
+  }
+
   function handleOpenSongStudio(songId: string) {
     setSelectedSongId(songId);
     setActiveTab('songs');
@@ -399,6 +427,8 @@ export function App({ repository = drummerRepository }: AppProps) {
         onClose={() => setSettingsOpen(false)}
         snapshot={snapshot}
         isOnline={isOnline}
+        onImportBackup={handleImportBackup}
+        onReloadSamples={handleReloadSamples}
       />
     </div>
   );

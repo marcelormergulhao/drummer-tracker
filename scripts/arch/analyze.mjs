@@ -420,6 +420,7 @@ const E2E_FILE_HINTS = {
   'e2e/tempo-ladder.spec.ts': ['src/components/TempoLadderCard.tsx', 'src/components/MasteryGatesPanel.tsx', 'src/components/Sm2RatingButtons.tsx', 'src/domain/practiceEngine.ts'],
   'e2e/metronome.spec.ts': ['src/components/MetronomeView.tsx', 'src/components/CompactMetronomeBar.tsx', 'src/audio/metronomeEngine.ts', 'src/audio/playbackCoordinator.ts', 'src/domain/metronome.ts'],
   'e2e/today-runner.spec.ts': ['src/components/TodayView.tsx', 'src/components/RepertoireShelfCard.tsx', 'src/domain/todaySession.ts', 'src/hooks/useBlockTimer.ts'],
+  'e2e/backup-and-tablet-qa.spec.ts': ['src/components/SettingsModal.tsx', 'src/domain/backup.ts', 'src/storage/db.ts', 'src/storage/seedData.ts', 'src/App.tsx'],
 };
 
 function linkTestsToModules(components, testSuites, adjacency, screens) {
