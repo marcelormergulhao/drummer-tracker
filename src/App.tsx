@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarCheck2,
   Drum,
@@ -12,10 +12,19 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import type { AppTab, SongStatus } from './domain/types';
-import { drummerRepository, type DrummerRepository, type StoreSnapshot } from './storage/db';
+import type { AppTab, Feeder, Section, Song, SongStatus } from './domain/types';
+import { sanitizeHttpUrl } from './domain/songStudio';
+import {
+  drummerRepository,
+  type DrummerRepository,
+  type FeederPatch,
+  type SectionPatch,
+  type StoreSnapshot,
+} from './storage/db';
 import { useWakeLock } from './hooks/useWakeLock';
+import { FeedersView } from './components/FeedersView';
 import { SettingsModal } from './components/SettingsModal';
+import { SongsView } from './components/SongsView';
 
 interface AppProps {
   repository?: DrummerRepository;
@@ -28,13 +37,6 @@ const EMPTY_SNAPSHOT: StoreSnapshot = {
   practiceLogs: [],
 };
 
-const STATUS_GROUPS: { status: SongStatus; label: string }[] = [
-  { status: 'active', label: 'Active Focus' },
-  { status: 'review', label: 'In Review' },
-  { status: 'backlog', label: 'Backlog' },
-  { status: 'mastered', label: 'Mastered' },
-];
-
 const NAV_TABS: { id: AppTab; label: string; icon: typeof CalendarCheck2 }[] = [
   { id: 'today', label: 'Today', icon: CalendarCheck2 },
   { id: 'songs', label: 'Songs', icon: ListMusic },
@@ -44,23 +46,27 @@ const NAV_TABS: { id: AppTab; label: string; icon: typeof CalendarCheck2 }[] = [
 
 export function App({ repository = drummerRepository }: AppProps) {
   const [activeTab, setActiveTab] = useState<AppTab>('today');
+  const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<StoreSnapshot>(EMPTY_SNAPSHOT);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [writeError, setWriteError] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
   );
+  const snapshotSeqRef = useRef(0);
 
   const wakeLock = useWakeLock();
 
   useEffect(() => {
     let cancelled = false;
     async function hydrate() {
+      const seq = ++snapshotSeqRef.current;
       try {
         await repository.init();
         const data = await repository.getSnapshot();
-        if (!cancelled) {
+        if (!cancelled && seq === snapshotSeqRef.current) {
           setSnapshot(data);
           setLoadError(null);
         }
@@ -116,6 +122,69 @@ export function App({ repository = drummerRepository }: AppProps) {
       .slice(0, 3);
   }, [activeSections, snapshot.feeders]);
 
+  async function refreshSnapshot() {
+    const seq = ++snapshotSeqRef.current;
+    const data = await repository.getSnapshot();
+    if (seq === snapshotSeqRef.current) {
+      setSnapshot(data);
+    }
+  }
+
+  async function runMutation(action: () => Promise<unknown>): Promise<boolean> {
+    try {
+      setWriteError(null);
+      await action();
+      await refreshSnapshot();
+      return true;
+    } catch (err) {
+      setWriteError(err instanceof Error ? err.message : 'Failed to save changes locally.');
+      return false;
+    }
+  }
+
+  function handleSaveSong(song: Song): Promise<boolean> {
+    return runMutation(() => repository.putSong(song));
+  }
+
+  function handleDeleteSong(songId: string): Promise<boolean> {
+    return runMutation(() => repository.deleteSong(songId));
+  }
+
+  function handleChangeSongStatus(songId: string, nextStatus: SongStatus): Promise<boolean> {
+    return runMutation(() => repository.setSongStatus(songId, nextStatus));
+  }
+
+  function handlePutSection(section: Section): Promise<boolean> {
+    return runMutation(() => repository.putSection(section));
+  }
+
+  function handlePatchSection(sectionId: string, patch: SectionPatch): Promise<boolean> {
+    return runMutation(() => repository.patchSection(sectionId, patch));
+  }
+
+  function handlePutSections(sections: Section[]): Promise<boolean> {
+    return runMutation(() => repository.putSections(sections));
+  }
+
+  function handleDeleteSection(sectionId: string): Promise<boolean> {
+    return runMutation(() => repository.deleteSection(sectionId));
+  }
+
+  function handleSaveFeeder(feeder: Feeder): Promise<boolean> {
+    return runMutation(() => repository.putFeeder(feeder));
+  }
+
+  function handlePatchFeeder(feederId: string, patch: FeederPatch): Promise<boolean> {
+    return runMutation(() => repository.patchFeeder(feederId, patch));
+  }
+
+  function handleDeleteFeeder(feederId: string): Promise<boolean> {
+    return runMutation(() => repository.deleteFeeder(feederId));
+  }
+
+  const activeSongsterr = sanitizeHttpUrl(activeSong?.externalLinks.songsterr);
+  const activeMoises = sanitizeHttpUrl(activeSong?.externalLinks.moises);
+
   return (
     <div className="app-shell">
       <header className="top-bar">
@@ -134,8 +203,11 @@ export function App({ repository = drummerRepository }: AppProps) {
             <button
               type="button"
               className="focus-pill"
-              onClick={() => setActiveTab('songs')}
-              title="Open Active Song in Songs tab"
+              onClick={() => {
+                setSelectedSongId(activeSong.id);
+                setActiveTab('songs');
+              }}
+              title="Open Active Song in Song Studio"
             >
               <span className="status-dot" aria-hidden="true" />
               <span className="focus-pill-label">Active:</span>
@@ -190,7 +262,10 @@ export function App({ repository = drummerRepository }: AppProps) {
               type="button"
               aria-current={selected ? 'page' : undefined}
               className={`tab-button ${selected ? 'is-selected' : ''}`}
-              onClick={() => setActiveTab(id)}
+              onClick={() => {
+                if (id === 'songs') setSelectedSongId(null);
+                setActiveTab(id);
+              }}
             >
               <Icon size={18} aria-hidden="true" />
               <span>{label}</span>
@@ -207,6 +282,20 @@ export function App({ repository = drummerRepository }: AppProps) {
             className="icon-button"
             aria-label="Dismiss wake lock warning"
             onClick={wakeLock.clearError}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {writeError && (
+        <div className="wake-error-banner" role="alert">
+          <span>Storage save failed: {writeError}</span>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Dismiss storage error"
+            onClick={() => setWriteError(null)}
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -321,22 +410,22 @@ export function App({ repository = drummerRepository }: AppProps) {
                 </p>
                 {activeSong && (
                   <div className="handoff-row">
-                    {activeSong.externalLinks.songsterr && (
+                    {activeSongsterr && (
                       <a
                         className="link-pill"
-                        href={activeSong.externalLinks.songsterr}
+                        href={activeSongsterr}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                       >
                         Songsterr <ExternalLink size={14} aria-hidden="true" />
                       </a>
                     )}
-                    {activeSong.externalLinks.moises && (
+                    {activeMoises && (
                       <a
                         className="link-pill"
-                        href={activeSong.externalLinks.moises}
+                        href={activeMoises}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                       >
                         Moises <ExternalLink size={14} aria-hidden="true" />
                       </a>
@@ -347,109 +436,29 @@ export function App({ repository = drummerRepository }: AppProps) {
             </section>
           </div>
         ) : activeTab === 'songs' ? (
-          <div className="songs-layout">
-            <div className="section-heading-row">
-              <div>
-                <h1>Repertoire Shelf</h1>
-                <p className="muted-text">
-                  {snapshot.songs.length} songs · 1 Active focus song at a time · Full Song Studio arrives in Issue #3
-                </p>
-              </div>
-            </div>
-
-            {STATUS_GROUPS.map(({ status, label }) => {
-              const groupSongs = snapshot.songs.filter((s) => s.status === status);
-              if (groupSongs.length === 0) return null;
-              return (
-                <section key={status} className="song-group">
-                  <h2 className="group-heading">
-                    <span>{label}</span>
-                    <span className="count-pill">{groupSongs.length}</span>
-                  </h2>
-                  <div className="song-cards">
-                    {groupSongs.map((song) => {
-                      const songSections = snapshot.sections.filter((sec) => sec.songId === song.id);
-                      const hotspotCount = songSections.filter((sec) => sec.isHotspot).length;
-                      return (
-                        <article key={song.id} className={`song-card status-${song.status}`}>
-                          <div className="song-card-header">
-                            <div>
-                              <h3>{song.title}</h3>
-                              <p className="song-artist">{song.artist}</p>
-                            </div>
-                            <div className="song-badges">
-                              <span className="bpm-chip">{song.bpm} BPM</span>
-                              <span className={`status-badge status-${song.status}`}>{song.status}</span>
-                            </div>
-                          </div>
-
-                          <p className="song-summary">
-                            {songSections.length} sections · {hotspotCount} hotspots
-                          </p>
-
-                          <ul className="section-preview-list">
-                            {songSections.map((sec) => (
-                              <li key={sec.id}>
-                                <div className="section-row-main">
-                                  {sec.isHotspot && (
-                                    <Flame size={14} aria-hidden="true" className="hotspot-icon" />
-                                  )}
-                                  <span>{sec.name}</span>
-                                </div>
-                                <div className="section-row-meta">
-                                  {sec.tags.map((tag) => (
-                                    <span key={tag} className="tag-chip">
-                                      {tag}
-                                    </span>
-                                  ))}
-                                  <span className="bpm-text">
-                                    {sec.bestCleanBpm}/{sec.targetBpm} BPM
-                                  </span>
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
+          <SongsView
+            songs={snapshot.songs}
+            sections={snapshot.sections}
+            feeders={snapshot.feeders}
+            selectedSongId={selectedSongId}
+            isOnline={isOnline}
+            onSelectSong={setSelectedSongId}
+            onSaveSong={handleSaveSong}
+            onDeleteSong={handleDeleteSong}
+            onChangeSongStatus={handleChangeSongStatus}
+            onPutSection={handlePutSection}
+            onPatchSection={handlePatchSection}
+            onPutSections={handlePutSections}
+            onDeleteSection={handleDeleteSection}
+          />
         ) : activeTab === 'feeders' ? (
-          <div className="feeders-layout">
-            <div className="section-heading-row">
-              <div>
-                <h1>Technique Feeders</h1>
-                <p className="muted-text">
-                  {snapshot.feeders.length} Pad &amp; Kit drills matched to your study plan · Live SVG notation editor arrives in Issue #4
-                </p>
-              </div>
-            </div>
-
-            <div className="feeders-grid">
-              {snapshot.feeders.map((feeder) => (
-                <article key={feeder.id} className="feeder-card">
-                  <div className="feeder-header">
-                    <h2>{feeder.name}</h2>
-                    <span className={`surface-badge surface-${feeder.surface}`}>
-                      {feeder.surface === 'pad' ? 'Pad' : 'Kit'}
-                    </span>
-                  </div>
-                  <div className="feeder-meta">
-                    <span className="bpm-chip">{feeder.defaultBpm} BPM</span>
-                    {feeder.tags.map((tag) => (
-                      <span key={tag} className="tag-chip">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="muted-text">{feeder.notes}</p>
-                </article>
-              ))}
-            </div>
-          </div>
+          <FeedersView
+            feeders={snapshot.feeders}
+            sections={snapshot.sections}
+            onSaveFeeder={handleSaveFeeder}
+            onPatchFeeder={handlePatchFeeder}
+            onDeleteFeeder={handleDeleteFeeder}
+          />
         ) : (
           <div className="metronome-layout">
             <div className="metronome-shell">

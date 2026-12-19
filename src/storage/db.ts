@@ -1,5 +1,6 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { Feeder, PracticeLog, Section, Song } from '../domain/types';
+import type { Feeder, PracticeLog, Section, Song, SongStatus } from '../domain/types';
+import { resolveStatusTransition } from '../domain/songStudio';
 import { createStarterSeed } from './seedData';
 
 const DEFAULT_DB_NAME = 'drummer-tracker';
@@ -43,18 +44,25 @@ export interface StoreSnapshot {
   practiceLogs: PracticeLog[];
 }
 
+export type SectionPatch = Partial<Omit<Section, 'id' | 'songId'>> | ((current: Section) => Section);
+export type FeederPatch = Partial<Omit<Feeder, 'id'>> | ((current: Feeder) => Feeder);
+
 export interface DrummerRepository {
   init(): Promise<void>;
   getSnapshot(): Promise<StoreSnapshot>;
   getAllSongs(): Promise<Song[]>;
   putSong(song: Song): Promise<void>;
+  setSongStatus(songId: string, nextStatus: SongStatus): Promise<Song[]>;
   deleteSong(songId: string): Promise<void>;
   getAllSections(): Promise<Section[]>;
   getSectionsBySong(songId: string): Promise<Section[]>;
   putSection(section: Section): Promise<void>;
+  patchSection(sectionId: string, patch: SectionPatch): Promise<Section | null>;
+  putSections(sections: Section[]): Promise<void>;
   deleteSection(sectionId: string): Promise<void>;
   getAllFeeders(): Promise<Feeder[]>;
   putFeeder(feeder: Feeder): Promise<void>;
+  patchFeeder(feederId: string, patch: FeederPatch): Promise<Feeder | null>;
   deleteFeeder(feederId: string): Promise<void>;
   getAllPracticeLogs(): Promise<PracticeLog[]>;
   putPracticeLog(log: PracticeLog): Promise<void>;
@@ -148,7 +156,61 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async putSong(song) {
       const db = await getDb();
-      await db.put('songs', song);
+      if (song.status !== 'active') {
+        await db.put('songs', song);
+        return;
+      }
+
+      const tx = db.transaction(['songs', 'sections'], 'readwrite');
+      const songStore = tx.objectStore('songs');
+      const [allSongs, allSections] = await Promise.all([
+        songStore.getAll(),
+        tx.objectStore('sections').getAll(),
+      ]);
+
+      const sectionsBySong: Record<string, Section[]> = {};
+      for (const sec of allSections) {
+        (sectionsBySong[sec.songId] ??= []).push(sec);
+      }
+
+      const existingIds = new Set(allSongs.map((s) => s.id));
+      const merged = existingIds.has(song.id)
+        ? allSongs.map((s) => (s.id === song.id ? song : s))
+        : [...allSongs, song];
+
+      const transitioned = resolveStatusTransition(merged, sectionsBySong, song.id, 'active', song.updatedAt);
+      for (const item of transitioned) {
+        const prev = allSongs.find((s) => s.id === item.id);
+        if (item.id === song.id || !prev || prev.status !== item.status) {
+          await songStore.put(item);
+        }
+      }
+      await tx.done;
+    },
+
+    async setSongStatus(songId, nextStatus) {
+      const db = await getDb();
+      const tx = db.transaction(['songs', 'sections'], 'readwrite');
+      const songStore = tx.objectStore('songs');
+      const [allSongs, allSections] = await Promise.all([
+        songStore.getAll(),
+        tx.objectStore('sections').getAll(),
+      ]);
+
+      const sectionsBySong: Record<string, Section[]> = {};
+      for (const sec of allSections) {
+        (sectionsBySong[sec.songId] ??= []).push(sec);
+      }
+
+      const transitioned = resolveStatusTransition(allSongs, sectionsBySong, songId, nextStatus);
+      for (const item of transitioned) {
+        const prev = allSongs.find((s) => s.id === item.id);
+        if (!prev || prev.status !== item.status) {
+          await songStore.put(item);
+        }
+      }
+      await tx.done;
+      return transitioned;
     },
 
     async deleteSong(songId) {
@@ -180,6 +242,34 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
       await db.put('sections', section);
     },
 
+    async patchSection(sectionId, patch) {
+      const db = await getDb();
+      const tx = db.transaction('sections', 'readwrite');
+      const current = await tx.store.get(sectionId);
+      if (!current) {
+        await tx.done;
+        return null;
+      }
+      const now = new Date().toISOString();
+      const updated: Section =
+        typeof patch === 'function'
+          ? { ...patch(current), id: current.id, songId: current.songId, updatedAt: now }
+          : { ...current, ...patch, id: current.id, songId: current.songId, updatedAt: now };
+      await tx.store.put(updated);
+      await tx.done;
+      return updated;
+    },
+
+    async putSections(sections) {
+      if (sections.length === 0) return;
+      const db = await getDb();
+      const tx = db.transaction('sections', 'readwrite');
+      for (const section of sections) {
+        await tx.store.put(section);
+      }
+      await tx.done;
+    },
+
     async deleteSection(sectionId) {
       const db = await getDb();
       await db.delete('sections', sectionId);
@@ -193,6 +283,24 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
     async putFeeder(feeder) {
       const db = await getDb();
       await db.put('feeders', feeder);
+    },
+
+    async patchFeeder(feederId, patch) {
+      const db = await getDb();
+      const tx = db.transaction('feeders', 'readwrite');
+      const current = await tx.store.get(feederId);
+      if (!current) {
+        await tx.done;
+        return null;
+      }
+      const now = new Date().toISOString();
+      const updated: Feeder =
+        typeof patch === 'function'
+          ? { ...patch(current), id: current.id, updatedAt: now }
+          : { ...current, ...patch, id: current.id, updatedAt: now };
+      await tx.store.put(updated);
+      await tx.done;
+      return updated;
     },
 
     async deleteFeeder(feederId) {
