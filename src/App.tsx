@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarCheck2,
   Drum,
-  ExternalLink,
-  Flame,
   Gauge,
   ListMusic,
   Moon,
@@ -12,7 +10,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import type { AppTab, Feeder, Section, Song, SongStatus } from './domain/types';
+import type { AppTab, Feeder, PracticeLog, Section, Song, SongStatus } from './domain/types';
 import {
   createInitialColdRecallSm2,
   createInitialHotspotSm2,
@@ -22,7 +20,6 @@ import {
   type DueReviewItem,
   type Sm2Rating,
 } from './domain/practiceEngine';
-import { sanitizeHttpUrl } from './domain/songStudio';
 import {
   drummerRepository,
   type DrummerRepository,
@@ -35,8 +32,8 @@ import { useWakeLock } from './hooks/useWakeLock';
 import { FeedersView } from './components/FeedersView';
 import { MetronomeView } from './components/MetronomeView';
 import { SettingsModal } from './components/SettingsModal';
-import { Sm2RatingButtons } from './components/Sm2RatingButtons';
 import { SongsView } from './components/SongsView';
+import { TodayView } from './components/TodayView';
 
 interface AppProps {
   repository?: DrummerRepository;
@@ -59,6 +56,7 @@ const NAV_TABS: { id: AppTab; label: string; icon: typeof CalendarCheck2 }[] = [
 export function App({ repository = drummerRepository }: AppProps) {
   const [activeTab, setActiveTab] = useState<AppTab>('today');
   const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
+  const [selectedFeederId, setSelectedFeederId] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<StoreSnapshot>(EMPTY_SNAPSHOT);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -123,28 +121,6 @@ export function App({ repository = drummerRepository }: AppProps) {
     () => snapshot.songs.find((song) => song.status === 'active') ?? null,
     [snapshot.songs],
   );
-
-  const activeSections = useMemo(
-    () => (activeSong ? snapshot.sections.filter((sec) => sec.songId === activeSong.id) : []),
-    [activeSong, snapshot.sections],
-  );
-
-  const activeHotspots = useMemo(
-    () => activeSections.filter((sec) => sec.isHotspot),
-    [activeSections],
-  );
-
-  const matchedFeeders = useMemo(() => {
-    const activeTags = new Set(activeSections.flatMap((sec) => sec.tags));
-    const pool =
-      activeTags.size === 0
-        ? snapshot.feeders
-        : snapshot.feeders.filter((f) => f.tags.some((t) => activeTags.has(t)));
-    const source = pool.length > 0 ? pool : snapshot.feeders;
-    return [...source]
-      .sort((a, b) => (a.surface === b.surface ? a.name.localeCompare(b.name) : a.surface === 'pad' ? -1 : 1))
-      .slice(0, 3);
-  }, [activeSections, snapshot.feeders]);
 
   const dueReviewItems = useMemo(
     () => getDueReviewItems(snapshot.songs, snapshot.sections, todayKey),
@@ -228,8 +204,23 @@ export function App({ repository = drummerRepository }: AppProps) {
     return runMutation(() => repository.deleteFeeder(feederId));
   }
 
-  const activeSongsterr = sanitizeHttpUrl(activeSong?.externalLinks.songsterr);
-  const activeMoises = sanitizeHttpUrl(activeSong?.externalLinks.moises);
+  function handleSavePracticeLog(log: PracticeLog): Promise<boolean> {
+    return runMutation(() => repository.putPracticeLog(log));
+  }
+
+  function handleDeletePracticeLog(logId: string): Promise<boolean> {
+    return runMutation(() => repository.deletePracticeLog(logId));
+  }
+
+  function handleOpenSongStudio(songId: string) {
+    setSelectedSongId(songId);
+    setActiveTab('songs');
+  }
+
+  function handleOpenFeeder(feederId: string) {
+    setSelectedFeederId(feederId);
+    setActiveTab('feeders');
+  }
 
   return (
     <div className="app-shell">
@@ -354,154 +345,24 @@ export function App({ repository = drummerRepository }: AppProps) {
         ) : loadError ? (
           <div className="state-banner is-error">Storage error: {loadError}</div>
         ) : activeTab === 'today' ? (
-          <div className="today-layout">
-            <section className="hero-card">
-              <div className="hero-main">
-                <span className="eyebrow">Current Focus Song</span>
-                {activeSong ? (
-                  <>
-                    <h1>{activeSong.title}</h1>
-                    <p className="hero-subtitle">
-                      {activeSong.artist} · <strong>{activeSong.bpm} BPM</strong> ·{' '}
-                      {activeSections.length} sections · {activeHotspots.length} hotspots
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <h1>Pick an Active Song</h1>
-                    <p className="hero-subtitle">Promote a song from Backlog in the Songs tab to start today&apos;s plan.</p>
-                  </>
-                )}
-              </div>
-              <div className="hero-metrics">
-                <div className="metric-box">
-                  <span className="metric-value">30m</span>
-                  <span className="metric-label">Weekday Template</span>
-                </div>
-                <div className="metric-box">
-                  <span className="metric-value">{activeHotspots.length}</span>
-                  <span className="metric-label">Hotspots Ready</span>
-                </div>
-                <div className="metric-box">
-                  <span className="metric-value">{matchedFeeders.length}</span>
-                  <span className="metric-label">Linked Feeders</span>
-                </div>
-              </div>
-            </section>
-
-            <section className="blocks-grid" aria-label="30-minute weekday practice blocks">
-              <article className="block-card">
-                <div className="block-header">
-                  <span className="block-badge">5 min</span>
-                  <h2>1. Song-Linked Warm-Up</h2>
-                </div>
-                <p className="muted-text">
-                  Pad or snare drills matched to your active song&apos;s technique tags.
-                </p>
-                <ul className="compact-list">
-                  {matchedFeeders.map((feeder) => (
-                    <li key={feeder.id}>
-                      <span>{feeder.name}</span>
-                      <span className={`surface-badge surface-${feeder.surface}`}>
-                        {feeder.surface.toUpperCase()} · {feeder.defaultBpm} BPM
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-
-              <article className="block-card" data-testid="today-spaced-review">
-                <div className="block-header">
-                  <span className="block-badge">5 min</span>
-                  <h2>2. Spaced Review</h2>
-                </div>
-                <p className="muted-text">
-                  SM-2 cold checks (max 2 due items/day) appear once hotspots reach 70% target BPM.
-                </p>
-                {dueReviewItems.length === 0 ? (
-                  <div className="placeholder-pill">
-                    0 items due today · Hotspots enroll automatically at ≥70% target BPM
-                  </div>
-                ) : (
-                  <ul className="due-review-list">
-                    {dueReviewItems.map((item) => (
-                      <li key={`${item.kind}-${item.id}`} className="due-review-item">
-                        <div className="due-review-info">
-                          <strong>{item.label}</strong>
-                          <span className="due-review-meta">
-                            {item.kind === 'section'
-                              ? `${item.workingBpm}/${item.targetBpm} BPM · Due ${item.sm2.dueDate}`
-                              : `Full song · ${item.bpm} BPM · Due ${item.sm2.dueDate}`}
-                          </span>
-                        </div>
-                        <Sm2RatingButtons
-                          ariaLabel={`Rate ${item.label}`}
-                          onRate={(rating) => handleRateDueReview(item, rating)}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-
-              <article className="block-card">
-                <div className="block-header">
-                  <span className="block-badge is-accent">15 min</span>
-                  <h2>3. Hotspot Tempo Ladder</h2>
-                </div>
-                <p className="muted-text">
-                  Isolate tricky sections from {activeSong?.title ?? 'your active song'} and lock 5 clean reps.
-                </p>
-                <ul className="compact-list">
-                  {activeHotspots.map((sec) => (
-                    <li key={sec.id}>
-                      <span className="hotspot-name">
-                        <Flame size={15} aria-hidden="true" className="hotspot-icon" />
-                        {sec.name}
-                      </span>
-                      <span className="bpm-chip">
-                        {sec.workingBpm} / {sec.targetBpm} BPM
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-
-              <article className="block-card">
-                <div className="block-header">
-                  <span className="block-badge">5 min</span>
-                  <h2>4. Context Play-Along</h2>
-                </div>
-                <p className="muted-text">
-                  Finish on a musical run-through connecting drills back to the full track.
-                </p>
-                {activeSong && (
-                  <div className="handoff-row">
-                    {activeSongsterr && (
-                      <a
-                        className="link-pill"
-                        href={activeSongsterr}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Songsterr <ExternalLink size={14} aria-hidden="true" />
-                      </a>
-                    )}
-                    {activeMoises && (
-                      <a
-                        className="link-pill"
-                        href={activeMoises}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Moises <ExternalLink size={14} aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
-                )}
-              </article>
-            </section>
-          </div>
+          <TodayView
+            songs={snapshot.songs}
+            sections={snapshot.sections}
+            feeders={snapshot.feeders}
+            practiceLogs={snapshot.practiceLogs}
+            dueReviewItems={dueReviewItems}
+            todayKey={todayKey}
+            onOpenSong={handleOpenSongStudio}
+            onOpenSongsTab={() => {
+              setSelectedSongId(null);
+              setActiveTab('songs');
+            }}
+            onOpenFeeder={handleOpenFeeder}
+            onPatchSection={handlePatchSection}
+            onRateDueReview={handleRateDueReview}
+            onSavePracticeLog={handleSavePracticeLog}
+            onDeletePracticeLog={handleDeletePracticeLog}
+          />
         ) : activeTab === 'songs' ? (
           <SongsView
             songs={snapshot.songs}
@@ -523,6 +384,7 @@ export function App({ repository = drummerRepository }: AppProps) {
           <FeedersView
             feeders={snapshot.feeders}
             sections={snapshot.sections}
+            initialFeederId={selectedFeederId}
             onSaveFeeder={handleSaveFeeder}
             onPatchFeeder={handlePatchFeeder}
             onDeleteFeeder={handleDeleteFeeder}

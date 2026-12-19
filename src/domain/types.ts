@@ -108,6 +108,7 @@ export interface PracticeLog {
   padMinutes: number;
   songId?: string;
   completedBlocks: PracticeBlockId[];
+  note?: string;
   updatedAt: string;
 }
 
