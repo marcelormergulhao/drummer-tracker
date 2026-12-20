@@ -115,6 +115,7 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
     await screen.findByTestId('song-studio');
   }
 
+  // @rule F5-R1
   it('renders live 5-line SVG drum staff, cycles snare/hi-hat/sticking cells, switches bars/subdivisions, and persists to IndexedDB', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('grid-edit');
@@ -180,6 +181,7 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
     });
   });
 
+  // @rule F5-R1 (both)
   it('starts and stops Web Audio synth preview cleanly with master gain silencing, and handles resume rejection / missing AudioContext', async () => {
     const user = userEvent.setup();
     const { createdOscillators, createdGains, closeSpy } = installFakeAudioContext();
@@ -226,6 +228,7 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
     expect(await screen.findByRole('alert')).toHaveTextContent(/Web Audio API is unavailable/i);
   });
 
+  // @rule F5-R2
   it('attaches a chart screenshot, opens tap-to-zoom lightbox, persists to IndexedDB, and removes it', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('screenshots');

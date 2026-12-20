@@ -44,6 +44,7 @@ async function assertMinTouchTargets(page: Page, selector: string, minSize = 44)
 }
 
 test.describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 (Redmi Pad 2 1280x800)', () => {
+  // @rule F1-R1, F1-R2, F1-R3
   test('completes 5-rep streak, preserves bestCleanBpm on miss, advances mastery gates to Mastered + Cold Recall, and persists across reload', async (
     { page },
     testInfo,

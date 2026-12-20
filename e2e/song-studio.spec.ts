@@ -44,6 +44,7 @@ async function assertMinTouchTargets(page: Page, selector: string) {
 }
 
 test.describe('Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)', () => {
+  // @rule F4-R1, F4-R2
   test('adds offline song, pastes chapters, flags Hotspot + custom tag, reorders, verifies split-pane & offline persistence', async (
     { page, context },
     testInfo,
