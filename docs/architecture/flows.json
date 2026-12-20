@@ -155,6 +155,35 @@
         "src/storage/imageCompression.ts"
       ],
       "mermaid": "flowchart LR\n    grid[\"Tap Step Grid Cell (Snare / Hi-Hat / Kick / Sticking)\"] --> cycle[\"drumNotation.ts: cycleHit / resizePattern\"]\n    cycle --> svg[\"DrumStaffSvg: Live 5-Line SVG Staff\"]\n    cycle --> persist[\"patchSection / patchFeeder -> IndexedDB\"]\n    grid --> synth[\"drumSynth.ts: Web Audio Kit Preview (via playbackCoordinator)\"]\n    upload[\"Attach Chart Image\"] --> validate[\"imageCompression.ts: Reject SVG / >15MB / Corrupt + Resize\"]\n    validate --> persist"
+    },
+    {
+      "id": "F6-backup-sync",
+      "title": "Portable JSON Backup, Smart Merge & Starter Sample Restore",
+      "screen": "settings",
+      "summary": "Exports self-contained JSON backups (including base64 chart screenshots), validates imports at the trust boundary, and merges or replaces IndexedDB atomically while preserving the single-Active song invariant.",
+      "userNeed": "Because Drummer Tracker runs 100% offline with no cloud account, drummers need a safe, reliable way to back up progress and sync songs, BPM logs, and chart screenshots between their PC and tablet without losing edits.",
+      "implementationOverview": "Settings lets users export a single self-contained versioned JSON file (including base64 chart screenshots) and import backups via Smart Merge (default: unions items by ID, newest updatedAt wins, preserves the single-Active song invariant) or Full Replace, both running atomically in IndexedDB. Users can also reload missing Starter Samples at any time without wiping custom songs or overriding their current Active focus song.",
+      "rules": [
+        {
+          "id": "F6-R1",
+          "rule": "Export downloads a versioned self-contained JSON backup (including base64 chart screenshots); Import validates schema and applies Smart Merge (newest updatedAt wins, single-Active invariant) or Full Replace atomically.",
+          "guard": "Rejects malformed JSON, unsupported schemaVersion, missing arrays, and unsafe SVG/non-raster screenshot data URLs without mutating IndexedDB, and strips orphan sections."
+        },
+        {
+          "id": "F6-R2",
+          "rule": "Reload Starter Samples restores missing starter songs, sections, and feeders without overwriting custom user songs.",
+          "guard": "Preserves any existing Active focus song by demoting a restored starter Holiday to backlog."
+        }
+      ],
+      "modules": [
+        "src/components/SettingsModal.tsx",
+        "src/domain/backup.ts",
+        "src/domain/songStudio.ts",
+        "src/storage/db.ts",
+        "src/storage/seedData.ts",
+        "src/App.tsx"
+      ],
+      "mermaid": "flowchart LR\n    export[\"SettingsModal: Export JSON\"] --> build[\"backup.ts: createBackupPayload -> Blob download\"]\n    pick[\"SettingsModal: Choose .json file\"] --> parse[\"backup.ts: parseAndValidateBackup (schema, types, raster dataUrl)\"]\n    parse -->|Invalid| alert[\"Show role=alert error without touching IndexedDB\"]\n    parse -->|Valid| mode{\"Confirm Mode\"}\n    mode -->|Smart Merge| merge[\"db.ts: importBackup('merge') -> mergeBackupSmart (newest updatedAt + single-Active)\"]\n    mode -->|Full Replace| replace[\"db.ts: importBackup('replace') -> clear + atomic put + single-Active\"]\n    merge --> refresh[\"App.refreshSnapshot()\"]\n    replace --> refresh\n    reload[\"Reload Starter Samples\"] --> missing[\"db.ts: reloadStarterSamples -> computeMissingStarterSamples (keeps custom songs)\"]\n    missing --> refresh"
     }
   ]
 }

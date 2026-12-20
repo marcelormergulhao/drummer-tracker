@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { createBackupPayload } from '../domain/backup';
 import { createRepository, type DrummerRepository } from './db';
 
 describe('IndexedDB Persistence & Starter Seed', () => {
@@ -270,5 +271,95 @@ describe('IndexedDB Persistence & Starter Seed', () => {
       'song-locked-out-of-heaven',
     ]);
     expect(snap.songs.find((s) => s.id === 'song-holiday')?.status).toBe('review');
+  });
+
+  // @rule F6-R1 (guard), F6-R2 (guard)
+  it('imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples', async () => {
+    const repo = makeRepo('backup-roundtrip');
+    await repo.init();
+
+    const baseSnap = await repo.getSnapshot();
+    const shotUrl = 'data:image/png;base64,iVBORw0KGgo=';
+    const incoming = createBackupPayload({
+      songs: [
+        {
+          ...baseSnap.songs[0],
+          title: 'Holiday Newer',
+          updatedAt: '2029-03-01T00:00:00.000Z',
+        },
+        {
+          id: 'song-sync-active',
+          title: 'Synced Active',
+          artist: 'Sync Band',
+          bpm: 132,
+          status: 'active',
+          externalLinks: {},
+          l3PlayAlong: false,
+          l4Drumless: false,
+          l5ColdRecall: false,
+          updatedAt: '2029-04-01T00:00:00.000Z',
+        },
+      ],
+      sections: [
+        {
+          ...baseSnap.sections[0],
+          screenshots: [
+            {
+              id: 'shot-roundtrip',
+              name: 'chart.png',
+              mimeType: 'image/png',
+              dataUrl: shotUrl,
+              createdAt: '2029-03-01T00:00:00.000Z',
+            },
+          ],
+          updatedAt: '2029-03-01T00:00:00.000Z',
+        },
+      ],
+      feeders: baseSnap.feeders,
+      practiceLogs: [],
+    });
+
+    const mergeSummary = await repo.importBackup(incoming, 'merge');
+    expect(mergeSummary.songsAdded).toBe(1);
+    expect(mergeSummary.songsUpdated).toBe(1);
+
+    let snap = await repo.getSnapshot();
+    expect(snap.songs.filter((s) => s.status === 'active').map((s) => s.id)).toEqual(['song-sync-active']);
+    expect(snap.sections.find((s) => s.id === baseSnap.sections[0].id)?.screenshots[0].dataUrl).toBe(shotUrl);
+
+    // Full replace to a single custom song
+    const replaceSummary = await repo.importBackup(
+      createBackupPayload({
+        songs: [
+          {
+            id: 'song-custom-only',
+            title: 'Custom Only',
+            artist: 'Me',
+            bpm: 100,
+            status: 'active',
+            externalLinks: {},
+            l3PlayAlong: false,
+            l4Drumless: false,
+            l5ColdRecall: false,
+            updatedAt: '2029-05-01T00:00:00.000Z',
+          },
+        ],
+        sections: [],
+        feeders: [],
+        practiceLogs: [],
+      }),
+      'replace',
+    );
+    expect(replaceSummary.songsAdded).toBe(1);
+    expect((await repo.getAllSongs()).map((s) => s.id)).toEqual(['song-custom-only']);
+
+    // Reload Starter Samples restores missing starters without deleting custom song or stealing Active
+    const restored = await repo.reloadStarterSamples();
+    expect(restored.songsAdded).toBe(2);
+    expect(restored.feedersAdded).toBe(6);
+
+    snap = await repo.getSnapshot();
+    expect(snap.songs.filter((s) => s.status === 'active').map((s) => s.id)).toEqual(['song-custom-only']);
+    expect(snap.songs.find((s) => s.id === 'song-holiday')?.status).toBe('backlog');
   });
 });
