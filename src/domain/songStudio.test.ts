@@ -72,6 +72,7 @@ describe('parseYouTubeVideoId', () => {
 });
 
 describe('sanitizeHttpUrl', () => {
+  // @rule F4-R2 (guard)
   it('accepts valid http and https URLs and rejects unsafe schemes', () => {
     expect(sanitizeHttpUrl('https://www.songsterr.com/a/wsa/test')).toBe('https://www.songsterr.com/a/wsa/test');
     expect(sanitizeHttpUrl('  http://studio.moises.ai/track  ')).toBe('http://studio.moises.ai/track');
@@ -126,6 +127,7 @@ describe('parseYouTubeChapters', () => {
     ]);
   });
 
+  // @rule F4-R2 (guard)
   it('ignores invalid seconds (>= 60) and returns empty array for blank input', () => {
     expect(parseYouTubeChapters('')).toEqual([]);
     expect(parseYouTubeChapters('0:75 Bad Timestamp\n1:00 Good Chorus')).toEqual([
@@ -165,6 +167,7 @@ describe('GENRE_PRESETS', () => {
 });
 
 describe('resolveStatusTransition', () => {
+  // @rule F4-R1 (guard)
   it('demotes a previously active practiced song to review when another song becomes active', () => {
     const oldActive = makeSong({ id: 'song-a', status: 'active' });
     const nextActive = makeSong({ id: 'song-b', title: 'Locked Out', status: 'backlog' });
@@ -186,6 +189,7 @@ describe('resolveStatusTransition', () => {
     expect(result.find((s) => s.id === 'song-a')?.updatedAt).toBe('2026-03-01T12:00:00.000Z');
   });
 
+  // @rule F4-R1 (guard)
   it('demotes a previously active unstarted song to backlog when another song becomes active', () => {
     const oldActive = makeSong({ id: 'song-a', status: 'active' });
     const nextActive = makeSong({ id: 'song-b', status: 'review' });
@@ -226,6 +230,7 @@ describe('resolveStatusTransition', () => {
     expect(result.find((s) => s.id === 'song-b')?.status).toBe('mastered');
   });
 
+  // @rule F4-R1 (guard)
   it('leaves songs unchanged when targetSongId does not exist', () => {
     const active = makeSong({ id: 'song-a', status: 'active' });
     const result = resolveStatusTransition([active], {}, 'non-existent', 'active');
