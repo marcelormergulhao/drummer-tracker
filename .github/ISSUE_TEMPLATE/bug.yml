@@ -1,0 +1,29 @@
+name: Bug Report
+description: Report something broken or behaving unexpectedly.
+labels: ["needs-triage", "bug"]
+body:
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What broke?
+      placeholder: Describe what happened and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (optional)
+      placeholder: 1. Open ... 2. Tap ...
+    validations:
+      required: false
+  - type: dropdown
+    id: device
+    attributes:
+      label: Where did it happen?
+      options:
+        - Redmi Pad 2 (Installed PWA)
+        - Redmi Pad 2 (Chrome browser)
+        - Desktop Chrome / Edge
+        - Other
+    validations:
+      required: false
