@@ -2,7 +2,7 @@ name: PR Architecture Diff & Test Review
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, edited, synchronize, reopened, closed]
 
 permissions:
   contents: write
@@ -47,12 +47,15 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           REPO_OWNER: ${{ github.repository_owner }}
           REPO_NAME: ${{ github.event.repository.name }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           PREVIEW_URL="https://${REPO_OWNER}.github.io/${REPO_NAME}/pr/${PR_NUMBER}/"
           MAIN_URL="https://${REPO_OWNER}.github.io/${REPO_NAME}/"
+          printf '%s' "$PR_BODY" > pr-body.md
           node scripts/arch/generate.mjs \
             --base "origin/${BASE_REF}" \
             --pr "${PR_NUMBER}" \
+            --pr-body pr-body.md \
             --preview-url "${PREVIEW_URL}" \
             --main-docs-url "${MAIN_URL}" \
             --out-dir dist-pr-arch \

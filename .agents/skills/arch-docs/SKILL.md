@@ -1,33 +1,49 @@
 ---
 name: arch-docs
-description: Regenerate Graphify architecture diagrams, interactive HTML explorer, and PR test-traceability diff. Use before creating or updating a PR, when adding a screen or user flow, or when evaluating test coverage of branch changes.
+description: Regenerate Graphify architecture diagrams, 2-level zoom-in HTML explorer, and PR test-traceability diff. Use before creating or updating a PR, when adding a screen or user flow, or when evaluating test coverage of branch changes.
 ---
 
-# Architecture Docs & PR Test Traceability
+# Architecture Docs & 2-Level PR Review
 
-Regenerates the Graphify AST graph (`graphify-out/`), the interactive C4/screen-filtered HTML explorer (`graphify-out/arch-site/index.html`), and the PR diff + test-traceability report (`graphify-out/pr-review.md`).
+Regenerates the Graphify AST graph (`graphify-out/`), the 2-level zoom-in HTML explorer (`graphify-out/arch-site/index.html`), and the PR diff + test-traceability report (`graphify-out/pr-review.md`).
 
 ## Steps
 
-1. **Generate the graph diff and HTML site against the base branch**
+1. **Keep component purpose co-located in code**
+   When adding or materially editing a production module under `src/`, put a 1-line top-of-file JSDoc comment (`/** ... */`) describing what that component exists for. The Level 2 contract viewer reads it automatically.
+
+2. **Update `docs/architecture/flows.json` when a user flow changes**
+   When the PR adds, modifies, or deletes a screen or user-triggered flow, update [flows.json](../../../docs/architecture/flows.json) (flow `id`, `title`, `summary`, `modules`, and `mermaid`).
+   **Done when:** Every new or changed user-triggered flow has an accurate `modules` list and Mermaid diagram in `flows.json`.
+
+3. **Generate the graph diff and audit `graphify-out/pr-review.md`**
    Run:
    ```bash
    npm run arch:pr
    ```
-   *(Pass `-- --base <branch>` if the PR targets a branch other than `main`, or run `npm run arch:generate` on `main` for a full baseline build.)*
-   **Done when:** `graphify-out/arch-site/index.html`, `graphify-out/pr-review.md`, and `graphify-out/.arch-last-head` are written with exit code `0`.
+   *(Pass `-- --base <branch>` for stacked PRs targeting a branch other than `main`, or `-- --pr-body <file>` to preview a local PR brief.)*
+   Read `graphify-out/pr-review.md` and check:
+   - **Level 1 (Flows):** Every affected user flow has E2E or behavioral UI validation.
+   - **Level 2 (Contracts):** Every added or altered public export / View prop has Core, Edge Case, and Fault/Validation tests where applicable, and zero changed production modules are Uncovered.
+   **Done when:** `graphify-out/.arch-last-head` matches `HEAD` and every changed production module has intentional test coverage.
 
-2. **Audit `graphify-out/pr-review.md` for coverage gaps**
-   Read `graphify-out/pr-review.md` and check every added or altered production module:
-   - Confirm every new or altered method with increased decision branches (`branchesBefore → branchesAfter`) is exercised by a Vitest or Playwright test.
-   - If any changed production module is listed under **Uncovered**, add the missing test, commit it, and re-run Step 1.
-   **Done when:** Every changed production module in `pr-review.md` has intentional test coverage (or an explicit rationale in the PR summary).
+4. **Include a structured `arch-brief` block in the PR description**
+   Include this compact block in the PR body (zero git conflicts across stacked PRs; `.github/workflows/pr-arch-review.yml` parses it into the Level 1 & Level 2 interactive explorer automatically on `opened`, `edited`, and `synchronize`):
 
-3. **Update curated user flows when a new vertical slice lands**
-   When the PR introduces a new screen, new major user-triggered flow, or changes an existing flow's sequence in [flows.json](../../../docs/architecture/flows.json):
-   - Update `docs/architecture/flows.json` (Mermaid diagram + `modules` array).
-   - Commit the update and re-run Step 1 so the PR preview badges and Flow → Test links reflect the new flow.
-   **Done when:** Every new screen or user-triggered flow appears in `docs/architecture/flows.json` and the stamp matches `HEAD`.
+   ```markdown
+   <!-- arch-brief:start -->
+   ### Flow Changes
+   - **<FLOW-ID>** (`added` | `changed` | `deleted`):
+     - **Expected:** <1-sentence outcome the user expects>
+     - **Before:** <what the app did before this PR>
+     - **After:** <what the app does after this PR>
+     - **E2E Validation:** `<e2e/spec-file.spec.ts>`
 
-4. **Create or update the PR**
-   Keep the PR body focused on intent, key trade-offs, and verification commands. The GitHub Action (`.github/workflows/pr-arch-review.yml`) publishes the interactive PR preview to GitHub Pages (`/pr/<N>/`) and updates the sticky PR review comment automatically on every push.
+   ### Contract Changes
+   - `<src/path/to/file.ts>`:
+     - **Purpose:** <1-sentence reason this component exists>
+     - `<exportedSymbolOrProp>`: **Before:** <old behavior> **After:** <new behavior>
+   <!-- arch-brief:end -->
+   ```
+
+   **Done when:** Every affected flow and changed public contract in the PR has a crisp Before/After entry in the PR body.

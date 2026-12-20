@@ -25,6 +25,12 @@ const SCREEN_DEFS = [
   { id: 'settings', label: 'Settings', entry: 'src/components/SettingsModal.tsx' },
 ];
 
+const FAULT_RE =
+  /\b(reject|rejects|rejected|invalid|malformed|corrupt|error|errors|fail|fails|failed|throw|throws|unavailable|blocked|fallback|alert|missing|exceed|limit|unsafe|svg|warn|warning|deny|denied|broken|isolates? exceptions?)\b/i;
+
+const EDGE_RE =
+  /\b(clamp|clamps|bound|boundary|boundaries|empty|zero|tie|concurrent|race|late-resolving|midnight|dst|leap|wrap|orphan|duplicate|stale|reset|preserve|preserves|demote|demotes|offline|reload|overnight|muted|idle|without|pad-only|out-of-range|more than once)\b/i;
+
 export function normalizeRelPath(filePath) {
   return String(filePath || '').replace(/\\/g, '/').replace(/^\.\//, '');
 }
@@ -44,6 +50,18 @@ export function classifyFile(relPath) {
 
 export function isTestLayer(layer) {
   return layer === 'test-unit' || layer === 'test-e2e';
+}
+
+export function isViewLayer(layer) {
+  return layer === 'shell' || layer === 'ui';
+}
+
+export function classifyTestCategory(title, suite = '', layer = 'test-unit') {
+  if (layer === 'test-e2e') return 'e2e';
+  const combined = `${suite} ${title}`;
+  if (FAULT_RE.test(combined)) return 'fault';
+  if (EDGE_RE.test(combined)) return 'edge';
+  return 'core';
 }
 
 function hashText(text) {
@@ -105,16 +123,79 @@ function unwrapStringLiteral(expr) {
   return null;
 }
 
+function cleanJsDocText(raw) {
+  return raw
+    .replace(/^\/\*\*?/, '')
+    .replace(/\*\/$/, '')
+    .split('\n')
+    .map((l) => l.replace(/^\s*\*\s?/, '').trim())
+    .filter((l) => l && !l.startsWith('@'))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractLeadingFileJsDoc(content) {
+  const match = content.match(/^\s*\/\*\*([\s\S]*?)\*\//);
+  if (!match) return '';
+  return cleanJsDocText(match[0]);
+}
+
+function extractNodeJsDoc(node, sf, fullText) {
+  const ranges = ts.getLeadingCommentRanges(fullText, node.pos) || [];
+  for (let i = ranges.length - 1; i >= 0; i--) {
+    const raw = fullText.slice(ranges[i].pos, ranges[i].end);
+    if (raw.startsWith('/**')) {
+      return cleanJsDocText(raw);
+    }
+  }
+  return '';
+}
+
+function formatSignature(name, node, sf) {
+  if (ts.isFunctionDeclaration(node) || ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isMethodDeclaration(node) || ts.isMethodSignature(node)) {
+    const params = (node.parameters || [])
+      .map((p) => {
+        const pName = p.name.getText(sf);
+        const opt = p.questionToken ? '?' : '';
+        const pType = p.type ? `: ${p.type.getText(sf).replace(/\s+/g, ' ')}` : '';
+        return `${pName}${opt}${pType}`;
+      })
+      .join(', ');
+    const ret = node.type ? `: ${node.type.getText(sf).replace(/\s+/g, ' ')}` : '';
+    const sig = `${name}(${params})${ret}`;
+    return sig.length > 120 ? `${sig.slice(0, 117)}...` : sig;
+  }
+  return `${name}()`;
+}
+
+function collectIdentifiersInNode(rootNode) {
+  const ids = new Set();
+  function walk(n) {
+    if (ts.isIdentifier(n)) {
+      ids.add(n.text);
+    }
+    ts.forEachChild(n, walk);
+  }
+  walk(rootNode);
+  return Array.from(ids);
+}
+
 /**
  * Deterministically inspects a single TypeScript / TSX file using the TypeScript compiler API.
- * Extracts functions/components (with branch count & body hash), imports, and test cases.
+ * Extracts top-of-file JSDoc purpose, functions/components (with signature, branch count & body hash),
+ * React Props interfaces, exported service interface methods, imports, and categorized test cases.
  */
 export function inspectTypeScriptSource(relPath, content) {
   const normPath = normalizeRelPath(relPath);
+  const layer = classifyFile(normPath);
   const scriptKind = normPath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const sf = ts.createSourceFile(normPath, content, ts.ScriptTarget.ES2022, true, scriptKind);
 
+  const filePurpose = extractLeadingFileJsDoc(content);
   const methods = [];
+  const props = [];
+  const serviceMethods = [];
   const imports = [];
   const tests = [];
   const describeStack = [];
@@ -128,6 +209,8 @@ export function inspectTypeScriptSource(relPath, content) {
       name,
       kind,
       exported,
+      signature: formatSignature(name, node, sf),
+      doc: extractNodeJsDoc(node, sf, content),
       line: getLine(sf, node.getStart(sf)),
       branches: countBranches(node),
       hash: hashText(text),
@@ -147,6 +230,41 @@ export function inspectTypeScriptSource(relPath, content) {
         }
       }
       imports.push({ specifier, symbols });
+    }
+
+    // Extract React Props interfaces (e.g., SettingsModalProps, TodayViewProps) and exported service interfaces
+    if (depth <= 1 && ts.isInterfaceDeclaration(node) && node.name) {
+      const ifaceName = node.name.text;
+      if (isViewLayer(layer) && ifaceName.endsWith('Props')) {
+        for (const member of node.members) {
+          if (ts.isPropertySignature(member) && member.name) {
+            const pName = member.name.getText(sf).replace(/['"]/g, '');
+            const typeText = member.type ? member.type.getText(sf).replace(/\s+/g, ' ') : 'unknown';
+            props.push({
+              name: pName,
+              interfaceName: ifaceName,
+              type: typeText.length > 90 ? `${typeText.slice(0, 87)}...` : typeText,
+              optional: Boolean(member.questionToken),
+              isCallback: /^on[A-Z]/.test(pName) || typeText.includes('=>'),
+              line: getLine(sf, member.getStart(sf)),
+              hash: hashText(member.getText(sf)),
+            });
+          }
+        }
+      } else if (!isViewLayer(layer) && hasExportModifier(node)) {
+        for (const member of node.members) {
+          if (ts.isMethodSignature(member) && member.name) {
+            const mName = member.name.getText(sf);
+            serviceMethods.push({
+              name: mName,
+              interfaceName: ifaceName,
+              signature: formatSignature(mName, member, sf),
+              line: getLine(sf, member.getStart(sf)),
+              hash: hashText(member.getText(sf)),
+            });
+          }
+        }
+      }
     }
 
     if (depth <= 2 && ts.isFunctionDeclaration(node) && node.name) {
@@ -197,12 +315,17 @@ export function inspectTypeScriptSource(relPath, content) {
       if ((callee === 'it' || callee === 'test') && node.arguments.length >= 2) {
         const title = unwrapStringLiteral(node.arguments[0]);
         if (title) {
+          const suite = describeStack.join(' > ') || path.basename(normPath);
+          const bodyArg = node.arguments[1];
           tests.push({
             id: `${normPath}::${describeStack.join(' > ')}::${title}`,
-            suite: describeStack.join(' > ') || path.basename(normPath),
+            suite,
             title,
+            category: classifyTestCategory(title, suite, layer),
             line: getLine(sf, node.getStart(sf)),
             file: normPath,
+            layer,
+            calledIdentifiers: collectIdentifiersInNode(bodyArg),
             hash: hashText(node.getText(sf)),
           });
         }
@@ -216,8 +339,11 @@ export function inspectTypeScriptSource(relPath, content) {
 
   return {
     path: normPath,
-    layer: classifyFile(normPath),
+    layer,
+    filePurpose,
     methods,
+    props,
+    serviceMethods,
     imports,
     tests,
     stringMentions: Array.from(stringMentions),
@@ -260,9 +386,92 @@ function collectFilesFromDisk(rootDir) {
   return results;
 }
 
+function deriveFallbackPurpose(relPath, info) {
+  const layerLabel = LAYER_META[info.layer]?.label || 'Module';
+  const exportedFns = info.methods.filter((m) => m.exported).map((m) => m.name);
+  if (isViewLayer(info.layer)) {
+    const callbacks = info.props.filter((p) => p.isCallback).length;
+    const inputs = info.props.length - callbacks;
+    const compName = exportedFns[0] || path.posix.basename(relPath).replace(/\.tsx?$/, '');
+    if (info.props.length > 0) {
+      return `${layerLabel} component (${compName}) taking ${inputs} input prop(s) and ${callbacks} callback(s).`;
+    }
+    return `${layerLabel} component (${compName}).`;
+  }
+  if (info.serviceMethods.length > 0) {
+    const iface = info.serviceMethods[0].interfaceName;
+    return `${layerLabel} providing ${iface} (${info.serviceMethods.length} public operations).`;
+  }
+  if (exportedFns.length > 0) {
+    const list = exportedFns.slice(0, 4).join(', ') + (exportedFns.length > 4 ? `, +${exportedFns.length - 4} more` : '');
+    return `${layerLabel} exporting ${list}.`;
+  }
+  return `${layerLabel} definitions and shared types.`;
+}
+
+function buildPublicContractParts(info) {
+  const parts = [];
+  if (isViewLayer(info.layer)) {
+    for (const m of info.methods.filter((fn) => fn.exported)) {
+      parts.push({
+        key: m.name,
+        name: m.name,
+        kind: 'component',
+        signature: m.signature,
+        doc: m.doc,
+        line: m.line,
+        branches: m.branches,
+        hash: m.hash,
+      });
+    }
+    for (const p of info.props) {
+      parts.push({
+        key: `prop:${p.name}`,
+        name: p.name,
+        kind: p.isCallback ? 'callback-prop' : 'input-prop',
+        signature: `${p.name}${p.optional ? '?' : ''}: ${p.type}`,
+        doc: '',
+        line: p.line,
+        branches: 0,
+        hash: p.hash,
+      });
+    }
+  } else {
+    const seen = new Set();
+    for (const m of info.methods.filter((fn) => fn.exported)) {
+      seen.add(m.name);
+      parts.push({
+        key: m.name,
+        name: m.name,
+        kind: 'export',
+        signature: m.signature,
+        doc: m.doc,
+        line: m.line,
+        branches: m.branches,
+        hash: m.hash,
+      });
+    }
+    for (const sm of info.serviceMethods) {
+      if (seen.has(sm.name)) continue;
+      seen.add(sm.name);
+      parts.push({
+        key: sm.name,
+        name: sm.name,
+        kind: 'service-method',
+        signature: `${sm.interfaceName}.${sm.signature}`,
+        doc: '',
+        line: sm.line,
+        branches: 0,
+        hash: sm.hash,
+      });
+    }
+  }
+  return parts;
+}
+
 /**
  * Builds a unified architecture model combining Graphify AST nodes/edges/communities
- * with deterministic TypeScript method/branch/test metadata.
+ * with deterministic TypeScript method/branch/contract/test metadata.
  */
 export function buildArchitectureModel(rootDir, graphifyData) {
   const diskFiles = collectFilesFromDisk(rootDir);
@@ -325,9 +534,12 @@ export function buildArchitectureModel(rootDir, graphifyData) {
         id: rel,
         name: path.posix.basename(rel),
         layer: info.layer,
+        purpose: info.filePurpose || deriveFallbackPurpose(rel, info),
+        purposeSource: info.filePurpose ? 'jsdoc' : 'derived',
         communityId: comm.id,
         communityLabel: comm.label,
         methods: info.methods,
+        contractParts: buildPublicContractParts(info),
         totalBranches,
         imports: resolvedImports.filter((i) => !isTestLayer(classifyFile(i.target))),
       });
@@ -382,7 +594,6 @@ export function buildArchitectureModel(rootDir, graphifyData) {
         }
       }
     }
-    // Include storage/db.ts when App.tsx mediates mutations for views.
     if (fileSet.has('src/storage/db.ts')) visited.add('src/storage/db.ts');
     return {
       id: s.id,
@@ -392,8 +603,12 @@ export function buildArchitectureModel(rootDir, graphifyData) {
     };
   });
 
-  // Link tests to production modules via direct imports + 1-hop propagation + E2E cues.
-  const testLinksByModule = linkTestsToModules(components, testSuites, adjacency, screens);
+  const { byModule: testLinksByModule, bySymbol: testsBySymbol } = linkTestsToModules(
+    components,
+    testSuites,
+    adjacency,
+    screens,
+  );
 
   return {
     components: components.sort((a, b) => a.id.localeCompare(b.id)),
@@ -404,6 +619,7 @@ export function buildArchitectureModel(rootDir, graphifyData) {
     screens,
     testSuites: testSuites.sort((a, b) => a.file.localeCompare(b.file)),
     testLinksByModule,
+    testsBySymbol,
     graphifyMeta: {
       nodeCount: graphifyData?.nodes?.length ?? 0,
       edgeCount: graphifyData?.edges?.length ?? 0,
@@ -420,15 +636,33 @@ const E2E_FILE_HINTS = {
   'e2e/tempo-ladder.spec.ts': ['src/components/TempoLadderCard.tsx', 'src/components/MasteryGatesPanel.tsx', 'src/components/Sm2RatingButtons.tsx', 'src/domain/practiceEngine.ts'],
   'e2e/metronome.spec.ts': ['src/components/MetronomeView.tsx', 'src/components/CompactMetronomeBar.tsx', 'src/audio/metronomeEngine.ts', 'src/audio/playbackCoordinator.ts', 'src/domain/metronome.ts'],
   'e2e/today-runner.spec.ts': ['src/components/TodayView.tsx', 'src/components/RepertoireShelfCard.tsx', 'src/domain/todaySession.ts', 'src/hooks/useBlockTimer.ts'],
+  'e2e/backup-and-tablet-qa.spec.ts': ['src/components/SettingsModal.tsx', 'src/domain/backup.ts', 'src/storage/db.ts', 'src/storage/seedData.ts', 'src/App.tsx'],
 };
 
 function linkTestsToModules(components, testSuites, adjacency, screens) {
   const byModule = {};
+  const bySymbol = {};
   for (const c of components) {
     byModule[c.id] = [];
   }
 
   const componentById = new Map(components.map((c) => [c.id, c]));
+
+  function addSymbolTest(modId, symbolName, tc, suiteFile, layer, relation) {
+    const key = `${modId}::${symbolName}`;
+    if (!bySymbol[key]) bySymbol[key] = [];
+    if (bySymbol[key].some((x) => x.id === tc.id)) return;
+    bySymbol[key].push({
+      id: tc.id,
+      testFile: suiteFile,
+      layer,
+      relation,
+      category: tc.category,
+      suite: tc.suite,
+      title: tc.title,
+      line: tc.line,
+    });
+  }
 
   function addLink(modId, suite, relation, symbols = []) {
     if (!byModule[modId]) return;
@@ -436,16 +670,37 @@ function linkTestsToModules(components, testSuites, adjacency, screens) {
     if (existing) {
       if (relation === 'direct') existing.relation = 'direct';
       existing.symbols = Array.from(new Set([...existing.symbols, ...symbols]));
-      return;
+    } else {
+      byModule[modId].push({
+        testFile: suite.file,
+        layer: suite.layer,
+        relation,
+        symbols: Array.from(new Set(symbols)),
+        testCount: suite.tests.length,
+        tests: suite.tests.map((t) => ({
+          id: t.id,
+          suite: t.suite,
+          title: t.title,
+          category: t.category,
+          line: t.line,
+        })),
+      });
     }
-    byModule[modId].push({
-      testFile: suite.file,
-      layer: suite.layer,
-      relation,
-      symbols: Array.from(new Set(symbols)),
-      testCount: suite.tests.length,
-      tests: suite.tests.map((t) => ({ id: t.id, suite: t.suite, title: t.title, line: t.line })),
-    });
+
+    const comp = componentById.get(modId);
+    if (!comp) return;
+
+    // Map per-symbol test cases accurately using identifier usage inside each test case
+    const partNames = new Set(comp.contractParts.map((p) => p.name));
+    const importedSet = new Set(symbols);
+    for (const tc of suite.tests) {
+      const idSet = new Set(tc.calledIdentifiers || []);
+      for (const name of partNames) {
+        if (idSet.has(name) && (relation === 'direct' || importedSet.has(name))) {
+          addSymbolTest(modId, name, tc, suite.file, suite.layer, relation);
+        }
+      }
+    }
   }
 
   for (const suite of testSuites) {
@@ -457,7 +712,7 @@ function linkTestsToModules(components, testSuites, adjacency, screens) {
           directTargets.push(imp.target);
         }
       }
-      // Behavioral UI tests that render App.tsx transitively cover modules in the screens they touch.
+
       const baseName = path.posix.basename(suite.file).replace(/\.test\.tsx?$/, '').toLowerCase();
       for (const target of directTargets) {
         if (target === 'src/App.tsx') {
@@ -467,6 +722,7 @@ function linkTestsToModules(components, testSuites, adjacency, screens) {
               baseName === 'app' ||
               entryBase.includes(baseName) ||
               baseName.includes(screen.id) ||
+              (baseName.includes('settings') && screen.id === 'settings') ||
               (baseName === 'tempoladder' && screen.id === 'songs') ||
               (baseName === 'drumnotation' && (screen.id === 'songs' || screen.id === 'feeders'))
             ) {
@@ -476,7 +732,6 @@ function linkTestsToModules(components, testSuites, adjacency, screens) {
             }
           }
         } else {
-          // 1-hop coverage for direct helpers imported by the component under test
           for (const dep of adjacency.get(target) || []) {
             addLink(dep, suite, 'transitive');
           }
@@ -487,7 +742,6 @@ function linkTestsToModules(components, testSuites, adjacency, screens) {
       for (const mod of hinted) {
         addLink(mod, suite, 'e2e');
       }
-      // Fallback matching by file stem for any newly added E2E spec
       const stem = path.posix.basename(suite.file).replace(/\.spec\.ts$/, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
       for (const c of components) {
         const cStem = c.name.replace(/\.tsx?$/, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
@@ -504,14 +758,19 @@ function linkTestsToModules(components, testSuites, adjacency, screens) {
       (a, b) => (rank[a.relation] ?? 9) - (rank[b.relation] ?? 9) || a.testFile.localeCompare(b.testFile),
     );
   }
-  return byModule;
+  return { byModule, bySymbol };
 }
 
 /**
- * Computes structural PR diff between baseModel (e.g. main) and headModel (PR branch).
+ * Computes Level 1 (Affected User Flows + Hops + E2E) and Level 2 (Component Contracts + Categorized Tests)
+ * along with the structural PR diff between baseModel and headModel.
  */
-export function computeGraphDiff(baseModel, headModel) {
+export function computeGraphDiff(baseModel, headModel, options = {}) {
   if (!baseModel) return null;
+
+  const baseFlows = options.baseFlows || [];
+  const headFlows = options.headFlows || [];
+  const prBrief = options.prBrief || { present: false, flows: {}, contracts: {} };
 
   const baseCompMap = new Map(baseModel.components.map((c) => [c.id, c]));
   const headCompMap = new Map(headModel.components.map((c) => [c.id, c]));
@@ -557,7 +816,11 @@ export function computeGraphDiff(baseModel, headModel) {
       }
     }
 
-    // Also mark modified if imports changed even without method body changes (e.g. types/constants)
+    // Check contract parts (props / service methods) and imports
+    const basePartKey = (bc.contractParts || []).map((p) => `${p.key}:${p.hash}`).sort().join('|');
+    const headPartKey = (hc.contractParts || []).map((p) => `${p.key}:${p.hash}`).sort().join('|');
+    if (basePartKey !== headPartKey) fileChanged = true;
+
     const baseImpKey = bc.imports.map((i) => `${i.target}:${i.symbols.join(',')}`).sort().join('|');
     const headImpKey = hc.imports.map((i) => `${i.target}:${i.symbols.join(',')}`).sort().join('|');
     if (baseImpKey !== headImpKey) fileChanged = true;
@@ -598,7 +861,7 @@ export function computeGraphDiff(baseModel, headModel) {
     }
   }
 
-  // Symbol call interactions diff (cross-file calls are highest signal for PR review)
+  // Cross-file symbol calls diff
   const baseCallMap = new Map(baseModel.calls.filter((c) => c.crossFile).map((c) => [c.key, c]));
   const headCallMap = new Map(headModel.calls.filter((c) => c.crossFile).map((c) => [c.key, c]));
   const calls = { added: [], removed: [] };
@@ -625,20 +888,20 @@ export function computeGraphDiff(baseModel, headModel) {
   for (const [id, ht] of headTestMap.entries()) {
     const bt = baseTestMap.get(id);
     if (!bt) {
-      testsDiff.added.push({ file: ht.file, suite: ht.suite, title: ht.title, line: ht.line });
+      testsDiff.added.push({ file: ht.file, suite: ht.suite, title: ht.title, category: ht.category, line: ht.line });
       newOrModifiedTestIds.add(id);
     } else if (bt.hash !== ht.hash) {
-      testsDiff.modified.push({ file: ht.file, suite: ht.suite, title: ht.title, line: ht.line });
+      testsDiff.modified.push({ file: ht.file, suite: ht.suite, title: ht.title, category: ht.category, line: ht.line });
       newOrModifiedTestIds.add(id);
     }
   }
   for (const [id, bt] of baseTestMap.entries()) {
     if (!headTestMap.has(id)) {
-      testsDiff.removed.push({ file: bt.file, suite: bt.suite, title: bt.title });
+      testsDiff.removed.push({ file: bt.file, suite: bt.suite, title: bt.title, category: bt.category });
     }
   }
 
-  // Traceability: map every added/modified production component to its covering tests
+  // Traceability table (backward-compatible)
   const changedIds = [
     ...components.added.map((c) => ({ id: c.id, status: 'added', layer: c.layer })),
     ...components.modified.map((c) => ({ id: c.id, status: 'modified', layer: c.layer })),
@@ -657,6 +920,7 @@ export function computeGraphDiff(baseModel, headModel) {
           testFile: link.testFile,
           layer: link.layer,
           relation: link.relation,
+          category: tc.category,
           title: tc.title,
           line: tc.line,
         };
@@ -680,6 +944,27 @@ export function computeGraphDiff(baseModel, headModel) {
 
   const uncoveredModules = traceability.filter((t) => !t.covered).map((t) => t.module);
 
+  // LEVEL 1: Affected User-Triggered Flows (Added / Changed / Deleted + Hops + E2E)
+  const flowDiffs = computeFlowDiffs({
+    baseFlows,
+    headFlows,
+    components,
+    interactions,
+    headModel,
+    newOrModifiedTestIds,
+    prBrief,
+  });
+
+  // LEVEL 2: Per View / Service Component Contracts (Changed vs Unchanged + Categorized Tests)
+  const contractDiffs = computeContractDiffs({
+    baseModel,
+    headModel,
+    components,
+    interactions,
+    newOrModifiedTestIds,
+    prBrief,
+  });
+
   return {
     components,
     methods,
@@ -688,6 +973,9 @@ export function computeGraphDiff(baseModel, headModel) {
     tests: testsDiff,
     traceability,
     uncoveredModules,
+    flowDiffs,
+    contractDiffs,
+    briefPresent: Boolean(prBrief?.present),
     hasChanges:
       components.added.length > 0 ||
       components.modified.length > 0 ||
@@ -695,6 +983,304 @@ export function computeGraphDiff(baseModel, headModel) {
       interactions.added.length > 0 ||
       interactions.removed.length > 0 ||
       testsDiff.added.length > 0 ||
-      testsDiff.modified.length > 0,
+      testsDiff.modified.length > 0 ||
+      flowDiffs.some((f) => f.status !== 'unchanged'),
   };
+}
+
+function layerRank(layer) {
+  const idx = LAYER_ORDER.indexOf(layer);
+  return idx === -1 ? 99 : idx;
+}
+
+function computeFlowDiffs({ baseFlows, headFlows, components, interactions, headModel, newOrModifiedTestIds, prBrief }) {
+  const baseById = new Map(baseFlows.map((f) => [f.id, f]));
+  const headById = new Map(headFlows.map((f) => [f.id, f]));
+
+  const addedMods = new Set(components.added.map((c) => c.id));
+  const modifiedMods = new Set(components.modified.map((c) => c.id));
+  const removedMods = new Set(components.removed.map((c) => c.id));
+  const addedEdgeKeys = new Set(interactions.added.map((e) => `${e.source}=>${e.target}`));
+
+  const compById = new Map(headModel.components.map((c) => [c.id, c]));
+  const results = [];
+
+  for (const hf of headFlows) {
+    const bf = baseById.get(hf.id);
+    const touchedModules = hf.modules.filter((m) => addedMods.has(m) || modifiedMods.has(m) || removedMods.has(m));
+    const specChanged = bf
+      ? bf.mermaid !== hf.mermaid || bf.summary !== hf.summary || JSON.stringify(bf.modules) !== JSON.stringify(hf.modules)
+      : false;
+
+    let status = 'unchanged';
+    if (!bf) status = 'added';
+    else if (touchedModules.length > 0 || specChanged) status = 'changed';
+
+    // Compute internal hops within this flow's modules ordered top-to-bottom by layer
+    const flowModSet = new Set(hf.modules);
+    const hops = headModel.edges
+      .filter((e) => flowModSet.has(e.source) && flowModSet.has(e.target))
+      .map((e) => ({
+        source: e.source,
+        target: e.target,
+        symbols: e.symbols,
+        isNew: addedEdgeKeys.has(`${e.source}=>${e.target}`),
+        srcRank: layerRank(compById.get(e.source)?.layer),
+        dstRank: layerRank(compById.get(e.target)?.layer),
+      }))
+      .sort((a, b) => a.srcRank - b.srcRank || a.dstRank - b.dstRank || a.source.localeCompare(b.source))
+      .map((h, idx) => ({
+        step: idx + 1,
+        source: h.source,
+        target: h.target,
+        symbols: h.symbols,
+        isNew: h.isNew,
+      }));
+
+    // Collect E2E and Behavioral UI tests validating this flow end-to-end
+    const e2eMap = new Map();
+    const uiMap = new Map();
+    for (const mod of hf.modules) {
+      for (const link of headModel.testLinksByModule[mod] || []) {
+        for (const tc of link.tests) {
+          const item = {
+            id: tc.id,
+            testFile: link.testFile,
+            title: tc.title,
+            line: tc.line,
+            isPrTest: newOrModifiedTestIds.has(tc.id),
+          };
+          if (link.layer === 'test-e2e') e2eMap.set(tc.id, item);
+          else if (link.relation === 'behavioral-ui' || link.testFile.includes('/components/') || link.testFile === 'src/App.test.tsx') {
+            uiMap.set(tc.id, item);
+          }
+        }
+      }
+    }
+
+    const note = prBrief?.flows?.[hf.id];
+    const autoBefore = !bf
+      ? 'Flow did not exist before this PR.'
+      : touchedModules.length > 0
+        ? `Previous implementation across ${touchedModules.map((m) => path.posix.basename(m)).join(', ')}.`
+        : bf.summary;
+    const autoAfter =
+      touchedModules.length > 0
+        ? `Updated ${touchedModules.map((m) => path.posix.basename(m)).join(', ')} (${hops.filter((h) => h.isNew).length} new internal hop(s)).`
+        : hf.summary;
+
+    results.push({
+      id: hf.id,
+      title: hf.title,
+      screen: hf.screen,
+      status,
+      expected: note?.expected || hf.summary,
+      before: note?.before || autoBefore,
+      after: note?.after || autoAfter,
+      hasBriefNote: Boolean(note && (note.before || note.after)),
+      modules: hf.modules,
+      touchedModules,
+      hops,
+      e2eTests: Array.from(e2eMap.values()),
+      behavioralTests: Array.from(uiMap.values()),
+      mermaid: hf.mermaid,
+    });
+  }
+
+  for (const bf of baseFlows) {
+    if (headById.has(bf.id)) continue;
+    const note = prBrief?.flows?.[bf.id];
+    results.push({
+      id: bf.id,
+      title: bf.title,
+      screen: bf.screen,
+      status: 'deleted',
+      expected: note?.expected || bf.summary,
+      before: note?.before || bf.summary,
+      after: note?.after || 'Flow removed in this PR.',
+      hasBriefNote: Boolean(note && (note.before || note.after)),
+      modules: bf.modules,
+      touchedModules: bf.modules,
+      hops: [],
+      e2eTests: [],
+      behavioralTests: [],
+      mermaid: bf.mermaid,
+    });
+  }
+
+  const order = { added: 0, changed: 1, deleted: 2, unchanged: 3 };
+  return results.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || a.id.localeCompare(b.id));
+}
+
+function groupTestsByCategory(testItems, newOrModifiedTestIds) {
+  const buckets = { core: [], edge: [], fault: [], e2e: [] };
+  const seen = new Set();
+  for (const t of testItems) {
+    if (seen.has(t.id)) continue;
+    seen.add(t.id);
+    const cat = buckets[t.category] ? t.category : 'core';
+    buckets[cat].push({
+      id: t.id,
+      testFile: t.testFile,
+      title: t.title,
+      line: t.line,
+      relation: t.relation,
+      isPrTest: newOrModifiedTestIds.has(t.id),
+    });
+  }
+  return buckets;
+}
+
+function computeContractDiffs({ baseModel, headModel, components, interactions, newOrModifiedTestIds, prBrief }) {
+  const baseCompMap = new Map(baseModel.components.map((c) => [c.id, c]));
+  const headCompMap = new Map(headModel.components.map((c) => [c.id, c]));
+
+  const addedEdgeKeys = new Set(interactions.added.map((e) => `${e.source}=>${e.target}`));
+  const removedEdgesBySource = new Map();
+  for (const e of interactions.removed) {
+    if (!removedEdgesBySource.has(e.source)) removedEdgesBySource.set(e.source, []);
+    removedEdgesBySource.get(e.source).push(e);
+  }
+
+  const targets = [
+    ...components.added.map((c) => ({ id: c.id, status: 'added' })),
+    ...components.modified.map((c) => ({ id: c.id, status: 'modified' })),
+    ...components.removed.map((c) => ({ id: c.id, status: 'removed' })),
+  ];
+
+  return targets.map(({ id, status }) => {
+    const hc = headCompMap.get(id);
+    const bc = baseCompMap.get(id);
+    const activeComp = hc || bc;
+    const isView = isViewLayer(activeComp.layer);
+    const briefEntry = prBrief?.contracts?.[id];
+
+    // Gather module-level fallback tests (for views or methods without direct unit calls)
+    const moduleAllTests = [];
+    for (const link of headModel.testLinksByModule[id] || []) {
+      for (const tc of link.tests) {
+        moduleAllTests.push({
+          id: tc.id,
+          testFile: link.testFile,
+          layer: link.layer,
+          relation: link.relation,
+          category: tc.category,
+          title: tc.title,
+          line: tc.line,
+        });
+      }
+    }
+
+    const baseParts = new Map((bc?.contractParts || []).map((p) => [p.key, p]));
+    const headParts = new Map((hc?.contractParts || []).map((p) => [p.key, p]));
+    const parts = [];
+
+    for (const [key, hp] of headParts.entries()) {
+      const bp = baseParts.get(key);
+      let partStatus = 'unchanged';
+      if (!bp) partStatus = 'added';
+      else if (bp.hash !== hp.hash || bp.branches !== hp.branches || bp.signature !== hp.signature) {
+        partStatus = 'altered';
+      }
+
+      const partNote = briefEntry?.parts?.[hp.name];
+      const symbolTests = headModel.testsBySymbol?.[`${id}::${hp.name}`] || [];
+      // For exported functions/service methods, prefer direct per-symbol tests; include module E2E tests as well
+      const e2eOnly = moduleAllTests.filter((t) => t.category === 'e2e');
+      const resolvedTests = symbolTests.length > 0
+        ? [...symbolTests, ...e2eOnly]
+        : isView
+          ? moduleAllTests
+          : [];
+
+      const autoBefore = !bp
+        ? 'Not present before this PR.'
+        : `${bp.signature}${bp.branches ? ` (${bp.branches} branches)` : ''}`;
+      const autoAfter = `${hp.signature}${hp.branches ? ` (${hp.branches} branches)` : ''}`;
+
+      parts.push({
+        key,
+        name: hp.name,
+        kind: hp.kind,
+        signature: hp.signature,
+        status: partStatus,
+        line: hp.line,
+        branchesBefore: bp?.branches ?? 0,
+        branchesAfter: hp.branches,
+        description: partNote?.summary || hp.doc || '',
+        before: partNote?.before || autoBefore,
+        after: partNote?.after || autoAfter,
+        hasBriefNote: Boolean(partNote && (partNote.before || partNote.after)),
+        tests: groupTestsByCategory(resolvedTests, newOrModifiedTestIds),
+      });
+    }
+
+    for (const [key, bp] of baseParts.entries()) {
+      if (headParts.has(key)) continue;
+      const partNote = briefEntry?.parts?.[bp.name];
+      parts.push({
+        key,
+        name: bp.name,
+        kind: bp.kind,
+        signature: bp.signature,
+        status: 'removed',
+        line: bp.line,
+        branchesBefore: bp.branches,
+        branchesAfter: 0,
+        description: partNote?.summary || bp.doc || '',
+        before: partNote?.before || `${bp.signature}${bp.branches ? ` (${bp.branches} branches)` : ''}`,
+        after: partNote?.after || 'Removed in this PR.',
+        hasBriefNote: Boolean(partNote && (partNote.before || partNote.after)),
+        tests: { core: [], edge: [], fault: [], e2e: [] },
+      });
+    }
+
+    const partOrder = { added: 0, altered: 1, removed: 2, unchanged: 3 };
+    parts.sort((a, b) => (partOrder[a.status] ?? 9) - (partOrder[b.status] ?? 9) || a.line - b.line);
+
+    // Outbound connections (added / removed / unchanged)
+    const connections = [];
+    for (const e of headModel.edges.filter((edge) => edge.source === id)) {
+      connections.push({
+        direction: 'out',
+        target: e.target,
+        symbols: e.symbols,
+        status: addedEdgeKeys.has(`${e.source}=>${e.target}`) ? 'added' : 'unchanged',
+      });
+    }
+    for (const e of removedEdgesBySource.get(id) || []) {
+      connections.push({
+        direction: 'out',
+        target: e.target,
+        symbols: e.symbols,
+        status: 'removed',
+      });
+    }
+    for (const e of headModel.edges.filter((edge) => edge.target === id)) {
+      connections.push({
+        direction: 'in',
+        target: e.source,
+        symbols: e.symbols,
+        status: addedEdgeKeys.has(`${e.source}=>${e.target}`) ? 'added' : 'unchanged',
+      });
+    }
+
+    const moduleTests = groupTestsByCategory(moduleAllTests, newOrModifiedTestIds);
+    const changedPartCount = parts.filter((p) => p.status !== 'unchanged').length;
+
+    return {
+      id,
+      name: activeComp.name,
+      layer: activeComp.layer,
+      isView,
+      status,
+      purpose: briefEntry?.purpose || activeComp.purpose,
+      purposeSource: briefEntry?.purpose ? 'pr-brief' : activeComp.purposeSource,
+      changedPartCount,
+      totalPartCount: parts.length,
+      parts,
+      connections,
+      moduleTests,
+    };
+  });
 }

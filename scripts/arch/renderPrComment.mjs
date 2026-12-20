@@ -1,13 +1,21 @@
 export const STICKY_MARKER = '<!-- drummer-tracker-arch-review -->';
 
+function escapePipe(str) {
+  return String(str || '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+}
+
 /**
- * Generates a concise, scannable sticky PR comment linking to the interactive PR preview HTML.
+ * Generates a concise, 2-level sticky PR comment:
+ * - Level 1: Affected User Flows (Added / Changed / Deleted + Before/After + E2E validation)
+ * - Level 2: Changed View & Service Contracts (Purpose, changed public parts, Core/Edge/Fault/E2E tests)
  */
-export function renderPrComment({ meta, diff, flows = [], previewUrl, mainDocsUrl }) {
+export function renderPrComment({ meta, diff, previewUrl, mainDocsUrl }) {
   const lines = [STICKY_MARKER, `## Architecture & Test Review${meta?.prNumber ? ` — PR #${meta.prNumber}` : ''}`, ''];
 
   if (previewUrl) {
-    lines.push(`**[Open Interactive PR Diff & Test Explorer →](${previewUrl})**${mainDocsUrl ? ` · [Main Architecture Docs](${mainDocsUrl})` : ''}`);
+    lines.push(
+      `**[Open Interactive 2-Level PR Review Explorer →](${previewUrl})**${mainDocsUrl ? ` · [Main Architecture Docs](${mainDocsUrl})` : ''}`,
+    );
     lines.push('');
   }
 
@@ -16,59 +24,80 @@ export function renderPrComment({ meta, diff, flows = [], previewUrl, mainDocsUr
     return lines.join('\n');
   }
 
-  lines.push('| Dimension | Added | Modified / Altered | Removed |');
-  lines.push('| :--- | :---: | :---: | :---: |');
-  lines.push(`| **Components (Modules)** | +${diff.components.added.length} | ~${diff.components.modified.length} | -${diff.components.removed.length} |`);
-  lines.push(`| **Methods / Functions** | +${diff.methods.added.length} | ~${diff.methods.altered.length} | -${diff.methods.removed.length} |`);
-  lines.push(`| **Module Interactions** | +${diff.interactions.added.length} | — | -${diff.interactions.removed.length} |`);
-  lines.push(`| **Cross-File Calls (Graphify)** | +${diff.calls.added.length} | — | -${diff.calls.removed.length} |`);
-  lines.push(`| **Automated Test Cases** | +${diff.tests.added.length} | ~${diff.tests.modified.length} | -${diff.tests.removed.length} |`);
+  if (diff.uncoveredModules.length > 0) {
+    lines.push(
+      `> **Coverage Warning:** ${diff.uncoveredModules.length} changed production module(s) have no linked tests: ${diff.uncoveredModules.map((m) => `\`${m}\``).join(', ')}`,
+    );
+    lines.push('');
+  }
+
+  // LEVEL 1: Affected User-Triggered Flows
+  const affectedFlows = (diff.flowDiffs || []).filter((f) => f.status !== 'unchanged');
+  lines.push(`### Level 1 · Affected User Flows (${affectedFlows.length})`);
+  lines.push('');
+  if (affectedFlows.length > 0) {
+    lines.push('| Flow | Status | Before → After | End-to-End Validation |');
+    lines.push('| :--- | :---: | :--- | :--- |');
+    for (const f of affectedFlows) {
+      const e2eList = f.e2eTests.length
+        ? f.e2eTests.map((t) => `\`${t.testFile.split('/').pop()}\``).filter((v, i, a) => a.indexOf(v) === i).join(', ')
+        : f.behavioralTests.length
+          ? `${f.behavioralTests.length} UI test(s) _(no E2E)_`
+          : '**None**';
+      const ba = `**Before:** ${escapePipe(f.before)}<br>**After:** ${escapePipe(f.after)}`;
+      lines.push(`| **\`${f.id}\`** ${escapePipe(f.title)} | \`${f.status}\` | ${ba} | ${e2eList} |`);
+    }
+  } else {
+    lines.push('_No flows in `docs/architecture/flows.json` were affected directly._');
+  }
   lines.push('');
 
-  if (diff.uncoveredModules.length > 0) {
-    lines.push(`> **Coverage Warning:** ${diff.uncoveredModules.length} changed production module(s) have no linked tests: ${diff.uncoveredModules.map((m) => `\`${m}\``).join(', ')}`);
-    lines.push('');
-  }
-
-  const changedModSet = new Set([
-    ...diff.components.added.map((c) => c.id),
-    ...diff.components.modified.map((c) => c.id),
-  ]);
-  const affectedFlows = flows.filter((f) => f.modules.some((m) => changedModSet.has(m)));
-  if (affectedFlows.length > 0) {
-    lines.push(`**Affected User Flows:** ${affectedFlows.map((f) => `\`${f.id}\` (${f.title})`).join(', ')}`);
-    lines.push('');
-  }
-
-  if (diff.traceability.length > 0) {
-    lines.push('### Changed Modules → Test Coverage');
-    lines.push('');
-    lines.push('| Module | Change | Methods (Branches) | Linked Tests |');
-    lines.push('| :--- | :--- | :--- | :--- |');
-    for (const row of diff.traceability.slice(0, 15)) {
-      const methSummary = [
-        ...row.addedMethods.map((m) => `+${m.name}(${m.branches}br)`),
-        ...row.alteredMethods.map((m) => `~${m.name}(${m.branchesBefore}→${m.branchesAfter}br)`),
-      ]
+  // LEVEL 2: Changed View & Service Contracts
+  const contracts = diff.contractDiffs || [];
+  lines.push(`### Level 2 · Changed View & Service Contracts (${contracts.length})`);
+  lines.push('');
+  if (contracts.length > 0) {
+    lines.push('| Component | Change | Changed Contract Parts | Tests (Core / Edge / Fault / E2E) |');
+    lines.push('| :--- | :---: | :--- | :--- |');
+    for (const c of contracts.slice(0, 15)) {
+      const changedParts = c.parts
+        .filter((p) => p.status !== 'unchanged')
         .slice(0, 4)
-        .join(', ') || '_imports/types_';
+        .map((p) => {
+          const prefix = p.status === 'added' ? '+' : p.status === 'removed' ? '-' : '~';
+          const br = p.status === 'altered' && (p.branchesBefore || p.branchesAfter)
+            ? ` (${p.branchesBefore}→${p.branchesAfter}br)`
+            : p.branchesAfter
+              ? ` (${p.branchesAfter}br)`
+              : '';
+          return `\`${prefix}${p.name}\`${br}`;
+        })
+        .join(', ') || '_imports / internal_';
 
-      const testSummary = row.hasNewPrTests
-        ? `**${row.prTests.length} PR test(s)** (+${row.existingTests.length} existing)`
-        : row.covered
-          ? `${row.existingTests.length} existing test(s)`
-          : '**None (Uncovered)**';
+      const t = c.moduleTests;
+      const total = t.core.length + t.edge.length + t.fault.length + t.e2e.length;
+      const testStr = total === 0
+        ? '**Uncovered**'
+        : `${t.core.length} Core · ${t.edge.length} Edge · ${t.fault.length} Fault · ${t.e2e.length} E2E`;
 
-      lines.push(`| \`${row.module}\` | ${row.status} | ${methSummary} | ${testSummary} |`);
+      lines.push(`| \`${c.id}\` | \`${c.status}\` | ${changedParts} | ${testStr} |`);
     }
-    if (diff.traceability.length > 15) {
-      lines.push(`| _...and ${diff.traceability.length - 15} more_ | | | See interactive explorer |`);
+    if (contracts.length > 15) {
+      lines.push(`| _...and ${contracts.length - 15} more_ | | | See interactive explorer |`);
     }
-    lines.push('');
   }
+  lines.push('');
 
   if (diff.interactions.added.length > 0 || diff.interactions.removed.length > 0) {
-    lines.push('<details><summary>New &amp; Removed Module Interactions (' + (diff.interactions.added.length + diff.interactions.removed.length) + ')</summary>');
+    lines.push(
+      '<details><summary>Module Interaction Changes (+' +
+        diff.interactions.added.length +
+        ' / -' +
+        diff.interactions.removed.length +
+        ' links · +' +
+        diff.calls.added.length +
+        ' cross-file calls)</summary>',
+    );
     lines.push('');
     for (const e of diff.interactions.added.slice(0, 20)) {
       lines.push(`- \`+\` \`${e.source}\` → \`${e.target}\`${e.symbols.length ? ` (${e.symbols.slice(0, 4).join(', ')})` : ''}`);

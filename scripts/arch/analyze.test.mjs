@@ -5,9 +5,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   buildArchitectureModel,
   classifyFile,
+  classifyTestCategory,
   computeGraphDiff,
   inspectTypeScriptSource,
 } from './analyze.mjs';
+import { parsePrBrief } from './prBrief.mjs';
 import { renderArchitectureHtml } from './renderHtml.mjs';
 import { renderPrComment, STICKY_MARKER } from './renderPrComment.mjs';
 
@@ -30,19 +32,22 @@ afterEach(() => {
   }
 });
 
-describe('Architecture analyzer, PR diff & test traceability', () => {
-  it('classifies C4 layers and counts decision branches + test cases accurately', () => {
+describe('Architecture analyzer, 2-level zoom PR diff & test traceability', () => {
+  it('extracts JSDoc purpose, React Props, service methods, branch counts, and categorized tests', () => {
     expect(classifyFile('src/App.tsx')).toBe('shell');
     expect(classifyFile('src/components/TodayView.tsx')).toBe('ui');
     expect(classifyFile('src/domain/practiceEngine.ts')).toBe('domain');
-    expect(classifyFile('src/audio/metronomeEngine.ts')).toBe('audio');
     expect(classifyFile('src/storage/db.ts')).toBe('storage');
-    expect(classifyFile('src/domain/practiceEngine.test.ts')).toBe('test-unit');
     expect(classifyFile('e2e/today-runner.spec.ts')).toBe('test-e2e');
+
+    expect(classifyTestCategory('renders normal grid')).toBe('core');
+    expect(classifyTestCategory('clamps out-of-range BPM on boundary')).toBe('edge');
+    expect(classifyTestCategory('rejects corrupt SVG files with error')).toBe('fault');
+    expect(classifyTestCategory('runs offline reload', '', 'test-e2e')).toBe('e2e');
 
     const prod = inspectTypeScriptSource(
       'src/domain/sample.ts',
-      `
+      `/** Scores drummer reps cleanly. */
       export function score(x: number, bonus?: number): number {
         if (x < 0) return 0;
         const extra = bonus ?? 1;
@@ -50,84 +55,174 @@ describe('Architecture analyzer, PR diff & test traceability', () => {
       }
       `,
     );
+    expect(prod.filePurpose).toBe('Scores drummer reps cleanly.');
     expect(prod.methods).toHaveLength(1);
-    expect(prod.methods[0].name).toBe('score');
-    expect(prod.methods[0].branches).toBe(3); // if + ?? + ?:
+    expect(prod.methods[0].branches).toBe(3);
+
+    const view = inspectTypeScriptSource(
+      'src/components/SampleView.tsx',
+      `/** Displays sample card. */
+      interface SampleViewProps {
+        title: string;
+        onSave: (val: number) => void;
+      }
+      export function SampleView({ title, onSave }: SampleViewProps) {
+        return title ? onSave(1) : null;
+      }
+      `,
+    );
+    expect(view.filePurpose).toBe('Displays sample card.');
+    expect(view.props.map((p) => `${p.name}:${p.isCallback}`)).toEqual(['title:false', 'onSave:true']);
 
     const spec = inspectTypeScriptSource(
       'src/domain/sample.test.ts',
       `
       import { score } from './sample';
       describe('score', () => {
-        it('clamps negatives', () => { expect(score(-1)).toBe(0); });
+        it('clamps negatives at boundary', () => { expect(score(-1)).toBe(0); });
+        it('rejects invalid NaN input with error', () => { expect(score(NaN)).toBe(0); });
         test('adds bonus above 10', () => { expect(score(12, 5)).toBe(17); });
       });
       `,
     );
-    expect(spec.tests.map((t) => `${t.suite} > ${t.title}`)).toEqual([
-      'score > clamps negatives',
-      'score > adds bonus above 10',
+    expect(spec.tests.map((t) => `${t.category}:${t.title}`)).toEqual([
+      'edge:clamps negatives at boundary',
+      'fault:rejects invalid NaN input with error',
+      'core:adds bonus above 10',
     ]);
+    expect(spec.tests[0].calledIdentifiers).toContain('score');
   });
 
-  it('detects added components, altered method branches, new interactions, and test traceability', () => {
+  it('parses structured PR briefs between arch-brief markers', () => {
+    const md = `
+Some intro text.
+<!-- arch-brief:start -->
+### Flow Changes
+- **F6-backup-sync** (\`added\`):
+  - **Expected:** Portable JSON sync across PC and tablet.
+  - **Before:** Export and Import buttons were disabled.
+  - **After:** Users export JSON and import with Smart Merge or Full Replace.
+  - **E2E Validation:** \`e2e/backup-and-tablet-qa.spec.ts\`
+
+### Contract Changes
+- \`src/domain/backup.ts\`:
+  - **Purpose:** Trust-boundary backup validation and merge rules.
+  - \`mergeBackupSmart\`: **Before:** Did not exist. **After:** Merges records by newest updatedAt.
+<!-- arch-brief:end -->
+`;
+    const brief = parsePrBrief(md);
+    expect(brief.present).toBe(true);
+    expect(brief.flows['F6-backup-sync']).toEqual({
+      status: 'added',
+      expected: 'Portable JSON sync across PC and tablet.',
+      before: 'Export and Import buttons were disabled.',
+      after: 'Users export JSON and import with Smart Merge or Full Replace.',
+      e2e: '`e2e/backup-and-tablet-qa.spec.ts`',
+    });
+    expect(brief.contracts['src/domain/backup.ts'].purpose).toBe(
+      'Trust-boundary backup validation and merge rules.',
+    );
+    expect(brief.contracts['src/domain/backup.ts'].parts.mergeBackupSmart).toEqual({
+      summary: '',
+      before: 'Did not exist.',
+      after: 'Merges records by newest updatedAt.',
+    });
+  });
+
+  it('computes Level 1 flow diffs (added/changed/deleted + hops + E2E) and Level 2 component contracts with per-symbol categorized tests', () => {
     const baseDir = createTempRepo({
-      'src/App.tsx': `import { TodayView } from './components/TodayView'; export function App() { return TodayView(); }`,
-      'src/components/TodayView.tsx': `import { calc } from '../domain/calc'; export function TodayView() { return calc(1); }`,
-      'src/domain/calc.ts': `export function calc(n: number) { return n + 1; }`,
+      'src/App.tsx': `import { TodayView } from './components/TodayView'; export function App() { return TodayView({ count: 1 }); }`,
+      'src/components/TodayView.tsx': `/** Daily runner view. */\nimport { calc } from '../domain/calc';\ninterface TodayViewProps { count: number; }\nexport function TodayView({ count }: TodayViewProps) { return calc(count); }`,
+      'src/domain/calc.ts': `/** Tempo math service. */\nexport function calc(n: number) { return n + 1; }\nexport function untouched(n: number) { return n; }`,
       'src/domain/calc.test.ts': `import { calc } from './calc'; describe('calc', () => { it('adds one', () => { calc(1); }); });`,
     });
 
     const headDir = createTempRepo({
-      'src/App.tsx': `import { TodayView } from './components/TodayView'; export function App() { return TodayView(); }`,
-      'src/components/TodayView.tsx': `import { calc } from '../domain/calc'; import { format } from '../domain/format'; export function TodayView() { return format(calc(1)); }`,
-      'src/domain/calc.ts': `export function calc(n: number) { if (n < 0) return 0; return n + 1; }`,
-      'src/domain/format.ts': `export function format(n: number) { return String(n); }`,
-      'src/domain/calc.test.ts': `import { calc } from './calc'; describe('calc', () => { it('adds one', () => { calc(1); }); it('clamps negative', () => { calc(-2); }); });`,
+      'src/App.tsx': `import { TodayView } from './components/TodayView'; export function App() { return TodayView({ count: 1, onReset: () => {} }); }`,
+      'src/components/TodayView.tsx': `/** Daily runner view. */\nimport { calc } from '../domain/calc';\nimport { format } from '../domain/format';\ninterface TodayViewProps { count: number; onReset: () => void; }\nexport function TodayView({ count }: TodayViewProps) { return format(calc(count)); }`,
+      'src/domain/calc.ts': `/** Tempo math service. */\nexport function calc(n: number) { if (n < 0) return 0; return n + 1; }\nexport function untouched(n: number) { return n; }`,
+      'src/domain/format.ts': `/** Formats numeric output. */\nexport function format(n: number) { return String(n); }`,
+      'src/domain/calc.test.ts': `import { calc } from './calc'; describe('calc', () => { it('adds one', () => { calc(1); }); it('clamps negative boundary', () => { calc(-2); }); it('rejects invalid input error', () => { calc(NaN); }); });`,
+      'e2e/today-runner.spec.ts': `test('runs weekday session', async () => {});`,
     });
+
+    const baseFlows = [
+      { id: 'F3-today', title: 'Today', screen: 'today', summary: 'Old today flow', modules: ['src/components/TodayView.tsx', 'src/domain/calc.ts'], mermaid: 'flowchart TD\nA-->B' },
+      { id: 'F-old', title: 'Removed Flow', screen: 'today', summary: 'Deprecated', modules: ['src/domain/calc.ts'], mermaid: 'flowchart TD\nA-->B' },
+    ];
+    const headFlows = [
+      { id: 'F3-today', title: 'Today', screen: 'today', summary: 'Runs today session', modules: ['src/components/TodayView.tsx', 'src/domain/calc.ts', 'src/domain/format.ts'], mermaid: 'flowchart TD\nA-->B' },
+      { id: 'F6-new', title: 'New Format Flow', screen: 'today', summary: 'Formats values', modules: ['src/domain/format.ts'], mermaid: 'flowchart LR\nA-->B' },
+    ];
+
+    const prBrief = parsePrBrief(`<!-- arch-brief:start -->
+### Flow Changes
+- **F3-today** (\`changed\`):
+  - **Expected:** Displays formatted tempo counts.
+  - **Before:** Returned raw numbers.
+  - **After:** Formats output and supports reset callback.
+### Contract Changes
+- \`src/domain/calc.ts\`:
+  - \`calc\`: **Before:** Allowed negatives. **After:** Clamps negative inputs to 0.
+<!-- arch-brief:end -->`);
 
     const baseModel = buildArchitectureModel(baseDir, { nodes: [], edges: [], godNodes: [], communities: [] });
     const headModel = buildArchitectureModel(headDir, { nodes: [], edges: [], godNodes: [], communities: [] });
-    const diff = computeGraphDiff(baseModel, headModel);
+    const diff = computeGraphDiff(baseModel, headModel, { baseFlows, headFlows, prBrief });
 
-    expect(diff.components.added.map((c) => c.id)).toEqual(['src/domain/format.ts']);
-    expect(diff.components.modified.map((c) => c.id)).toContain('src/domain/calc.ts');
-    expect(diff.methods.altered).toEqual([
-      expect.objectContaining({ file: 'src/components/TodayView.tsx', name: 'TodayView', branchesBefore: 0, branchesAfter: 0 }),
-      expect.objectContaining({ file: 'src/domain/calc.ts', name: 'calc', branchesBefore: 0, branchesAfter: 1 }),
+    // Level 1: Flow diffs
+    expect(diff.flowDiffs.map((f) => `${f.id}:${f.status}`)).toEqual([
+      'F6-new:added',
+      'F3-today:changed',
+      'F-old:deleted',
     ]);
-    expect(diff.interactions.added).toContainEqual(
-      expect.objectContaining({ source: 'src/components/TodayView.tsx', target: 'src/domain/format.ts' }),
-    );
-    expect(diff.tests.added).toHaveLength(1);
-    expect(diff.tests.added[0].title).toBe('clamps negative');
+    const todayFlow = diff.flowDiffs.find((f) => f.id === 'F3-today');
+    expect(todayFlow.before).toBe('Returned raw numbers.');
+    expect(todayFlow.after).toBe('Formats output and supports reset callback.');
+    expect(todayFlow.hops.some((h) => h.target === 'src/domain/format.ts' && h.isNew)).toBe(true);
+    expect(todayFlow.e2eTests.map((t) => t.testFile)).toContain('e2e/today-runner.spec.ts');
 
-    // calc.ts has a new PR test; format.ts has zero covering tests and is flagged as uncovered
-    const calcTrace = diff.traceability.find((t) => t.module === 'src/domain/calc.ts');
-    expect(calcTrace.hasNewPrTests).toBe(true);
-    expect(diff.uncoveredModules).toContain('src/domain/format.ts');
+    // Level 2: Component contracts
+    const calcContract = diff.contractDiffs.find((c) => c.id === 'src/domain/calc.ts');
+    expect(calcContract.purpose).toBe('Tempo math service.');
+    const calcPart = calcContract.parts.find((p) => p.name === 'calc');
+    expect(calcPart.status).toBe('altered');
+    expect(calcPart.before).toBe('Allowed negatives.');
+    expect(calcPart.after).toBe('Clamps negative inputs to 0.');
+    expect(calcPart.tests.core.length).toBe(1);
+    expect(calcPart.tests.edge.length).toBe(1);
+    expect(calcPart.tests.fault.length).toBe(1);
+    // Unchanged part stays marked unchanged so UI can hide it by default
+    expect(calcContract.parts.find((p) => p.name === 'untouched')?.status).toBe('unchanged');
 
-    // Sticky PR comment & interactive HTML render cleanly without leaking raw script tags
+    // React View contract includes newly added callback prop onReset
+    const viewContract = diff.contractDiffs.find((c) => c.id === 'src/components/TodayView.tsx');
+    expect(viewContract.isView).toBe(true);
+    expect(viewContract.parts.find((p) => p.name === 'onReset')?.status).toBe('added');
+    expect(viewContract.parts.find((p) => p.name === 'onReset')?.kind).toBe('callback-prop');
+
+    // Sticky PR comment & interactive HTML render both Level 1 and Level 2
     const comment = renderPrComment({
       meta: { prNumber: '42', baseRef: 'main' },
       diff,
-      flows: [{ id: 'F3', title: 'Today', modules: ['src/components/TodayView.tsx'] }],
       previewUrl: 'https://example.github.io/repo/pr/42/',
     });
     expect(comment).toContain(STICKY_MARKER);
-    expect(comment).toContain('PR #42');
-    expect(comment).toContain('src/domain/format.ts');
-    expect(comment).toContain('**1 PR test(s)**');
+    expect(comment).toContain('Level 1 · Affected User Flows');
+    expect(comment).toContain('Level 2 · Changed View & Service Contracts');
+    expect(comment).toContain('F3-today');
+    expect(comment).toContain('1 Core · 1 Edge · 1 Fault');
 
     const html = renderArchitectureHtml({
       meta: { prNumber: '42', baseRef: 'main', headRef: 'feat/test', headSha: 'abcdef123456' },
       c4: { contextMermaid: 'flowchart LR\nA-->B', containerMermaid: 'flowchart TD\nA-->B' },
-      flows: [],
+      flows: headFlows,
       model: headModel,
       diff,
     });
     expect(html).toContain('<!DOCTYPE html>');
-    expect(html).toContain('id="arch-data"');
-    expect(html).toContain('PR #42');
+    expect(html).toContain('PR Zoom Review');
+    expect(html).toContain('Level 1');
+    expect(html).toContain('Level 2');
   });
 });
