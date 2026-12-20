@@ -12,6 +12,7 @@ import { FeederFormModal, type FeederFormValues } from './FeederFormModal';
 interface FeedersViewProps {
   feeders: Feeder[];
   sections: Section[];
+  initialFeederId?: string | null;
   onSaveFeeder: (feeder: Feeder) => Promise<boolean>;
   onPatchFeeder: (feederId: string, patch: FeederPatch) => Promise<boolean>;
   onDeleteFeeder: (feederId: string) => Promise<boolean>;
@@ -22,6 +23,7 @@ type SurfaceFilter = 'all' | FeederSurface;
 export function FeedersView({
   feeders,
   sections,
+  initialFeederId = null,
   onSaveFeeder,
   onPatchFeeder,
   onDeleteFeeder,
@@ -29,13 +31,21 @@ export function FeedersView({
   const [surfaceFilter, setSurfaceFilter] = useState<SurfaceFilter>('all');
   const [tagFilter, setTagFilter] = useState<string>('all');
   const [selectedFeederId, setSelectedFeederId] = useState<string | null>(
-    () => feeders[0]?.id ?? null,
+    () => initialFeederId ?? feeders[0]?.id ?? null,
   );
   const [formOpen, setFormOpen] = useState(false);
   const [editingFeeder, setEditingFeeder] = useState<Feeder | null>(null);
   const [deletingFeeder, setDeletingFeeder] = useState<Feeder | null>(null);
   const [deletingBusy, setDeletingBusy] = useState(false);
   const [autoOpenGridId, setAutoOpenGridId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialFeederId && feeders.some((f) => f.id === initialFeederId)) {
+      setSurfaceFilter('all');
+      setTagFilter('all');
+      setSelectedFeederId(initialFeederId);
+    }
+  }, [initialFeederId, feeders]);
 
   const allTechniqueTags = useMemo(
     () => collectTechniqueTags(sections, feeders),

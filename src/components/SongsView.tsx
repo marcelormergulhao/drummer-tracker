@@ -5,6 +5,7 @@ import type { SectionPatch, SongPatch } from '../storage/db';
 import { computeSongMastery } from '../domain/practiceEngine';
 import { collectTechniqueTags } from '../domain/songStudio';
 import { useDialog } from '../hooks/useDialog';
+import { RepertoireShelfCard } from './RepertoireShelfCard';
 import { SongFormModal, type SongFormValues } from './SongFormModal';
 import { SongStudio } from './SongStudio';
 
@@ -158,6 +159,8 @@ export function SongsView({
               <span>New Song</span>
             </button>
           </div>
+
+          <RepertoireShelfCard songs={songs} sections={sections} onOpenSong={onSelectSong} />
 
           {songs.length === 0 ? (
             <div className="studio-card empty-section-state">
