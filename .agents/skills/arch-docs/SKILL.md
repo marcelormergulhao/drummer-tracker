@@ -23,7 +23,8 @@ Regenerates the Graphify AST graph (`graphify-out/`), the 2-level zoom-in HTML e
    ```bash
    npm run arch:pr
    ```
-   *(Pass `-- --base <branch>` for stacked PRs targeting a branch other than `main`, or `-- --pr-body <file>` to preview a local PR brief.)*
+   *(Pass `-- --base <branch>` for stacked PRs targeting a branch other than `main`, `npm run arch:generate` for a baseline without a diff, or `-- --pr-body <file>` to preview a local PR brief.)*
+   Preview locally anytime via `python -m http.server 4174 --directory graphify-out/arch-site` (open `http://localhost:4174`).
    Read `graphify-out/pr-review.md` and check:
    - **Level 1 (Flows):** Every affected user flow has E2E or behavioral UI validation.
    - **Level 2 (Contracts):** Every added or altered public export / View prop has Core, Edge Case, and Fault/Validation tests where applicable, and zero changed production modules are Uncovered.
