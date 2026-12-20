@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generatedAt": "2026-12-20T13:45:13.945Z",
+    "generatedAt": "2026-12-20T14:06:34.492Z",
     "headRef": "HEAD",
-    "headSha": "688a6721d15c689eb518577d70616dd3bee84a75",
+    "headSha": "e3a4e93c3f23af2fff0a6130c9a1658c73ee03be",
     "baseRef": "origin/main",
     "prNumber": "17"
   },
@@ -219,7 +219,9 @@
               "Section",
               "Song",
               "SongStatus"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/practiceEngine.ts",
@@ -231,13 +233,25 @@
               "toLocalDateKey",
               "DueReviewItem",
               "Sm2Rating"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createInitialColdRecallSm2",
+              "createInitialHotspotSm2",
+              "getDueReviewItems",
+              "rateSm2",
+              "toLocalDateKey"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/domain/songStudio.ts",
             "symbols": [
               "sanitizeHttpUrl"
-            ]
+            ],
+            "runtimeSymbols": [
+              "sanitizeHttpUrl"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/storage/db.ts",
@@ -248,43 +262,71 @@
               "SectionPatch",
               "SongPatch",
               "StoreSnapshot"
-            ]
+            ],
+            "runtimeSymbols": [
+              "drummerRepository"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/hooks/useWakeLock.ts",
             "symbols": [
               "useWakeLock"
-            ]
+            ],
+            "runtimeSymbols": [
+              "useWakeLock"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/FeedersView.tsx",
             "symbols": [
               "FeedersView"
-            ]
+            ],
+            "runtimeSymbols": [
+              "FeedersView"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/MetronomeView.tsx",
             "symbols": [
               "MetronomeView"
-            ]
+            ],
+            "runtimeSymbols": [
+              "MetronomeView"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/SettingsModal.tsx",
             "symbols": [
               "SettingsModal"
-            ]
+            ],
+            "runtimeSymbols": [
+              "SettingsModal"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/Sm2RatingButtons.tsx",
             "symbols": [
               "Sm2RatingButtons"
-            ]
+            ],
+            "runtimeSymbols": [
+              "Sm2RatingButtons"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/SongsView.tsx",
             "symbols": [
               "SongsView"
-            ]
+            ],
+            "runtimeSymbols": [
+              "SongsView"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -434,7 +476,9 @@
               "DrumHit",
               "DrumPattern",
               "DrumVoice"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/drumNotation.ts",
@@ -442,14 +486,25 @@
               "DRUM_VOICES",
               "getStepsPerBeat",
               "getTotalSteps"
-            ]
+            ],
+            "runtimeSymbols": [
+              "DRUM_VOICES",
+              "getStepsPerBeat",
+              "getTotalSteps"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/audio/playbackCoordinator.ts",
             "symbols": [
               "claimAudioSource",
               "releaseAudioSource"
-            ]
+            ],
+            "runtimeSymbols": [
+              "claimAudioSource",
+              "releaseAudioSource"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -571,14 +626,27 @@
               "AutoLadderConfig",
               "GapClickConfig",
               "MetronomeSubdivision"
-            ]
+            ],
+            "runtimeSymbols": [
+              "METRONOME_BEATS_PER_BAR",
+              "clampMetronomeBpm",
+              "computeAutoLadderBpm",
+              "getMetronomeStepsPerBeat",
+              "isGapClickMutedBar"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/audio/playbackCoordinator.ts",
             "symbols": [
               "claimAudioSource",
               "releaseAudioSource"
-            ]
+            ],
+            "runtimeSymbols": [
+              "claimAudioSource",
+              "releaseAudioSource"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -752,7 +820,12 @@
               "clampMetronomeBpm",
               "recordTapTempo",
               "MetronomeSubdivision"
-            ]
+            ],
+            "runtimeSymbols": [
+              "clampMetronomeBpm",
+              "recordTapTempo"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/audio/metronomeEngine.ts",
@@ -760,7 +833,11 @@
               "createMetronomeEngine",
               "MetronomeEngine",
               "MetronomeTick"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createMetronomeEngine"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -889,7 +966,9 @@
               "DrumPattern",
               "DrumSubdivision",
               "DrumVoice"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/drumNotation.ts",
@@ -903,20 +982,40 @@
               "resizePattern",
               "togglePatternStickingStep",
               "togglePatternVoiceStep"
-            ]
+            ],
+            "runtimeSymbols": [
+              "DRUM_VOICES",
+              "createEmptyPattern",
+              "getStepLabels",
+              "getStepsPerBar",
+              "getStepsPerBeat",
+              "getTotalSteps",
+              "resizePattern",
+              "togglePatternStickingStep",
+              "togglePatternVoiceStep"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/audio/drumSynth.ts",
             "symbols": [
               "createDrumSynth",
               "DrumSynthController"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createDrumSynth"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/DrumStaffSvg.tsx",
             "symbols": [
               "DrumStaffSvg"
-            ]
+            ],
+            "runtimeSymbols": [
+              "DrumStaffSvg"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -989,13 +1088,19 @@
             "target": "src/domain/types.ts",
             "symbols": [
               "DrumPattern"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/drumNotation.ts",
             "symbols": [
               "buildDrumStaffLayout"
-            ]
+            ],
+            "runtimeSymbols": [
+              "buildDrumStaffLayout"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -1089,13 +1194,19 @@
             "symbols": [
               "Feeder",
               "FeederSurface"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/hooks/useDialog.ts",
             "symbols": [
               "useDialog"
-            ]
+            ],
+            "runtimeSymbols": [
+              "useDialog"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -1242,50 +1353,78 @@
               "Feeder",
               "FeederSurface",
               "Section"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "FeederPatch"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/songStudio.ts",
             "symbols": [
               "collectTechniqueTags"
-            ]
+            ],
+            "runtimeSymbols": [
+              "collectTechniqueTags"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/domain/drumNotation.ts",
             "symbols": [
               "createEmptyPattern"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createEmptyPattern"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/hooks/useDialog.ts",
             "symbols": [
               "useDialog"
-            ]
+            ],
+            "runtimeSymbols": [
+              "useDialog"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/CompactMetronomeBar.tsx",
             "symbols": [
               "CompactMetronomeBar"
-            ]
+            ],
+            "runtimeSymbols": [
+              "CompactMetronomeBar"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/DrumNotationEditor.tsx",
             "symbols": [
               "DrumNotationEditor"
-            ]
+            ],
+            "runtimeSymbols": [
+              "DrumNotationEditor"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/FeederFormModal.tsx",
             "symbols": [
               "FeederFormModal",
               "FeederFormValues"
-            ]
+            ],
+            "runtimeSymbols": [
+              "FeederFormModal"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -1359,13 +1498,17 @@
             "symbols": [
               "Section",
               "Song"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "SongPatch"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/practiceEngine.ts",
@@ -1376,13 +1519,24 @@
               "toggleSongMasteryGate",
               "ManualMasteryGate",
               "Sm2Rating"
-            ]
+            ],
+            "runtimeSymbols": [
+              "computeSongMastery",
+              "createInitialColdRecallSm2",
+              "rateSm2",
+              "toggleSongMasteryGate"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/Sm2RatingButtons.tsx",
             "symbols": [
               "Sm2RatingButtons"
-            ]
+            ],
+            "runtimeSymbols": [
+              "Sm2RatingButtons"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -1463,7 +1617,14 @@
               "AutoLadderConfig",
               "GapClickConfig",
               "MetronomeSubdivision"
-            ]
+            ],
+            "runtimeSymbols": [
+              "MAX_METRONOME_BPM",
+              "MIN_METRONOME_BPM",
+              "clampMetronomeBpm",
+              "recordTapTempo"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/audio/metronomeEngine.ts",
@@ -1472,7 +1633,11 @@
               "MetronomeConfig",
               "MetronomeEngine",
               "MetronomeTick"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createMetronomeEngine"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -1576,19 +1741,29 @@
             "target": "src/domain/types.ts",
             "symbols": [
               "ScreenshotAttachment"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/storage/imageCompression.ts",
             "symbols": [
               "compressImageFile"
-            ]
+            ],
+            "runtimeSymbols": [
+              "compressImageFile"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/hooks/useDialog.ts",
             "symbols": [
               "useDialog"
-            ]
+            ],
+            "runtimeSymbols": [
+              "useDialog"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -1671,13 +1846,19 @@
             "target": "src/storage/db.ts",
             "symbols": [
               "StoreSnapshot"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/hooks/useDialog.ts",
             "symbols": [
               "useDialog"
-            ]
+            ],
+            "runtimeSymbols": [
+              "useDialog"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -1740,7 +1921,9 @@
             "target": "src/domain/practiceEngine.ts",
             "symbols": [
               "Sm2Rating"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           }
         ]
       },
@@ -1825,7 +2008,9 @@
               "ExternalLinks",
               "Song",
               "SongStatus"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/songStudio.ts",
@@ -1833,13 +2018,23 @@
               "normalizeYouTubeUrl",
               "parseYouTubeVideoId",
               "sanitizeHttpUrl"
-            ]
+            ],
+            "runtimeSymbols": [
+              "normalizeYouTubeUrl",
+              "parseYouTubeVideoId",
+              "sanitizeHttpUrl"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/hooks/useDialog.ts",
             "symbols": [
               "useDialog"
-            ]
+            ],
+            "runtimeSymbols": [
+              "useDialog"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -2075,14 +2270,18 @@
               "Section",
               "Song",
               "SongStatus"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "SectionPatch",
               "SongPatch"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/songStudio.ts",
@@ -2094,62 +2293,108 @@
               "parseYouTubeChapters",
               "sanitizeHttpUrl",
               "GenrePreset"
-            ]
+            ],
+            "runtimeSymbols": [
+              "GENRE_PRESETS",
+              "createSectionsFromPreset",
+              "formatSeconds",
+              "makeSectionRecord",
+              "parseYouTubeChapters",
+              "sanitizeHttpUrl"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/domain/drumNotation.ts",
             "symbols": [
               "createEmptyPattern"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createEmptyPattern"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/domain/practiceEngine.ts",
             "symbols": [
               "computeSongMastery",
               "ensureHotspotSm2"
-            ]
+            ],
+            "runtimeSymbols": [
+              "computeSongMastery",
+              "ensureHotspotSm2"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/hooks/useDialog.ts",
             "symbols": [
               "useDialog"
-            ]
+            ],
+            "runtimeSymbols": [
+              "useDialog"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/CompactMetronomeBar.tsx",
             "symbols": [
               "CompactMetronomeBar"
-            ]
+            ],
+            "runtimeSymbols": [
+              "CompactMetronomeBar"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/DrumNotationEditor.tsx",
             "symbols": [
               "DrumNotationEditor"
-            ]
+            ],
+            "runtimeSymbols": [
+              "DrumNotationEditor"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/MasteryGatesPanel.tsx",
             "symbols": [
               "MasteryGatesPanel"
-            ]
+            ],
+            "runtimeSymbols": [
+              "MasteryGatesPanel"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/SectionScreenshots.tsx",
             "symbols": [
               "SectionScreenshots"
-            ]
+            ],
+            "runtimeSymbols": [
+              "SectionScreenshots"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/TempoLadderCard.tsx",
             "symbols": [
               "TempoLadderCard"
-            ]
+            ],
+            "runtimeSymbols": [
+              "TempoLadderCard"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/YouTubePlayer.tsx",
             "symbols": [
               "YouTubePlayer"
-            ]
+            ],
+            "runtimeSymbols": [
+              "YouTubePlayer"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -2386,45 +2631,69 @@
               "Section",
               "Song",
               "SongStatus"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "SectionPatch",
               "SongPatch"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/practiceEngine.ts",
             "symbols": [
               "computeSongMastery"
-            ]
+            ],
+            "runtimeSymbols": [
+              "computeSongMastery"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/domain/songStudio.ts",
             "symbols": [
               "collectTechniqueTags"
-            ]
+            ],
+            "runtimeSymbols": [
+              "collectTechniqueTags"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/hooks/useDialog.ts",
             "symbols": [
               "useDialog"
-            ]
+            ],
+            "runtimeSymbols": [
+              "useDialog"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/SongFormModal.tsx",
             "symbols": [
               "SongFormModal",
               "SongFormValues"
-            ]
+            ],
+            "runtimeSymbols": [
+              "SongFormModal"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/SongStudio.tsx",
             "symbols": [
               "SongStudio"
-            ]
+            ],
+            "runtimeSymbols": [
+              "SongStudio"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -2487,13 +2756,17 @@
             "target": "src/domain/types.ts",
             "symbols": [
               "Section"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "SectionPatch"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/practiceEngine.ts",
@@ -2511,13 +2784,32 @@
               "isSectionDecoded",
               "rateSm2",
               "Sm2Rating"
-            ]
+            ],
+            "runtimeSymbols": [
+              "DECODE_THRESHOLD_RATIO",
+              "MAX_BPM",
+              "MIN_BPM",
+              "STREAK_TARGET",
+              "applyCleanRep",
+              "applyManualBpms",
+              "applyMissedRep",
+              "createInitialHotspotSm2",
+              "getSectionProgressPercent",
+              "isHotspotDecoded",
+              "isSectionDecoded",
+              "rateSm2"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/components/Sm2RatingButtons.tsx",
             "symbols": [
               "Sm2RatingButtons"
-            ]
+            ],
+            "runtimeSymbols": [
+              "Sm2RatingButtons"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -2652,7 +2944,9 @@
             "symbols": [
               "Section",
               "Song"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/songStudio.ts",
@@ -2661,14 +2955,26 @@
               "normalizeYouTubeUrl",
               "parseYouTubeVideoId",
               "sanitizeHttpUrl"
-            ]
+            ],
+            "runtimeSymbols": [
+              "formatSeconds",
+              "normalizeYouTubeUrl",
+              "parseYouTubeVideoId",
+              "sanitizeHttpUrl"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/audio/playbackCoordinator.ts",
             "symbols": [
               "claimAudioSource",
               "releaseAudioSource"
-            ]
+            ],
+            "runtimeSymbols": [
+              "claimAudioSource",
+              "releaseAudioSource"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -2947,7 +3253,9 @@
               "DrumSubdivision",
               "DrumVoice",
               "StickingMark"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           }
         ]
       },
@@ -3449,7 +3757,9 @@
               "Section",
               "Sm2State",
               "Song"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           }
         ]
       },
@@ -3685,7 +3995,9 @@
               "Section",
               "Song",
               "SongStatus"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           }
         ]
       },
@@ -3790,7 +4102,11 @@
             "target": "src/App.tsx",
             "symbols": [
               "App"
-            ]
+            ],
+            "runtimeSymbols": [
+              "App"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -4047,19 +4363,29 @@
               "Section",
               "Song",
               "SongStatus"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/songStudio.ts",
             "symbols": [
               "resolveStatusTransition"
-            ]
+            ],
+            "runtimeSymbols": [
+              "resolveStatusTransition"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/storage/seedData.ts",
             "symbols": [
               "createStarterSeed"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createStarterSeed"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -4186,7 +4512,9 @@
               "Feeder",
               "Section",
               "Song"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           }
         ]
       }
@@ -4198,7 +4526,11 @@
         "relation": "imports",
         "symbols": [
           "FeedersView"
-        ]
+        ],
+        "runtimeSymbols": [
+          "FeedersView"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/App.tsx",
@@ -4206,7 +4538,11 @@
         "relation": "imports",
         "symbols": [
           "MetronomeView"
-        ]
+        ],
+        "runtimeSymbols": [
+          "MetronomeView"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/App.tsx",
@@ -4214,7 +4550,11 @@
         "relation": "imports",
         "symbols": [
           "SettingsModal"
-        ]
+        ],
+        "runtimeSymbols": [
+          "SettingsModal"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/App.tsx",
@@ -4222,7 +4562,11 @@
         "relation": "imports",
         "symbols": [
           "Sm2RatingButtons"
-        ]
+        ],
+        "runtimeSymbols": [
+          "Sm2RatingButtons"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/App.tsx",
@@ -4230,7 +4574,11 @@
         "relation": "imports",
         "symbols": [
           "SongsView"
-        ]
+        ],
+        "runtimeSymbols": [
+          "SongsView"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/App.tsx",
@@ -4244,7 +4592,15 @@
           "toLocalDateKey",
           "DueReviewItem",
           "Sm2Rating"
-        ]
+        ],
+        "runtimeSymbols": [
+          "createInitialColdRecallSm2",
+          "createInitialHotspotSm2",
+          "getDueReviewItems",
+          "rateSm2",
+          "toLocalDateKey"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/App.tsx",
@@ -4252,7 +4608,11 @@
         "relation": "imports",
         "symbols": [
           "sanitizeHttpUrl"
-        ]
+        ],
+        "runtimeSymbols": [
+          "sanitizeHttpUrl"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/App.tsx",
@@ -4264,7 +4624,9 @@
           "Section",
           "Song",
           "SongStatus"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/App.tsx",
@@ -4272,7 +4634,11 @@
         "relation": "imports",
         "symbols": [
           "useWakeLock"
-        ]
+        ],
+        "runtimeSymbols": [
+          "useWakeLock"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/App.tsx",
@@ -4285,7 +4651,11 @@
           "SectionPatch",
           "SongPatch",
           "StoreSnapshot"
-        ]
+        ],
+        "runtimeSymbols": [
+          "drummerRepository"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/audio/drumSynth.ts",
@@ -4294,7 +4664,12 @@
         "symbols": [
           "claimAudioSource",
           "releaseAudioSource"
-        ]
+        ],
+        "runtimeSymbols": [
+          "claimAudioSource",
+          "releaseAudioSource"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/audio/drumSynth.ts",
@@ -4304,7 +4679,13 @@
           "DRUM_VOICES",
           "getStepsPerBeat",
           "getTotalSteps"
-        ]
+        ],
+        "runtimeSymbols": [
+          "DRUM_VOICES",
+          "getStepsPerBeat",
+          "getTotalSteps"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/audio/drumSynth.ts",
@@ -4314,7 +4695,9 @@
           "DrumHit",
           "DrumPattern",
           "DrumVoice"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/audio/metronomeEngine.ts",
@@ -4323,7 +4706,12 @@
         "symbols": [
           "claimAudioSource",
           "releaseAudioSource"
-        ]
+        ],
+        "runtimeSymbols": [
+          "claimAudioSource",
+          "releaseAudioSource"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/audio/metronomeEngine.ts",
@@ -4338,7 +4726,15 @@
           "AutoLadderConfig",
           "GapClickConfig",
           "MetronomeSubdivision"
-        ]
+        ],
+        "runtimeSymbols": [
+          "METRONOME_BEATS_PER_BAR",
+          "clampMetronomeBpm",
+          "computeAutoLadderBpm",
+          "getMetronomeStepsPerBeat",
+          "isGapClickMutedBar"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/CompactMetronomeBar.tsx",
@@ -4348,7 +4744,11 @@
           "createMetronomeEngine",
           "MetronomeEngine",
           "MetronomeTick"
-        ]
+        ],
+        "runtimeSymbols": [
+          "createMetronomeEngine"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/CompactMetronomeBar.tsx",
@@ -4358,7 +4758,12 @@
           "clampMetronomeBpm",
           "recordTapTempo",
           "MetronomeSubdivision"
-        ]
+        ],
+        "runtimeSymbols": [
+          "clampMetronomeBpm",
+          "recordTapTempo"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/DrumNotationEditor.tsx",
@@ -4367,7 +4772,11 @@
         "symbols": [
           "createDrumSynth",
           "DrumSynthController"
-        ]
+        ],
+        "runtimeSymbols": [
+          "createDrumSynth"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/DrumNotationEditor.tsx",
@@ -4375,7 +4784,11 @@
         "relation": "imports",
         "symbols": [
           "DrumStaffSvg"
-        ]
+        ],
+        "runtimeSymbols": [
+          "DrumStaffSvg"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/DrumNotationEditor.tsx",
@@ -4391,7 +4804,19 @@
           "resizePattern",
           "togglePatternStickingStep",
           "togglePatternVoiceStep"
-        ]
+        ],
+        "runtimeSymbols": [
+          "DRUM_VOICES",
+          "createEmptyPattern",
+          "getStepLabels",
+          "getStepsPerBar",
+          "getStepsPerBeat",
+          "getTotalSteps",
+          "resizePattern",
+          "togglePatternStickingStep",
+          "togglePatternVoiceStep"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/DrumNotationEditor.tsx",
@@ -4402,7 +4827,9 @@
           "DrumPattern",
           "DrumSubdivision",
           "DrumVoice"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/DrumStaffSvg.tsx",
@@ -4410,7 +4837,11 @@
         "relation": "imports",
         "symbols": [
           "buildDrumStaffLayout"
-        ]
+        ],
+        "runtimeSymbols": [
+          "buildDrumStaffLayout"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/DrumStaffSvg.tsx",
@@ -4418,7 +4849,9 @@
         "relation": "imports",
         "symbols": [
           "DrumPattern"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/FeederFormModal.tsx",
@@ -4427,7 +4860,9 @@
         "symbols": [
           "Feeder",
           "FeederSurface"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/FeederFormModal.tsx",
@@ -4435,7 +4870,11 @@
         "relation": "imports",
         "symbols": [
           "useDialog"
-        ]
+        ],
+        "runtimeSymbols": [
+          "useDialog"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/FeedersView.tsx",
@@ -4443,7 +4882,11 @@
         "relation": "imports",
         "symbols": [
           "CompactMetronomeBar"
-        ]
+        ],
+        "runtimeSymbols": [
+          "CompactMetronomeBar"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/FeedersView.tsx",
@@ -4451,7 +4894,11 @@
         "relation": "imports",
         "symbols": [
           "DrumNotationEditor"
-        ]
+        ],
+        "runtimeSymbols": [
+          "DrumNotationEditor"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/FeedersView.tsx",
@@ -4460,7 +4907,11 @@
         "symbols": [
           "FeederFormModal",
           "FeederFormValues"
-        ]
+        ],
+        "runtimeSymbols": [
+          "FeederFormModal"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/FeedersView.tsx",
@@ -4468,7 +4919,11 @@
         "relation": "imports",
         "symbols": [
           "createEmptyPattern"
-        ]
+        ],
+        "runtimeSymbols": [
+          "createEmptyPattern"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/FeedersView.tsx",
@@ -4476,7 +4931,11 @@
         "relation": "imports",
         "symbols": [
           "collectTechniqueTags"
-        ]
+        ],
+        "runtimeSymbols": [
+          "collectTechniqueTags"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/FeedersView.tsx",
@@ -4487,7 +4946,9 @@
           "Feeder",
           "FeederSurface",
           "Section"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/FeedersView.tsx",
@@ -4495,7 +4956,11 @@
         "relation": "imports",
         "symbols": [
           "useDialog"
-        ]
+        ],
+        "runtimeSymbols": [
+          "useDialog"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/FeedersView.tsx",
@@ -4503,7 +4968,9 @@
         "relation": "imports",
         "symbols": [
           "FeederPatch"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/MasteryGatesPanel.tsx",
@@ -4511,7 +4978,11 @@
         "relation": "imports",
         "symbols": [
           "Sm2RatingButtons"
-        ]
+        ],
+        "runtimeSymbols": [
+          "Sm2RatingButtons"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/MasteryGatesPanel.tsx",
@@ -4524,7 +4995,14 @@
           "toggleSongMasteryGate",
           "ManualMasteryGate",
           "Sm2Rating"
-        ]
+        ],
+        "runtimeSymbols": [
+          "computeSongMastery",
+          "createInitialColdRecallSm2",
+          "rateSm2",
+          "toggleSongMasteryGate"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/MasteryGatesPanel.tsx",
@@ -4533,7 +5011,9 @@
         "symbols": [
           "Section",
           "Song"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/MasteryGatesPanel.tsx",
@@ -4541,7 +5021,9 @@
         "relation": "imports",
         "symbols": [
           "SongPatch"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/MetronomeView.tsx",
@@ -4552,7 +5034,11 @@
           "MetronomeConfig",
           "MetronomeEngine",
           "MetronomeTick"
-        ]
+        ],
+        "runtimeSymbols": [
+          "createMetronomeEngine"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/MetronomeView.tsx",
@@ -4566,7 +5052,14 @@
           "AutoLadderConfig",
           "GapClickConfig",
           "MetronomeSubdivision"
-        ]
+        ],
+        "runtimeSymbols": [
+          "MAX_METRONOME_BPM",
+          "MIN_METRONOME_BPM",
+          "clampMetronomeBpm",
+          "recordTapTempo"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SectionScreenshots.tsx",
@@ -4574,7 +5067,9 @@
         "relation": "imports",
         "symbols": [
           "ScreenshotAttachment"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/SectionScreenshots.tsx",
@@ -4582,7 +5077,11 @@
         "relation": "imports",
         "symbols": [
           "useDialog"
-        ]
+        ],
+        "runtimeSymbols": [
+          "useDialog"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SectionScreenshots.tsx",
@@ -4590,7 +5089,11 @@
         "relation": "imports",
         "symbols": [
           "compressImageFile"
-        ]
+        ],
+        "runtimeSymbols": [
+          "compressImageFile"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SettingsModal.tsx",
@@ -4598,7 +5101,11 @@
         "relation": "imports",
         "symbols": [
           "useDialog"
-        ]
+        ],
+        "runtimeSymbols": [
+          "useDialog"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SettingsModal.tsx",
@@ -4606,7 +5113,9 @@
         "relation": "imports",
         "symbols": [
           "StoreSnapshot"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/Sm2RatingButtons.tsx",
@@ -4614,7 +5123,9 @@
         "relation": "imports",
         "symbols": [
           "Sm2Rating"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/SongFormModal.tsx",
@@ -4624,7 +5135,13 @@
           "normalizeYouTubeUrl",
           "parseYouTubeVideoId",
           "sanitizeHttpUrl"
-        ]
+        ],
+        "runtimeSymbols": [
+          "normalizeYouTubeUrl",
+          "parseYouTubeVideoId",
+          "sanitizeHttpUrl"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongFormModal.tsx",
@@ -4634,7 +5151,9 @@
           "ExternalLinks",
           "Song",
           "SongStatus"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/SongFormModal.tsx",
@@ -4642,7 +5161,11 @@
         "relation": "imports",
         "symbols": [
           "useDialog"
-        ]
+        ],
+        "runtimeSymbols": [
+          "useDialog"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4650,7 +5173,11 @@
         "relation": "imports",
         "symbols": [
           "CompactMetronomeBar"
-        ]
+        ],
+        "runtimeSymbols": [
+          "CompactMetronomeBar"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4658,7 +5185,11 @@
         "relation": "imports",
         "symbols": [
           "DrumNotationEditor"
-        ]
+        ],
+        "runtimeSymbols": [
+          "DrumNotationEditor"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4666,7 +5197,11 @@
         "relation": "imports",
         "symbols": [
           "MasteryGatesPanel"
-        ]
+        ],
+        "runtimeSymbols": [
+          "MasteryGatesPanel"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4674,7 +5209,11 @@
         "relation": "imports",
         "symbols": [
           "SectionScreenshots"
-        ]
+        ],
+        "runtimeSymbols": [
+          "SectionScreenshots"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4682,7 +5221,11 @@
         "relation": "imports",
         "symbols": [
           "TempoLadderCard"
-        ]
+        ],
+        "runtimeSymbols": [
+          "TempoLadderCard"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4690,7 +5233,11 @@
         "relation": "imports",
         "symbols": [
           "YouTubePlayer"
-        ]
+        ],
+        "runtimeSymbols": [
+          "YouTubePlayer"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4698,7 +5245,11 @@
         "relation": "imports",
         "symbols": [
           "createEmptyPattern"
-        ]
+        ],
+        "runtimeSymbols": [
+          "createEmptyPattern"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4707,7 +5258,12 @@
         "symbols": [
           "computeSongMastery",
           "ensureHotspotSm2"
-        ]
+        ],
+        "runtimeSymbols": [
+          "computeSongMastery",
+          "ensureHotspotSm2"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4721,7 +5277,16 @@
           "parseYouTubeChapters",
           "sanitizeHttpUrl",
           "GenrePreset"
-        ]
+        ],
+        "runtimeSymbols": [
+          "GENRE_PRESETS",
+          "createSectionsFromPreset",
+          "formatSeconds",
+          "makeSectionRecord",
+          "parseYouTubeChapters",
+          "sanitizeHttpUrl"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4731,7 +5296,9 @@
           "Section",
           "Song",
           "SongStatus"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4739,7 +5306,11 @@
         "relation": "imports",
         "symbols": [
           "useDialog"
-        ]
+        ],
+        "runtimeSymbols": [
+          "useDialog"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongStudio.tsx",
@@ -4748,7 +5319,9 @@
         "symbols": [
           "SectionPatch",
           "SongPatch"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/SongsView.tsx",
@@ -4757,7 +5330,11 @@
         "symbols": [
           "SongFormModal",
           "SongFormValues"
-        ]
+        ],
+        "runtimeSymbols": [
+          "SongFormModal"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongsView.tsx",
@@ -4765,7 +5342,11 @@
         "relation": "imports",
         "symbols": [
           "SongStudio"
-        ]
+        ],
+        "runtimeSymbols": [
+          "SongStudio"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongsView.tsx",
@@ -4773,7 +5354,11 @@
         "relation": "imports",
         "symbols": [
           "computeSongMastery"
-        ]
+        ],
+        "runtimeSymbols": [
+          "computeSongMastery"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongsView.tsx",
@@ -4781,7 +5366,11 @@
         "relation": "imports",
         "symbols": [
           "collectTechniqueTags"
-        ]
+        ],
+        "runtimeSymbols": [
+          "collectTechniqueTags"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongsView.tsx",
@@ -4792,7 +5381,9 @@
           "Section",
           "Song",
           "SongStatus"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/SongsView.tsx",
@@ -4800,7 +5391,11 @@
         "relation": "imports",
         "symbols": [
           "useDialog"
-        ]
+        ],
+        "runtimeSymbols": [
+          "useDialog"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/SongsView.tsx",
@@ -4809,7 +5404,9 @@
         "symbols": [
           "SectionPatch",
           "SongPatch"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/TempoLadderCard.tsx",
@@ -4817,7 +5414,11 @@
         "relation": "imports",
         "symbols": [
           "Sm2RatingButtons"
-        ]
+        ],
+        "runtimeSymbols": [
+          "Sm2RatingButtons"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/TempoLadderCard.tsx",
@@ -4837,7 +5438,22 @@
           "isSectionDecoded",
           "rateSm2",
           "Sm2Rating"
-        ]
+        ],
+        "runtimeSymbols": [
+          "DECODE_THRESHOLD_RATIO",
+          "MAX_BPM",
+          "MIN_BPM",
+          "STREAK_TARGET",
+          "applyCleanRep",
+          "applyManualBpms",
+          "applyMissedRep",
+          "createInitialHotspotSm2",
+          "getSectionProgressPercent",
+          "isHotspotDecoded",
+          "isSectionDecoded",
+          "rateSm2"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/TempoLadderCard.tsx",
@@ -4845,7 +5461,9 @@
         "relation": "imports",
         "symbols": [
           "Section"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/TempoLadderCard.tsx",
@@ -4853,7 +5471,9 @@
         "relation": "imports",
         "symbols": [
           "SectionPatch"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/components/YouTubePlayer.tsx",
@@ -4862,7 +5482,12 @@
         "symbols": [
           "claimAudioSource",
           "releaseAudioSource"
-        ]
+        ],
+        "runtimeSymbols": [
+          "claimAudioSource",
+          "releaseAudioSource"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/YouTubePlayer.tsx",
@@ -4873,7 +5498,14 @@
           "normalizeYouTubeUrl",
           "parseYouTubeVideoId",
           "sanitizeHttpUrl"
-        ]
+        ],
+        "runtimeSymbols": [
+          "formatSeconds",
+          "normalizeYouTubeUrl",
+          "parseYouTubeVideoId",
+          "sanitizeHttpUrl"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/YouTubePlayer.tsx",
@@ -4882,7 +5514,9 @@
         "symbols": [
           "Section",
           "Song"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/domain/drumNotation.ts",
@@ -4894,7 +5528,9 @@
           "DrumSubdivision",
           "DrumVoice",
           "StickingMark"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/domain/practiceEngine.ts",
@@ -4904,7 +5540,9 @@
           "Section",
           "Sm2State",
           "Song"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/domain/songStudio.ts",
@@ -4915,7 +5553,9 @@
           "Section",
           "Song",
           "SongStatus"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/main.tsx",
@@ -4923,7 +5563,11 @@
         "relation": "imports",
         "symbols": [
           "App"
-        ]
+        ],
+        "runtimeSymbols": [
+          "App"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/storage/db.ts",
@@ -4931,7 +5575,11 @@
         "relation": "imports",
         "symbols": [
           "resolveStatusTransition"
-        ]
+        ],
+        "runtimeSymbols": [
+          "resolveStatusTransition"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/storage/db.ts",
@@ -4943,7 +5591,9 @@
           "Section",
           "Song",
           "SongStatus"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       },
       {
         "source": "src/storage/db.ts",
@@ -4951,7 +5601,11 @@
         "relation": "imports",
         "symbols": [
           "createStarterSeed"
-        ]
+        ],
+        "runtimeSymbols": [
+          "createStarterSeed"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/storage/seedData.ts",
@@ -4963,7 +5617,9 @@
           "Feeder",
           "Section",
           "Song"
-        ]
+        ],
+        "runtimeSymbols": [],
+        "typeOnly": true
       }
     ],
     "calls": [
@@ -8347,14 +9003,22 @@
             "target": "src/App.tsx",
             "symbols": [
               "App"
-            ]
+            ],
+            "runtimeSymbols": [
+              "App"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "createRepository",
               "DrummerRepository"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createRepository"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -8656,14 +9320,22 @@
             "target": "src/App.tsx",
             "symbols": [
               "App"
-            ]
+            ],
+            "runtimeSymbols": [
+              "App"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "createRepository",
               "DrummerRepository"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createRepository"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -8984,20 +9656,32 @@
             "target": "src/App.tsx",
             "symbols": [
               "App"
-            ]
+            ],
+            "runtimeSymbols": [
+              "App"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "createRepository",
               "DrummerRepository"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createRepository"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/audio/playbackCoordinator.ts",
             "symbols": [
               "stopAllAudioSources"
-            ]
+            ],
+            "runtimeSymbols": [
+              "stopAllAudioSources"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -9361,14 +10045,22 @@
             "target": "src/App.tsx",
             "symbols": [
               "App"
-            ]
+            ],
+            "runtimeSymbols": [
+              "App"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "createRepository",
               "DrummerRepository"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createRepository"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -9678,21 +10370,34 @@
             "target": "src/App.tsx",
             "symbols": [
               "App"
-            ]
+            ],
+            "runtimeSymbols": [
+              "App"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/storage/db.ts",
             "symbols": [
               "createRepository",
               "DrummerRepository"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createRepository"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/domain/practiceEngine.ts",
             "symbols": [
               "addDaysToDateKey",
               "toLocalDateKey"
-            ]
+            ],
+            "runtimeSymbols": [
+              "addDaysToDateKey",
+              "toLocalDateKey"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -9978,7 +10683,9 @@
             "target": "src/domain/types.ts",
             "symbols": [
               "DrumPattern"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/drumNotation.ts",
@@ -9992,7 +10699,19 @@
               "resizePattern",
               "togglePatternStickingStep",
               "togglePatternVoiceStep"
-            ]
+            ],
+            "runtimeSymbols": [
+              "DRUM_VOICES",
+              "buildDrumStaffLayout",
+              "createEmptyPattern",
+              "cycleStickingStep",
+              "cycleVoiceStep",
+              "getStepLabels",
+              "resizePattern",
+              "togglePatternStickingStep",
+              "togglePatternVoiceStep"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -10254,7 +10973,14 @@
               "getMetronomeStepsPerBeat",
               "isGapClickMutedBar",
               "recordTapTempo"
-            ]
+            ],
+            "runtimeSymbols": [
+              "computeAutoLadderBpm",
+              "getMetronomeStepsPerBeat",
+              "isGapClickMutedBar",
+              "recordTapTempo"
+            ],
+            "typeOnly": false
           },
           {
             "target": "src/audio/playbackCoordinator.ts",
@@ -10263,7 +10989,14 @@
               "getActiveAudioSource",
               "releaseAudioSource",
               "stopAllAudioSources"
-            ]
+            ],
+            "runtimeSymbols": [
+              "claimAudioSource",
+              "getActiveAudioSource",
+              "releaseAudioSource",
+              "stopAllAudioSources"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -10466,7 +11199,9 @@
               "Section",
               "Sm2State",
               "Song"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/practiceEngine.ts",
@@ -10486,7 +11221,25 @@
               "rateSm2",
               "toLocalDateKey",
               "toggleSongMasteryGate"
-            ]
+            ],
+            "runtimeSymbols": [
+              "DAILY_REVIEW_CAP",
+              "MAX_BPM",
+              "MIN_BPM",
+              "MIN_RESET_BPM",
+              "addDaysToDateKey",
+              "applyCleanRep",
+              "applyManualBpms",
+              "applyMissedRep",
+              "computeSongMastery",
+              "ensureHotspotSm2",
+              "getDueReviewItems",
+              "getSectionProgressPercent",
+              "rateSm2",
+              "toLocalDateKey",
+              "toggleSongMasteryGate"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -11129,7 +11882,9 @@
               "Feeder",
               "Section",
               "Song"
-            ]
+            ],
+            "runtimeSymbols": [],
+            "typeOnly": true
           },
           {
             "target": "src/domain/songStudio.ts",
@@ -11144,7 +11899,20 @@
               "parseYouTubeVideoId",
               "resolveStatusTransition",
               "sanitizeHttpUrl"
-            ]
+            ],
+            "runtimeSymbols": [
+              "BUILT_IN_TECHNIQUE_TAGS",
+              "GENRE_PRESETS",
+              "collectTechniqueTags",
+              "createSectionsFromPreset",
+              "formatSeconds",
+              "normalizeYouTubeUrl",
+              "parseYouTubeChapters",
+              "parseYouTubeVideoId",
+              "resolveStatusTransition",
+              "sanitizeHttpUrl"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -11628,7 +12396,11 @@
             "symbols": [
               "createRepository",
               "DrummerRepository"
-            ]
+            ],
+            "runtimeSymbols": [
+              "createRepository"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -12018,7 +12790,13 @@
               "MAX_IMAGE_EDGE_PX",
               "MAX_IMAGE_FILE_BYTES",
               "compressImageFile"
-            ]
+            ],
+            "runtimeSymbols": [
+              "MAX_IMAGE_EDGE_PX",
+              "MAX_IMAGE_FILE_BYTES",
+              "compressImageFile"
+            ],
+            "typeOnly": false
           }
         ],
         "tests": [
@@ -20877,7 +21655,8 @@
         "title": "Tempo Ladder Clean Rep -> Mastery Gates -> SM-2 Review",
         "screen": "songs",
         "status": "unchanged",
-        "expected": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
+        "indirectShellOnly": false,
+        "expected": "Drummers often speed up messy passages too early and forget songs weeks after learning them. They need a disciplined rep counter that only raises BPM after consistent clean takes, tracks clear song mastery milestones, and automatically schedules spaced reviews.",
         "before": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
         "after": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
         "hasBriefNote": false,
@@ -20898,6 +21677,9 @@
             "symbols": [
               "Sm2RatingButtons"
             ],
+            "verb": "renders",
+            "shortLabel": "renders Sm2RatingButtons",
+            "description": "Renders child UI component Sm2RatingButtons",
             "isNew": false
           },
           {
@@ -20909,10 +21691,11 @@
               "createInitialHotspotSm2",
               "getDueReviewItems",
               "rateSm2",
-              "toLocalDateKey",
-              "DueReviewItem",
-              "Sm2Rating"
+              "toLocalDateKey"
             ],
+            "verb": "computes",
+            "shortLabel": "calls createInitialColdRecallSm2, createInitialHotspotSm2…",
+            "description": "Executes pure domain logic: createInitialColdRecallSm2, createInitialHotspotSm2, getDueReviewItems, rateSm2, toLocalDateKey",
             "isNew": false
           },
           {
@@ -20920,13 +21703,11 @@
             "source": "src/App.tsx",
             "target": "src/storage/db.ts",
             "symbols": [
-              "drummerRepository",
-              "DrummerRepository",
-              "FeederPatch",
-              "SectionPatch",
-              "SongPatch",
-              "StoreSnapshot"
+              "drummerRepository"
             ],
+            "verb": "persists via",
+            "shortLabel": "persists in IndexedDB",
+            "description": "Reads/writes local IndexedDB via drummerRepository",
             "isNew": false
           },
           {
@@ -20936,6 +21717,9 @@
             "symbols": [
               "Sm2RatingButtons"
             ],
+            "verb": "renders",
+            "shortLabel": "renders Sm2RatingButtons",
+            "description": "Renders child UI component Sm2RatingButtons",
             "isNew": false
           },
           {
@@ -20945,6 +21729,9 @@
             "symbols": [
               "Sm2RatingButtons"
             ],
+            "verb": "renders",
+            "shortLabel": "renders Sm2RatingButtons",
+            "description": "Renders child UI component Sm2RatingButtons",
             "isNew": false
           },
           {
@@ -20955,23 +21742,15 @@
               "computeSongMastery",
               "createInitialColdRecallSm2",
               "rateSm2",
-              "toggleSongMasteryGate",
-              "ManualMasteryGate",
-              "Sm2Rating"
+              "toggleSongMasteryGate"
             ],
+            "verb": "computes",
+            "shortLabel": "calls computeSongMastery, createInitialColdRecallSm2…",
+            "description": "Executes pure domain logic: computeSongMastery, createInitialColdRecallSm2, rateSm2, toggleSongMasteryGate",
             "isNew": false
           },
           {
             "step": 7,
-            "source": "src/components/Sm2RatingButtons.tsx",
-            "target": "src/domain/practiceEngine.ts",
-            "symbols": [
-              "Sm2Rating"
-            ],
-            "isNew": false
-          },
-          {
-            "step": 8,
             "source": "src/components/TempoLadderCard.tsx",
             "target": "src/domain/practiceEngine.ts",
             "symbols": [
@@ -20986,27 +21765,11 @@
               "getSectionProgressPercent",
               "isHotspotDecoded",
               "isSectionDecoded",
-              "rateSm2",
-              "Sm2Rating"
+              "rateSm2"
             ],
-            "isNew": false
-          },
-          {
-            "step": 9,
-            "source": "src/components/MasteryGatesPanel.tsx",
-            "target": "src/storage/db.ts",
-            "symbols": [
-              "SongPatch"
-            ],
-            "isNew": false
-          },
-          {
-            "step": 10,
-            "source": "src/components/TempoLadderCard.tsx",
-            "target": "src/storage/db.ts",
-            "symbols": [
-              "SectionPatch"
-            ],
+            "verb": "computes",
+            "shortLabel": "calls DECODE_THRESHOLD_RATIO, MAX_BPM…",
+            "description": "Executes pure domain logic: DECODE_THRESHOLD_RATIO, MAX_BPM, MIN_BPM, STREAK_TARGET, applyCleanRep (+7)",
             "isNew": false
           }
         ],
@@ -21392,7 +22155,8 @@
         "title": "Mutual Audio Hand-Off & Lookahead Playback",
         "screen": "metronome",
         "status": "unchanged",
-        "expected": "Single-active audio mutex ensuring YouTube, Web Audio Metronome, and Drum Synth cleanly silence each other on tablets.",
+        "indirectShellOnly": false,
+        "expected": "When practicing on a tablet with YouTube play-alongs, a precision click, and drum notation audio previews in the same workspace, overlapping audio streams ruin focus and create jarring noise between takes.",
         "before": "Single-active audio mutex ensuring YouTube, Web Audio Metronome, and Drum Synth cleanly silence each other on tablets.",
         "after": "Single-active audio mutex ensuring YouTube, Web Audio Metronome, and Drum Synth cleanly silence each other on tablets.",
         "hasBriefNote": false,
@@ -21413,9 +22177,11 @@
             "target": "src/domain/metronome.ts",
             "symbols": [
               "clampMetronomeBpm",
-              "recordTapTempo",
-              "MetronomeSubdivision"
+              "recordTapTempo"
             ],
+            "verb": "computes",
+            "shortLabel": "calls clampMetronomeBpm, recordTapTempo",
+            "description": "Executes pure domain logic: clampMetronomeBpm, recordTapTempo",
             "isNew": false
           },
           {
@@ -21426,11 +22192,11 @@
               "MAX_METRONOME_BPM",
               "MIN_METRONOME_BPM",
               "clampMetronomeBpm",
-              "recordTapTempo",
-              "AutoLadderConfig",
-              "GapClickConfig",
-              "MetronomeSubdivision"
+              "recordTapTempo"
             ],
+            "verb": "computes",
+            "shortLabel": "calls MAX_METRONOME_BPM, MIN_METRONOME_BPM…",
+            "description": "Executes pure domain logic: MAX_METRONOME_BPM, MIN_METRONOME_BPM, clampMetronomeBpm, recordTapTempo",
             "isNew": false
           },
           {
@@ -21438,10 +22204,11 @@
             "source": "src/components/CompactMetronomeBar.tsx",
             "target": "src/audio/metronomeEngine.ts",
             "symbols": [
-              "createMetronomeEngine",
-              "MetronomeEngine",
-              "MetronomeTick"
+              "createMetronomeEngine"
             ],
+            "verb": "drives audio",
+            "shortLabel": "drives metronomeEngine",
+            "description": "Controls Web Audio playback via createMetronomeEngine",
             "isNew": false
           },
           {
@@ -21449,11 +22216,11 @@
             "source": "src/components/MetronomeView.tsx",
             "target": "src/audio/metronomeEngine.ts",
             "symbols": [
-              "createMetronomeEngine",
-              "MetronomeConfig",
-              "MetronomeEngine",
-              "MetronomeTick"
+              "createMetronomeEngine"
             ],
+            "verb": "drives audio",
+            "shortLabel": "drives metronomeEngine",
+            "description": "Controls Web Audio playback via createMetronomeEngine",
             "isNew": false
           },
           {
@@ -21464,6 +22231,9 @@
               "claimAudioSource",
               "releaseAudioSource"
             ],
+            "verb": "coordinates audio",
+            "shortLabel": "audio hand-off",
+            "description": "Claims/releases exclusive audio lock via claimAudioSource, releaseAudioSource",
             "isNew": false
           },
           {
@@ -21475,11 +22245,11 @@
               "clampMetronomeBpm",
               "computeAutoLadderBpm",
               "getMetronomeStepsPerBeat",
-              "isGapClickMutedBar",
-              "AutoLadderConfig",
-              "GapClickConfig",
-              "MetronomeSubdivision"
+              "isGapClickMutedBar"
             ],
+            "verb": "computes",
+            "shortLabel": "calls METRONOME_BEATS_PER_BAR, clampMetronomeBpm…",
+            "description": "Executes pure domain logic: METRONOME_BEATS_PER_BAR, clampMetronomeBpm, computeAutoLadderBpm, getMetronomeStepsPerBeat, isGapClickMutedBar",
             "isNew": false
           },
           {
@@ -21490,6 +22260,9 @@
               "claimAudioSource",
               "releaseAudioSource"
             ],
+            "verb": "coordinates audio",
+            "shortLabel": "audio hand-off",
+            "description": "Claims/releases exclusive audio lock via claimAudioSource, releaseAudioSource",
             "isNew": false
           },
           {
@@ -21500,6 +22273,9 @@
               "claimAudioSource",
               "releaseAudioSource"
             ],
+            "verb": "coordinates audio",
+            "shortLabel": "audio hand-off",
+            "description": "Claims/releases exclusive audio lock via claimAudioSource, releaseAudioSource",
             "isNew": false
           }
         ],
@@ -21849,7 +22625,8 @@
         "title": "Today 4-Block Session Runner & Pad-Only Mode",
         "screen": "today",
         "status": "unchanged",
-        "expected": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
+        "indirectShellOnly": false,
+        "expected": "With only 30 minutes on a weekday, deciding what to warm up on, what to review, and which song section to drill wastes valuable kit time—and quiet days need a frictionless switch to practice pad work.",
         "before": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
         "after": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
         "hasBriefNote": false,
@@ -22067,7 +22844,8 @@
         "title": "Song Intake, Single-Active Invariant & Chapter Import",
         "screen": "songs",
         "status": "unchanged",
-        "expected": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
+        "indirectShellOnly": false,
+        "expected": "Juggling too many half-learned songs stalls progress, and slicing a track into playable sections by hand is tedious—especially when label YouTube videos block embedding or the tablet is offline.",
         "before": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
         "after": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
         "hasBriefNote": false,
@@ -22088,6 +22866,9 @@
             "symbols": [
               "YouTubePlayer"
             ],
+            "verb": "renders",
+            "shortLabel": "renders YouTubePlayer",
+            "description": "Renders child UI component YouTubePlayer",
             "isNew": false
           },
           {
@@ -22095,9 +22876,11 @@
             "source": "src/components/SongsView.tsx",
             "target": "src/components/SongFormModal.tsx",
             "symbols": [
-              "SongFormModal",
-              "SongFormValues"
+              "SongFormModal"
             ],
+            "verb": "renders",
+            "shortLabel": "renders SongFormModal",
+            "description": "Renders child UI component SongFormModal",
             "isNew": false
           },
           {
@@ -22107,6 +22890,9 @@
             "symbols": [
               "SongStudio"
             ],
+            "verb": "renders",
+            "shortLabel": "renders SongStudio",
+            "description": "Renders child UI component SongStudio",
             "isNew": false
           },
           {
@@ -22118,6 +22904,9 @@
               "parseYouTubeVideoId",
               "sanitizeHttpUrl"
             ],
+            "verb": "computes",
+            "shortLabel": "calls normalizeYouTubeUrl, parseYouTubeVideoId…",
+            "description": "Executes pure domain logic: normalizeYouTubeUrl, parseYouTubeVideoId, sanitizeHttpUrl",
             "isNew": false
           },
           {
@@ -22130,9 +22919,11 @@
               "formatSeconds",
               "makeSectionRecord",
               "parseYouTubeChapters",
-              "sanitizeHttpUrl",
-              "GenrePreset"
+              "sanitizeHttpUrl"
             ],
+            "verb": "computes",
+            "shortLabel": "calls GENRE_PRESETS, createSectionsFromPreset…",
+            "description": "Executes pure domain logic: GENRE_PRESETS, createSectionsFromPreset, formatSeconds, makeSectionRecord, parseYouTubeChapters (+1)",
             "isNew": false
           },
           {
@@ -22142,6 +22933,9 @@
             "symbols": [
               "collectTechniqueTags"
             ],
+            "verb": "computes",
+            "shortLabel": "calls collectTechniqueTags",
+            "description": "Executes pure domain logic: collectTechniqueTags",
             "isNew": false
           },
           {
@@ -22154,35 +22948,21 @@
               "parseYouTubeVideoId",
               "sanitizeHttpUrl"
             ],
+            "verb": "computes",
+            "shortLabel": "calls formatSeconds, normalizeYouTubeUrl…",
+            "description": "Executes pure domain logic: formatSeconds, normalizeYouTubeUrl, parseYouTubeVideoId, sanitizeHttpUrl",
             "isNew": false
           },
           {
             "step": 8,
-            "source": "src/components/SongStudio.tsx",
-            "target": "src/storage/db.ts",
-            "symbols": [
-              "SectionPatch",
-              "SongPatch"
-            ],
-            "isNew": false
-          },
-          {
-            "step": 9,
-            "source": "src/components/SongsView.tsx",
-            "target": "src/storage/db.ts",
-            "symbols": [
-              "SectionPatch",
-              "SongPatch"
-            ],
-            "isNew": false
-          },
-          {
-            "step": 10,
             "source": "src/storage/db.ts",
             "target": "src/domain/songStudio.ts",
             "symbols": [
               "resolveStatusTransition"
             ],
+            "verb": "computes",
+            "shortLabel": "calls resolveStatusTransition",
+            "description": "Executes pure domain logic: resolveStatusTransition",
             "isNew": false
           }
         ],
@@ -22518,7 +23298,8 @@
         "title": "3-Way Drum Notation Studio, Synth Preview & Screenshots",
         "screen": "feeders",
         "status": "unchanged",
-        "expected": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
+        "indirectShellOnly": false,
+        "expected": "Standard drum charts help drummers decode grooves and fills quickly, while tricky book/Songsterr passages are faster to snap as a chart screenshot—and both must stay readable offline on a dark-mode tablet stand.",
         "before": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
         "after": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
         "hasBriefNote": false,
@@ -22540,6 +23321,9 @@
             "symbols": [
               "DrumStaffSvg"
             ],
+            "verb": "renders",
+            "shortLabel": "renders DrumStaffSvg",
+            "description": "Renders child UI component DrumStaffSvg",
             "isNew": false
           },
           {
@@ -22549,6 +23333,9 @@
             "symbols": [
               "DrumNotationEditor"
             ],
+            "verb": "renders",
+            "shortLabel": "renders DrumNotationEditor",
+            "description": "Renders child UI component DrumNotationEditor",
             "isNew": false
           },
           {
@@ -22566,6 +23353,9 @@
               "togglePatternStickingStep",
               "togglePatternVoiceStep"
             ],
+            "verb": "computes",
+            "shortLabel": "calls DRUM_VOICES, createEmptyPattern…",
+            "description": "Executes pure domain logic: DRUM_VOICES, createEmptyPattern, getStepLabels, getStepsPerBar, getStepsPerBeat (+4)",
             "isNew": false
           },
           {
@@ -22575,6 +23365,9 @@
             "symbols": [
               "buildDrumStaffLayout"
             ],
+            "verb": "computes",
+            "shortLabel": "calls buildDrumStaffLayout",
+            "description": "Executes pure domain logic: buildDrumStaffLayout",
             "isNew": false
           },
           {
@@ -22584,6 +23377,9 @@
             "symbols": [
               "createEmptyPattern"
             ],
+            "verb": "computes",
+            "shortLabel": "calls createEmptyPattern",
+            "description": "Executes pure domain logic: createEmptyPattern",
             "isNew": false
           },
           {
@@ -22591,9 +23387,11 @@
             "source": "src/components/DrumNotationEditor.tsx",
             "target": "src/audio/drumSynth.ts",
             "symbols": [
-              "createDrumSynth",
-              "DrumSynthController"
+              "createDrumSynth"
             ],
+            "verb": "drives audio",
+            "shortLabel": "drives drumSynth",
+            "description": "Controls Web Audio playback via createDrumSynth",
             "isNew": false
           },
           {
@@ -22603,6 +23401,9 @@
             "symbols": [
               "compressImageFile"
             ],
+            "verb": "validates media",
+            "shortLabel": "validates compressImageFile",
+            "description": "Validates & compresses chart image via compressImageFile",
             "isNew": false
           },
           {
@@ -22614,6 +23415,9 @@
               "getStepsPerBeat",
               "getTotalSteps"
             ],
+            "verb": "computes",
+            "shortLabel": "calls DRUM_VOICES, getStepsPerBeat…",
+            "description": "Executes pure domain logic: DRUM_VOICES, getStepsPerBeat, getTotalSteps",
             "isNew": false
           }
         ],
