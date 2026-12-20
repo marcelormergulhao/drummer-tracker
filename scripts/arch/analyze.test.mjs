@@ -196,6 +196,7 @@ test('runs weekday session', async () => {});`,
     expect(todayFlow.before).toBe('Returned raw numbers.');
     expect(todayFlow.after).toBe('Formats output and supports reset callback.');
     expect(todayFlow.hops.some((h) => h.target === 'src/domain/format.ts' && h.isNew)).toBe(true);
+    expect(todayFlow.hops.find((h) => h.target === 'src/domain/format.ts')?.shortLabel).toBe('calls format');
     expect(todayFlow.e2eTests.map((t) => t.testFile)).toContain('e2e/today-runner.spec.ts');
 
     // Level 2: Component contracts

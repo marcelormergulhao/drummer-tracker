@@ -137,7 +137,7 @@ export function renderArchitectureHtml(payload) {
     .zoom-btn.active { background: rgba(56,189,248,0.16); color: #fff; border-color: var(--accent); }
 
     /* Split panes */
-    .review-split { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .review-split { display: grid; grid-template-columns: 285px minmax(0, 1fr); gap: 16px; align-items: start; }
     .contract-split { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
     .explorer-split { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 14px; align-items: start; }
     .flows-split { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -309,7 +309,9 @@ export function renderArchitectureHtml(payload) {
     const addedEdgeSet = new Set((diff?.interactions.added || []).map(e => e.source + '=>' + e.target));
     const removedEdgeList = diff?.interactions.removed || [];
 
-    const affectedFlows = (diff?.flowDiffs || []).filter(f => f.status !== 'unchanged');
+    const affectedFlows = (diff?.flowDiffs || [])
+      .filter(f => f.status !== 'unchanged')
+      .sort((a, b) => Number(Boolean(a.indirectShellOnly)) - Number(Boolean(b.indirectShellOnly)));
     const firstFlowId = affectedFlows[0]?.id || diff?.flowDiffs?.[0]?.id || '';
     const firstContractId = diff?.contractDiffs?.[0]?.id || 'src/App.tsx';
 
@@ -538,15 +540,15 @@ export function renderArchitectureHtml(payload) {
             opacity = isActiveHop ? 0.96 : 0.16;
             width = activeHopStep === hop.step ? 3.2 : 2.2;
             const geom = edgeGeometry(e, hop.step - 1);
-            const shortSym = (hop.symbols || []).slice(0, 2).join(', ') + ((hop.symbols || []).length > 2 ? '…' : '');
-            const labelText = '#' + hop.step + (shortSym ? ' · ' + shortSym : '');
+            const labelCore = hop.shortLabel || ((hop.symbols || []).slice(0, 2).join(', ') + ((hop.symbols || []).length > 2 ? '…' : ''));
+            const labelText = '#' + hop.step + (labelCore ? ' · ' + labelCore : '');
             hopBadges.push({
               step: hop.step,
               x: geom.lx,
               y: geom.ly,
               color: stroke,
-              text: labelText.length > 26 ? labelText.slice(0, 24) + '…' : labelText,
-              fullTooltip: '#' + hop.step + ' ' + hop.source.split('/').pop() + ' → ' + hop.target.split('/').pop() + (hop.symbols?.length ? ' (' + hop.symbols.join(', ') + ')' : ''),
+              text: labelText.length > 30 ? labelText.slice(0, 28) + '…' : labelText,
+              fullTooltip: '#' + hop.step + ' ' + hop.source.split('/').pop() + ' → ' + hop.target.split('/').pop() + ': ' + (hop.description || (hop.symbols || []).join(', ')),
               opacity: isActiveHop ? 1 : 0.25,
             });
             svg += '<path class="svg-edge" data-hop-step="' + hop.step + '" d="' + geom.d + '" fill="none" stroke="' + stroke + '" stroke-width="' + width + '" stroke-opacity="' + opacity + '" marker-end="' + marker + '"><title>' + esc(hopBadges[hopBadges.length - 1].fullTooltip) + '</title></path>';
@@ -674,42 +676,35 @@ export function renderArchitectureHtml(payload) {
     }
 
     function renderPrLevel1(host) {
-      const allFlows = diff.flowDiffs || [];
+      const allFlows = [...(diff.flowDiffs || [])].sort(
+        (a, b) => Number(Boolean(a.indirectShellOnly)) - Number(Boolean(b.indirectShellOnly)),
+      );
       const visibleFlows = state.showUnchangedFlows ? allFlows : allFlows.filter(f => f.status !== 'unchanged');
       const selected = visibleFlows.find(f => f.id === state.selectedPrFlow) || visibleFlows[0] || allFlows[0] || null;
       if (selected) state.selectedPrFlow = selected.id;
 
+      // Compact left sidebar cards: flow name, change badge, and rule verification pill only
       const cardsHtml = visibleFlows.map(f => {
         const isSel = selected && f.id === selected.id;
-        const e2eCount = f.e2eTests.length;
-        const uiCount = f.behavioralTests.length;
         const rules = f.rules || [];
         const verifiedRules = rules.filter(r => r.status === 'verified').length;
-        const ruleBadge = rules.length
-          ? '<span class="pill ' + (verifiedRules === rules.length ? 'added' : 'fault') + '">' + verifiedRules + '/' + rules.length + ' rules verified</span>'
-          : '';
-        return '<button type="button" class="select-card ' + (isSel ? 'active' : '') + '" data-pick-flow="' + esc(f.id) + '">' +
-          '<div class="row-between"><strong>' + esc(f.id) + ' · ' + esc(f.title) + '</strong><span class="pill ' + esc(f.status) + '">' + esc(f.status.toUpperCase()) + '</span></div>' +
-          '<p class="muted" style="margin:6px 0 8px;font-size:0.82rem;">' + esc(f.expected) + '</p>' +
-          '<div class="ba-grid">' +
-            '<div class="ba-box before"><span class="ba-lbl">Before</span>' + esc(f.before) + '</div>' +
-            '<div class="ba-box after"><span class="ba-lbl">After</span>' + esc(f.after) + '</div>' +
-          '</div>' +
-          '<div class="meta-line" style="margin-top:8px;">' +
-            ruleBadge +
-            '<span class="pill e2e">' + e2eCount + ' E2E spec(s)</span>' +
-            '<span class="pill core">' + uiCount + ' UI behavioral test(s)</span>' +
-            '<span class="pill">' + f.hops.length + ' internal hop(s)</span>' +
+        const statusText = f.indirectShellOnly ? 'SHELL TOUCH' : f.status.toUpperCase();
+        const statusCls = f.indirectShellOnly ? 'core' : f.status;
+        return '<button type="button" class="select-card ' + (isSel ? 'active' : '') + '" data-pick-flow="' + esc(f.id) + '" style="padding:10px 12px;margin-bottom:8px;">' +
+          '<strong style="font-size:0.86rem;display:block;">' + esc(f.id) + ' · ' + esc(f.title) + '</strong>' +
+          '<div class="meta-line" style="margin-top:6px;">' +
+            '<span class="pill ' + esc(statusCls) + '">' + esc(statusText) + '</span>' +
+            (rules.length ? '<span class="pill ' + (verifiedRules === rules.length ? 'added' : 'fault') + '">' + verifiedRules + '/' + rules.length + ' rules</span>' : '') +
           '</div>' +
         '</button>';
       }).join('') || '<div class="card"><p class="muted">No user-triggered flows in <code>docs/architecture/flows.json</code> were affected by this PR.</p></div>';
 
-      let rightHtml = '<div class="card"><p class="muted">Select a flow on the left to inspect its components, internal hops, and E2E validation.</p></div>';
+      let rightHtml = '<div class="card"><p class="muted">Select a flow on the left to inspect its Before/After summary, runtime hops, and E2E validation.</p></div>';
       if (selected) {
         const flowModSet = new Set(selected.modules);
-        // Hide all unrelated modules completely — render ONLY components and hops belonging to this flow
+        // Hide all unrelated modules completely — render ONLY components and runtime hops belonging to this flow
         const flowComps = DATA.model.components.filter(c => flowModSet.has(c.id));
-        const flowEdges = DATA.model.edges.filter(e => flowModSet.has(e.source) && flowModSet.has(e.target));
+        const flowEdges = DATA.model.edges.filter(e => flowModSet.has(e.source) && flowModSet.has(e.target) && !e.typeOnly);
         const svgHtml = renderLayeredSvg({
           comps: flowComps,
           edges: flowEdges,
@@ -740,38 +735,45 @@ export function renderArchitectureHtml(payload) {
               '<div class="list-item clickable ' + (state.activeHopStep === h.step ? 'is-active' : '') + '" data-pick-hop="' + h.step + '" style="' + (state.activeHopStep === h.step ? 'border-color:var(--accent);background:#162844;' : '') + '">' +
                 '<div class="row-between"><span><strong>#' + h.step + '</strong> <code>' + esc(h.source.split('/').pop()) + '</code> → <code>' + esc(h.target.split('/').pop()) + '</code></span>' +
                 (h.isNew ? '<span class="pill added">NEW HOP</span>' : '') + '</div>' +
-                (h.symbols.length ? '<div class="meta-line">Passes: ' + esc(h.symbols.slice(0, 6).join(', ')) + (h.symbols.length > 6 ? '…' : '') + '</div>' : '') +
+                '<div class="meta-line" style="margin-top:3px;color:var(--text);">' + esc(h.description || h.shortLabel || '') + '</div>' +
               '</div>'
             ).join('')
-          : '<p class="muted" style="font-size:0.82rem;">No internal edges found between modules in this flow.</p>';
+          : '<p class="muted" style="font-size:0.82rem;">No runtime edges found between modules in this flow.</p>';
 
         const changedInFlow = (diff.contractDiffs || []).filter(c => flowModSet.has(c.id));
         const zoomChips = changedInFlow.map(c =>
           '<button type="button" class="chip diff-on" data-zoom-contract="' + esc(c.id) + '">Zoom into ' + esc(c.name) + ' (' + c.status + ') →</button>'
         ).join('');
 
+        const detailStatusText = selected.indirectShellOnly ? 'SHARED SHELL TOUCH' : selected.status.toUpperCase();
+        const detailStatusCls = selected.indirectShellOnly ? 'core' : selected.status;
+
         rightHtml =
           '<div class="card">' +
-            '<div class="row-between"><h2>' + esc(selected.id) + ' · ' + esc(selected.title) + '</h2>' +
+            '<div class="row-between"><h2>' + esc(selected.id) + ' · ' + esc(selected.title) + ' <span class="pill ' + esc(detailStatusCls) + '">' + esc(detailStatusText) + '</span></h2>' +
               '<div class="toolbar-group">' +
                 (state.activeHopStep ? '<button type="button" class="chip" id="btn-clear-hop">Show all hops</button>' : '') +
                 '<button type="button" class="chip active" id="btn-zoom-flow-contracts">Zoom into Level 2 Contracts →</button>' +
               '</div>' +
             '</div>' +
-            '<p class="muted">Showing only the ' + flowComps.length + ' components participating in this flow (unrelated modules hidden). Click any numbered hop pill or hop item below to isolate it, or click a component box to zoom into Level 2.</p>' +
+            '<p class="muted" style="margin:4px 0 10px;"><strong>Expected:</strong> ' + esc(selected.expected) + '</p>' +
+            '<div class="ba-grid" style="margin:0 0 14px;">' +
+              '<div class="ba-box before"><span class="ba-lbl">Before</span>' + esc(selected.before) + '</div>' +
+              '<div class="ba-box after"><span class="ba-lbl">After</span>' + esc(selected.after) + '</div>' +
+            '</div>' +
             '<div class="canvas-wrap" style="max-height:58vh;">' +
               '<div class="canvas-legend"><div class="legend-items">' +
-                '<span><span class="dot" style="background:#38bdf8"></span>Flow component / existing hop</span>' +
+                '<span><span class="dot" style="background:#38bdf8"></span>Flow component / runtime hop</span>' +
                 '<span><span class="dot" style="background:#22c55e"></span>Added in PR / new hop</span>' +
                 '<span><span class="dot" style="background:#f59e0b"></span>Modified in PR</span>' +
-              '</div><span>' + flowComps.length + ' components · ' + selected.hops.length + ' numbered hops</span></div>' +
+              '</div><span>' + flowComps.length + ' components · ' + selected.hops.length + ' runtime hops (type-only imports hidden)</span></div>' +
               '<div id="l1-flow-svg" style="padding:12px;">' + svgHtml + '</div>' +
             '</div>' +
             (zoomChips ? '<div style="margin-top:12px;"><span class="toolbar-label">Changed Components in This Flow:</span><div class="toolbar-group" style="margin-top:6px;">' + zoomChips + '</div></div>' : '') +
           '</div>' +
           '<div class="grid-2">' +
             '<div class="card"><h3>End-to-End Validation</h3>' + e2eHtml + uiHtml + '</div>' +
-            '<div class="card"><h3>Ordered Internal Hops (' + selected.hops.length + ')</h3><p class="muted" style="font-size:0.78rem;margin-bottom:8px;">Click a hop to isolate its arrow and endpoints in the diagram above.</p>' + hopsHtml + '</div>' +
+            '<div class="card"><h3>Ordered Runtime Hops (' + selected.hops.length + ')</h3><p class="muted" style="font-size:0.78rem;margin-bottom:8px;">Each hop explains the runtime interaction in execution order. Click a hop to isolate it in the diagram.</p>' + hopsHtml + '</div>' +
           '</div>';
       }
 

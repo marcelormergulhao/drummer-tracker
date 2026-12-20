@@ -3,9 +3,9 @@ name: arch-docs
 description: Regenerate Graphify architecture diagrams, 2-level zoom-in HTML explorer, and PR test-traceability diff. Use before creating or updating a PR, when adding a screen or user flow, or when evaluating test coverage of branch changes.
 ---
 
-# Architecture Docs & 2-Level PR Review
+# Architecture Docs, Business Rules & 2-Level PR Review
 
-Regenerates the Graphify AST graph (`graphify-out/`), the 2-level zoom-in HTML explorer (`graphify-out/arch-site/index.html`), and the PR diff + test-traceability report (`graphify-out/pr-review.md`).
+Regenerates the Graphify AST graph (`graphify-out/`), the 2-level zoom-in HTML explorer (`graphify-out/arch-site/index.html`), the Business Rules → Verifying Tests matrix (`// @rule`), and the PR diff report (`graphify-out/pr-review.md`). Run this after any code, flow, business-rule, or test change before creating or updating a PR.
 
 ## Steps
 

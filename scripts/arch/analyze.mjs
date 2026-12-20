@@ -267,16 +267,27 @@ export function inspectTypeScriptSource(relPath, content) {
   function visit(node, depth = 0) {
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
       const specifier = node.moduleSpecifier.text;
+      const clauseTypeOnly = Boolean(node.importClause?.isTypeOnly);
       const symbols = [];
+      const runtimeSymbols = [];
       if (node.importClause?.name) {
-        symbols.push(node.importClause.name.text);
+        const name = node.importClause.name.text;
+        symbols.push(name);
+        if (!clauseTypeOnly) runtimeSymbols.push(name);
       }
       if (node.importClause?.namedBindings && ts.isNamedImports(node.importClause.namedBindings)) {
         for (const el of node.importClause.namedBindings.elements) {
-          symbols.push((el.propertyName ?? el.name).text);
+          const sym = (el.propertyName ?? el.name).text;
+          symbols.push(sym);
+          if (!clauseTypeOnly && !el.isTypeOnly) runtimeSymbols.push(sym);
         }
       }
-      imports.push({ specifier, symbols });
+      imports.push({
+        specifier,
+        symbols,
+        runtimeSymbols,
+        typeOnly: clauseTypeOnly || (symbols.length > 0 && runtimeSymbols.length === 0),
+      });
     }
 
     // Extract React Props interfaces (e.g., SettingsModalProps, TodayViewProps) and exported service interfaces
@@ -552,14 +563,29 @@ export function buildArchitectureModel(rootDir, graphifyData) {
     for (const imp of info.imports) {
       const target = resolveRelativeImport(rel, imp.specifier, fileSet);
       if (target && target !== rel) {
-        resolvedImports.push({ target, symbols: imp.symbols });
+        resolvedImports.push({
+          target,
+          symbols: imp.symbols,
+          runtimeSymbols: imp.runtimeSymbols || imp.symbols,
+          typeOnly: Boolean(imp.typeOnly),
+        });
         if (!isTestLayer(info.layer) && !isTestLayer(classifyFile(target))) {
           const key = `${rel}=>${target}`;
+          const rtSyms = imp.runtimeSymbols || imp.symbols;
           if (!fileImportEdges.has(key)) {
-            fileImportEdges.set(key, { source: rel, target, relation: 'imports', symbols: [...imp.symbols] });
+            fileImportEdges.set(key, {
+              source: rel,
+              target,
+              relation: 'imports',
+              symbols: [...imp.symbols],
+              runtimeSymbols: [...rtSyms],
+              typeOnly: Boolean(imp.typeOnly),
+            });
           } else {
             const existing = fileImportEdges.get(key);
             existing.symbols = Array.from(new Set([...existing.symbols, ...imp.symbols]));
+            existing.runtimeSymbols = Array.from(new Set([...existing.runtimeSymbols, ...rtSyms]));
+            existing.typeOnly = existing.typeOnly && Boolean(imp.typeOnly);
           }
         }
       }
@@ -1040,6 +1066,7 @@ export function computeGraphDiff(baseModel, headModel, options = {}) {
     baseFlows,
     headFlows,
     components,
+    methods,
     interactions,
     headModel,
     newOrModifiedTestIds,
@@ -1084,7 +1111,70 @@ function layerRank(layer) {
   return idx === -1 ? 99 : idx;
 }
 
-function computeFlowDiffs({ baseFlows, headFlows, components, interactions, headModel, newOrModifiedTestIds, prBrief }) {
+function describeRuntimeHop(source, target, runtimeSymbols, dstLayer) {
+  const syms = (runtimeSymbols || []).filter(Boolean);
+  const first = syms[0] || path.posix.basename(target).replace(/\.tsx?$/, '');
+  const listShort = syms.slice(0, 2).join(', ') + (syms.length > 2 ? '…' : '');
+  const listFull = syms.slice(0, 5).join(', ') + (syms.length > 5 ? ` (+${syms.length - 5})` : '');
+  const baseName = path.posix.basename(target).replace(/\.tsx?$/, '');
+
+  if (target.endsWith('/playbackCoordinator.ts')) {
+    return {
+      verb: 'coordinates audio',
+      shortLabel: 'audio hand-off',
+      description: `Claims/releases exclusive audio lock via ${listFull || 'playbackCoordinator'}`,
+    };
+  }
+  if (dstLayer === 'ui') {
+    return {
+      verb: 'renders',
+      shortLabel: `renders ${first}`,
+      description: `Renders child UI component ${listFull || baseName}`,
+    };
+  }
+  if (dstLayer === 'hooks') {
+    return {
+      verb: 'uses hook',
+      shortLabel: `uses ${first}`,
+      description: `Subscribes to browser hook ${listFull || baseName}`,
+    };
+  }
+  if (dstLayer === 'storage') {
+    if (target.endsWith('/imageCompression.ts')) {
+      return {
+        verb: 'validates media',
+        shortLabel: `validates ${first}`,
+        description: `Validates & compresses chart image via ${listFull || baseName}`,
+      };
+    }
+    return {
+      verb: 'persists via',
+      shortLabel: `persists in IndexedDB`,
+      description: `Reads/writes local IndexedDB via ${listFull || baseName}`,
+    };
+  }
+  if (dstLayer === 'audio') {
+    return {
+      verb: 'drives audio',
+      shortLabel: `drives ${baseName}`,
+      description: `Controls Web Audio playback via ${listFull || baseName}`,
+    };
+  }
+  if (dstLayer === 'domain') {
+    return {
+      verb: 'computes',
+      shortLabel: `calls ${listShort || baseName}`,
+      description: `Executes pure domain logic: ${listFull || baseName}`,
+    };
+  }
+  return {
+    verb: 'calls',
+    shortLabel: `calls ${listShort || baseName}`,
+    description: `Calls ${listFull || baseName}`,
+  };
+}
+
+function computeFlowDiffs({ baseFlows, headFlows, components, methods, interactions, headModel, newOrModifiedTestIds, prBrief }) {
   const baseById = new Map(baseFlows.map((f) => [f.id, f]));
   const headById = new Map(headFlows.map((f) => [f.id, f]));
 
@@ -1099,6 +1189,9 @@ function computeFlowDiffs({ baseFlows, headFlows, components, interactions, head
   for (const hf of headFlows) {
     const bf = baseById.get(hf.id);
     const touchedModules = hf.modules.filter((m) => addedMods.has(m) || modifiedMods.has(m) || removedMods.has(m));
+    const addedInFlow = hf.modules.filter((m) => addedMods.has(m));
+    const modifiedInFlow = hf.modules.filter((m) => modifiedMods.has(m));
+    const removedInFlow = hf.modules.filter((m) => removedMods.has(m));
     const specChanged = bf
       ? bf.mermaid !== hf.mermaid || bf.summary !== hf.summary || JSON.stringify(bf.modules) !== JSON.stringify(hf.modules)
       : false;
@@ -1107,24 +1200,35 @@ function computeFlowDiffs({ baseFlows, headFlows, components, interactions, head
     if (!bf) status = 'added';
     else if (touchedModules.length > 0 || specChanged) status = 'changed';
 
-    // Compute internal hops within this flow's modules ordered top-to-bottom by layer
+    // Compute RUNTIME internal hops only (filtering out compile-time `import type` edges)
     const flowModSet = new Set(hf.modules);
     const hops = headModel.edges
-      .filter((e) => flowModSet.has(e.source) && flowModSet.has(e.target))
-      .map((e) => ({
-        source: e.source,
-        target: e.target,
-        symbols: e.symbols,
-        isNew: addedEdgeKeys.has(`${e.source}=>${e.target}`),
-        srcRank: layerRank(compById.get(e.source)?.layer),
-        dstRank: layerRank(compById.get(e.target)?.layer),
-      }))
+      .filter((e) => flowModSet.has(e.source) && flowModSet.has(e.target) && !e.typeOnly)
+      .map((e) => {
+        const dstLayer = compById.get(e.target)?.layer || classifyFile(e.target);
+        const rtSyms = e.runtimeSymbols?.length ? e.runtimeSymbols : e.symbols;
+        const meta = describeRuntimeHop(e.source, e.target, rtSyms, dstLayer);
+        return {
+          source: e.source,
+          target: e.target,
+          symbols: rtSyms,
+          verb: meta.verb,
+          shortLabel: meta.shortLabel,
+          description: meta.description,
+          isNew: addedEdgeKeys.has(`${e.source}=>${e.target}`),
+          srcRank: layerRank(compById.get(e.source)?.layer),
+          dstRank: layerRank(dstLayer),
+        };
+      })
       .sort((a, b) => a.srcRank - b.srcRank || a.dstRank - b.dstRank || a.source.localeCompare(b.source))
       .map((h, idx) => ({
         step: idx + 1,
         source: h.source,
         target: h.target,
         symbols: h.symbols,
+        verb: h.verb,
+        shortLabel: h.shortLabel,
+        description: h.description,
         isNew: h.isNew,
       }));
 
@@ -1149,16 +1253,77 @@ function computeFlowDiffs({ baseFlows, headFlows, components, interactions, head
       }
     }
 
+    // Build concrete, fact-based Before & After summaries even when no PR brief is provided
+    const alteredInFlow = (methods?.altered || []).filter((m) => flowModSet.has(m.file));
+    const newHopsInFlow = hops.filter((h) => h.isNew);
+    const externalAddedFromTouched = interactions.added.filter(
+      (e) => touchedModules.includes(e.source) && !flowModSet.has(e.target),
+    );
+    const indirectShellOnly =
+      Boolean(bf) &&
+      addedInFlow.length === 0 &&
+      removedInFlow.length === 0 &&
+      modifiedInFlow.length === 1 &&
+      modifiedInFlow[0] === 'src/App.tsx' &&
+      newHopsInFlow.length === 0 &&
+      !specChanged;
+
+    let autoBefore;
+    let autoAfter;
+    if (!bf) {
+      autoBefore = 'This user flow did not exist before this PR.';
+      autoAfter = `Introduces ${hf.modules.map((m) => path.posix.basename(m)).join(', ')} with ${hops.length} runtime hop(s).`;
+    } else if (indirectShellOnly) {
+      const extTargets = externalAddedFromTouched.map((e) => path.posix.basename(e.target)).join(', ');
+      autoBefore = `Shared shell App.tsx orchestrated this flow alongside other tabs${extTargets ? ` (without ${extTargets})` : ''}.`;
+      autoAfter = `No flow-specific components changed — only shared shell App.tsx was updated${extTargets ? ` to wire ${extTargets}` : ''}. Treat as a shell-regression check only.`;
+    } else {
+      const beforeParts = [];
+      if (addedInFlow.length > 0) {
+        beforeParts.push(`${addedInFlow.map((m) => path.posix.basename(m)).join(', ')} did not exist`);
+      }
+      if (alteredInFlow.length > 0) {
+        beforeParts.push(
+          alteredInFlow
+            .slice(0, 3)
+            .map((m) => `${path.posix.basename(m.file)}::${m.name}() had ${m.branchesBefore} branches`)
+            .join('; '),
+        );
+      }
+      autoBefore = beforeParts.length > 0 ? `${beforeParts.join('. ')}.` : bf.summary;
+
+      const afterParts = [];
+      if (addedInFlow.length > 0) {
+        afterParts.push(`Added ${addedInFlow.length} module(s): ${addedInFlow.map((m) => path.posix.basename(m)).join(', ')}`);
+      }
+      if (alteredInFlow.length > 0) {
+        afterParts.push(
+          `Updated ${alteredInFlow
+            .slice(0, 3)
+            .map((m) => `${path.posix.basename(m.file)}::${m.name}() (${m.branchesBefore}→${m.branchesAfter} br)`)
+            .join(', ')}`,
+        );
+      }
+      if (newHopsInFlow.length > 0) {
+        afterParts.push(
+          `Wired ${newHopsInFlow.length} new hop(s): ${newHopsInFlow
+            .slice(0, 3)
+            .map((h) => `${path.posix.basename(h.source)} ${h.shortLabel}`)
+            .join('; ')}`,
+        );
+      }
+      if (externalAddedFromTouched.length > 0 && newHopsInFlow.length === 0) {
+        afterParts.push(
+          `Connected ${externalAddedFromTouched
+            .slice(0, 3)
+            .map((e) => `${path.posix.basename(e.source)} → ${path.posix.basename(e.target)}`)
+            .join(', ')}`,
+        );
+      }
+      autoAfter = afterParts.length > 0 ? `${afterParts.join('. ')}.` : hf.summary;
+    }
+
     const note = prBrief?.flows?.[hf.id];
-    const autoBefore = !bf
-      ? 'Flow did not exist before this PR.'
-      : touchedModules.length > 0
-        ? `Previous implementation across ${touchedModules.map((m) => path.posix.basename(m)).join(', ')}.`
-        : bf.summary;
-    const autoAfter =
-      touchedModules.length > 0
-        ? `Updated ${touchedModules.map((m) => path.posix.basename(m)).join(', ')} (${hops.filter((h) => h.isNew).length} new internal hop(s)).`
-        : hf.summary;
 
     const flowRules = (hf.rules || []).map((r) => {
       const linked = headModel.testsByRule?.[r.id] || { uiE2e: [], guard: [] };
@@ -1185,7 +1350,8 @@ function computeFlowDiffs({ baseFlows, headFlows, components, interactions, head
       title: hf.title,
       screen: hf.screen,
       status,
-      expected: note?.expected || hf.summary,
+      indirectShellOnly,
+      expected: note?.expected || hf.userNeed || hf.summary,
       before: note?.before || autoBefore,
       after: note?.after || autoAfter,
       hasBriefNote: Boolean(note && (note.before || note.after)),

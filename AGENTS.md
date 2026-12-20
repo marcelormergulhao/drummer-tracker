@@ -22,6 +22,6 @@ Uses the five default triage labels (`needs-triage`, `needs-info`, `ready-for-ag
 
 Single-context layout (`GLOSSARY.md` at repo root and `docs/adr/`). See `docs/agents/domain.md`.
 
-### Architecture diagrams & PR test traceability
+### Architecture diagrams, Business Rules & PR test traceability
 
-Run `npm run arch:pr` (skill: `.agents/skills/arch-docs/SKILL.md`) before creating or updating a PR; update `docs/architecture/flows.json` when adding a screen or user-triggered flow.
+Whenever you change production code, tests, user flows, or business rules, regenerate the architecture explorer (`npm run arch:pr`; skill: `.agents/skills/arch-docs/SKILL.md`), keep `docs/architecture/flows.json` (`userNeed`, `implementationOverview`, numbered `rules`) and `// @rule <ID>` test tags in sync, and include an `<!-- arch-brief -->` Before/After summary in the PR body.
