@@ -13,8 +13,8 @@ Regenerates the Graphify AST graph (`graphify-out/`), the 2-level zoom-in HTML e
    When adding or materially editing a production module under `src/`, put a 1-line top-of-file JSDoc comment (`/** ... */`) describing what that component exists for. The Level 2 contract viewer reads it automatically.
 
 2. **Update `docs/architecture/flows.json` when a user flow changes**
-   When the PR adds, modifies, or deletes a screen or user-triggered flow, update [flows.json](../../../docs/architecture/flows.json) (flow `id`, `title`, `summary`, `modules`, and `mermaid`).
-   **Done when:** Every new or changed user-triggered flow has an accurate `modules` list and Mermaid diagram in `flows.json`.
+   When the PR adds, modifies, or deletes a screen or user-triggered flow, update [flows.json](../../../docs/architecture/flows.json) with `id`, `title`, `summary`, concise product-owner `userNeed` and `implementationOverview`, `modules`, and `mermaid`.
+   **Done when:** Every new or changed user-triggered flow has clear PO context, an accurate `modules` list, and a Mermaid diagram in `flows.json`.
 
 3. **Generate the graph diff and audit `graphify-out/pr-review.md`**
    Run:

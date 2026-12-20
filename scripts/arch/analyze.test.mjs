@@ -216,13 +216,18 @@ Some intro text.
     const html = renderArchitectureHtml({
       meta: { prNumber: '42', baseRef: 'main', headRef: 'feat/test', headSha: 'abcdef123456' },
       c4: { contextMermaid: 'flowchart LR\nA-->B', containerMermaid: 'flowchart TD\nA-->B' },
-      flows: headFlows,
+      flows: headFlows.map((f) => ({
+        ...f,
+        userNeed: 'Product need summary.',
+        implementationOverview: 'End-to-end implementation summary.',
+      })),
       model: headModel,
       diff,
     });
     expect(html).toContain('<!DOCTYPE html>');
     expect(html).toContain('PR Zoom Review');
-    expect(html).toContain('Level 1');
-    expect(html).toContain('Level 2');
+    expect(html).toContain('User Need (Product Goal)');
+    expect(html).toContain('Feature Acceptance Scenarios');
+    expect(html).toContain('svg-hop-pill');
   });
 });

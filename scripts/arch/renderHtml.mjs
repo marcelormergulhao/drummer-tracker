@@ -317,6 +317,7 @@ export function renderArchitectureHtml(payload) {
       activeTab: diff && (DATA.meta?.prNumber || diff.hasChanges) ? 'pr' : 'explorer',
       prLevel: 'level1', // 'level1' | 'level2'
       selectedPrFlow: firstFlowId,
+      activeHopStep: null,
       showUnchangedFlows: false,
       selectedContract: firstContractId,
       contractFlowFilter: 'all',
@@ -366,7 +367,7 @@ export function renderArchitectureHtml(payload) {
     }
 
     // ---------- SHARED LAYERED SVG RENDERER (SUPPORTS BOTH EXPLORER AND LEVEL 1 FLOW HOPS) ----------
-    function renderLayeredSvg({ comps, edges, removedEdges = [], selectedMod = null, flowHighlight = null, zoom = 1, highlightDiff = true }) {
+    function renderLayeredSvg({ comps, edges, removedEdges = [], selectedMod = null, flowHighlight = null, activeHopStep = null, zoom = 1, highlightDiff = true }) {
       if (comps.length === 0) {
         return '<p class="muted" style="padding:20px;">No modules match the active filters.</p>';
       }
@@ -378,22 +379,24 @@ export function renderArchitectureHtml(payload) {
         byLayer.get(c.layer).push(c);
       }
 
-      const nodeW = 192;
-      const nodeH = 54;
-      const gapX = 18;
-      const gapY = 18;
-      const lanePad = 16;
-      const maxCols = 4;
+      const isFlowMode = Boolean(flowHighlight);
+      const nodeW = isFlowMode ? 222 : 192;
+      const nodeH = isFlowMode ? 58 : 54;
+      const gapX = isFlowMode ? 70 : 22;
+      const gapY = isFlowMode ? 44 : 18;
+      const laneGap = isFlowMode ? 58 : 24;
+      const lanePad = isFlowMode ? 24 : 16;
+      const maxCols = isFlowMode ? 3 : 4;
       const laneW = lanePad * 2 + maxCols * nodeW + (maxCols - 1) * gapX;
       const pos = new Map();
       const lanes = [];
-      let curY = 16;
+      let curY = 18;
 
       for (const l of DATA.layerOrder) {
         const list = byLayer.get(l) || [];
         if (list.length === 0) continue;
         const rows = Math.ceil(list.length / maxCols);
-        const laneH = 34 + rows * nodeH + (rows - 1) * gapY + lanePad;
+        const laneH = 38 + rows * nodeH + (rows - 1) * gapY + lanePad;
         lanes.push({ layer: l, y: curY, h: laneH, count: list.length });
         list.forEach((c, idx) => {
           const row = Math.floor(idx / maxCols);
@@ -402,22 +405,25 @@ export function renderArchitectureHtml(payload) {
           const rowW = rowCount * nodeW + (rowCount - 1) * gapX;
           const startX = (laneW - rowW) / 2;
           const x = startX + col * (nodeW + gapX);
-          const y = curY + 32 + row * (nodeH + gapY);
+          const y = curY + 34 + row * (nodeH + gapY);
           pos.set(c.id, { x, y, cx: x + nodeW / 2, cy: y + nodeH / 2, w: nodeW, h: nodeH });
         });
-        curY += laneH + 22;
+        curY += laneH + laneGap;
       }
 
-      const totalW = laneW + 24;
-      const totalH = curY + 12;
+      const totalW = laneW + 32;
+      const totalH = curY + 14;
 
-      const flowModSet = flowHighlight ? new Set(flowHighlight.modules) : null;
       const hopByKey = new Map();
       if (flowHighlight) {
         for (const h of flowHighlight.hops || []) {
           hopByKey.set(h.source + '=>' + h.target, h);
         }
       }
+
+      const activeHopObj = activeHopStep && flowHighlight
+        ? (flowHighlight.hops || []).find(h => h.step === activeHopStep)
+        : null;
 
       const connectedOut = new Set();
       const connectedIn = new Set();
@@ -439,36 +445,80 @@ export function renderArchitectureHtml(payload) {
       for (const lane of lanes) {
         const meta = DATA.layerMeta[lane.layer];
         svg += '<g>' +
-          '<rect x="12" y="' + lane.y + '" width="' + laneW + '" height="' + lane.h + '" rx="10" fill="rgba(17,24,39,0.72)" stroke="' + meta.color + '" stroke-opacity="0.35" />' +
-          '<text x="26" y="' + (lane.y + 20) + '" fill="' + meta.color + '" font-size="11" font-weight="700" letter-spacing="0.06em">' + esc(meta.label.toUpperCase()) + ' (' + lane.count + ')</text>' +
+          '<rect x="16" y="' + lane.y + '" width="' + laneW + '" height="' + lane.h + '" rx="10" fill="rgba(17,24,39,0.72)" stroke="' + meta.color + '" stroke-opacity="0.35" />' +
+          '<text x="30" y="' + (lane.y + 21) + '" fill="' + meta.color + '" font-size="11" font-weight="700" letter-spacing="0.06em">' + esc(meta.label.toUpperCase()) + ' (' + lane.count + ')</text>' +
         '</g>';
       }
 
-      function edgeGeometry(a, b) {
+      // Compute distributed anchor offsets per node side so outgoing/incoming arrows fan out cleanly
+      const outEdgesBySrc = new Map();
+      const inEdgesByDst = new Map();
+      for (const e of edges) {
+        if (!pos.has(e.source) || !pos.has(e.target)) continue;
+        if (!outEdgesBySrc.has(e.source)) outEdgesBySrc.set(e.source, []);
+        outEdgesBySrc.get(e.source).push(e);
+        if (!inEdgesByDst.has(e.target)) inEdgesByDst.set(e.target, []);
+        inEdgesByDst.get(e.target).push(e);
+      }
+
+      function cubicPoint(p0, p1, p2, p3, t) {
+        const u = 1 - t;
+        return {
+          x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+          y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+        };
+      }
+
+      function edgeGeometry(e, idx) {
+        const a = pos.get(e.source);
+        const b = pos.get(e.target);
         const sameRow = Math.abs(a.cy - b.cy) < 10;
         if (sameRow) {
-          const sx = a.cx < b.cx ? a.x + a.w : a.x;
-          const ex = a.cx < b.cx ? b.x : b.x + b.w;
+          const leftToRight = a.cx < b.cx;
+          const sx = leftToRight ? a.x + a.w : a.x;
+          const ex = leftToRight ? b.x : b.x + b.w;
           const midX = (sx + ex) / 2;
-          const arcY = a.y - 14;
-          return { d: 'M ' + sx + ' ' + a.cy + ' Q ' + midX + ' ' + arcY + ' ' + ex + ' ' + b.cy, lx: midX, ly: arcY + 4 };
+          const arcLift = 22 + (idx % 3) * 14;
+          const arcY = (leftToRight ? a.y - arcLift : a.y + a.h + arcLift);
+          return {
+            d: 'M ' + sx + ' ' + a.cy + ' Q ' + midX + ' ' + arcY + ' ' + ex + ' ' + b.cy,
+            lx: midX,
+            ly: (a.cy + arcY) / 2,
+          };
         }
+
+        const outList = outEdgesBySrc.get(e.source) || [e];
+        const inList = inEdgesByDst.get(e.target) || [e];
+        const outIdx = outList.indexOf(e);
+        const inIdx = inList.indexOf(e);
+        const spread = isFlowMode ? 26 : 14;
+        const sx = a.cx + (outIdx - (outList.length - 1) / 2) * spread;
+        const ex = b.cx + (inIdx - (inList.length - 1) / 2) * spread;
+
         const goingDown = a.cy < b.cy;
         const sy = goingDown ? a.y + a.h : a.y;
         const ey = goingDown ? b.y : b.y + b.h;
-        const dy = (ey - sy) * 0.45;
+        const dy = Math.max(36, Math.abs(ey - sy) * 0.48) * (goingDown ? 1 : -1);
+        const bow = isFlowMode ? ((idx % 2 === 0 ? -1 : 1) * Math.min(28, Math.floor(idx / 2) * 10)) : 0;
+
+        const p0 = { x: sx, y: sy };
+        const p1 = { x: sx + bow, y: sy + dy };
+        const p2 = { x: ex + bow, y: ey - dy };
+        const p3 = { x: ex, y: ey };
+        // Stagger badge placement along curve so neighboring hop labels never stack
+        const t = [0.34, 0.52, 0.68][idx % 3];
+        const pt = cubicPoint(p0, p1, p2, p3, t);
+
         return {
-          d: 'M ' + a.cx + ' ' + sy + ' C ' + a.cx + ' ' + (sy + dy) + ', ' + b.cx + ' ' + (ey - dy) + ', ' + b.cx + ' ' + ey,
-          lx: (a.cx + b.cx) / 2,
-          ly: (sy + ey) / 2,
+          d: 'M ' + p0.x + ' ' + p0.y + ' C ' + p1.x + ' ' + p1.y + ', ' + p2.x + ' ' + p2.y + ', ' + p3.x + ' ' + p3.y,
+          lx: pt.x,
+          ly: pt.y,
         };
       }
 
       const hopBadges = [];
-      for (const e of edges) {
-        const a = pos.get(e.source);
-        const b = pos.get(e.target);
-        if (!a || !b) continue;
+      edges.forEach((e, idx) => {
+        if (!pos.has(e.source) || !pos.has(e.target)) return;
         const key = e.source + '=>' + e.target;
         const hop = hopByKey.get(key);
         const isAdded = highlightDiff && addedEdgeSet.has(key);
@@ -477,33 +527,45 @@ export function renderArchitectureHtml(payload) {
 
         let stroke = '#475569';
         let marker = 'url(#arr-dim)';
-        let opacity = flowHighlight ? 0.1 : hasSel ? 0.14 : 0.4;
+        let opacity = hasSel ? 0.14 : 0.42;
         let width = 1.25;
 
-        if (flowHighlight) {
+        if (isFlowMode) {
           if (hop) {
+            const isActiveHop = !activeHopStep || activeHopStep === hop.step;
             stroke = hop.isNew ? '#22c55e' : '#38bdf8';
             marker = hop.isNew ? 'url(#arr-add)' : 'url(#arr-out)';
-            opacity = 0.96;
-            width = 2.5;
-            const g = edgeGeometry(a, b);
-            hopBadges.push({ step: hop.step, x: g.lx, y: g.ly, color: stroke });
+            opacity = isActiveHop ? 0.96 : 0.16;
+            width = activeHopStep === hop.step ? 3.2 : 2.2;
+            const geom = edgeGeometry(e, hop.step - 1);
+            const shortSym = (hop.symbols || []).slice(0, 2).join(', ') + ((hop.symbols || []).length > 2 ? '…' : '');
+            const labelText = '#' + hop.step + (shortSym ? ' · ' + shortSym : '');
+            hopBadges.push({
+              step: hop.step,
+              x: geom.lx,
+              y: geom.ly,
+              color: stroke,
+              text: labelText.length > 26 ? labelText.slice(0, 24) + '…' : labelText,
+              fullTooltip: '#' + hop.step + ' ' + hop.source.split('/').pop() + ' → ' + hop.target.split('/').pop() + (hop.symbols?.length ? ' (' + hop.symbols.join(', ') + ')' : ''),
+              opacity: isActiveHop ? 1 : 0.25,
+            });
+            svg += '<path class="svg-edge" data-hop-step="' + hop.step + '" d="' + geom.d + '" fill="none" stroke="' + stroke + '" stroke-width="' + width + '" stroke-opacity="' + opacity + '" marker-end="' + marker + '"><title>' + esc(hopBadges[hopBadges.length - 1].fullTooltip) + '</title></path>';
+            return;
           }
-        } else {
-          if (isAdded) { stroke = '#22c55e'; marker = 'url(#arr-add)'; opacity = 0.92; width = 2.2; }
-          else if (isOut) { stroke = '#38bdf8'; marker = 'url(#arr-out)'; opacity = 0.95; width = 2.2; }
-          else if (isIn) { stroke = '#a78bfa'; marker = 'url(#arr-in)'; opacity = 0.95; width = 2.2; }
+          return;
         }
 
-        const geom = edgeGeometry(a, b);
+        if (isAdded) { stroke = '#22c55e'; marker = 'url(#arr-add)'; opacity = 0.92; width = 2.2; }
+        else if (isOut) { stroke = '#38bdf8'; marker = 'url(#arr-out)'; opacity = 0.95; width = 2.2; }
+        else if (isIn) { stroke = '#a78bfa'; marker = 'url(#arr-in)'; opacity = 0.95; width = 2.2; }
+
+        const geom = edgeGeometry(e, idx);
         svg += '<path class="svg-edge" d="' + geom.d + '" fill="none" stroke="' + stroke + '" stroke-width="' + width + '" stroke-opacity="' + opacity + '" marker-end="' + marker + '" />';
-      }
+      });
 
       for (const e of removedEdges) {
-        const a = pos.get(e.source);
-        const b = pos.get(e.target);
-        if (!a || !b) continue;
-        const geom = edgeGeometry(a, b);
+        if (!pos.has(e.source) || !pos.has(e.target)) continue;
+        const geom = edgeGeometry(e, 0);
         svg += '<path class="svg-edge" d="' + geom.d + '" fill="none" stroke="#ef4444" stroke-dasharray="5 4" stroke-width="2" stroke-opacity="0.85" marker-end="url(#arr-rem)" />';
       }
 
@@ -511,20 +573,22 @@ export function renderArchitectureHtml(payload) {
         const p = pos.get(c.id);
         const meta = DATA.layerMeta[c.layer];
         const diffStatus = highlightDiff ? compStatusMap.get(c.id) : null;
-        const inFlow = flowModSet ? flowModSet.has(c.id) : false;
         const isSel = c.id === selectedMod;
         const isNeighbor = connectedOut.has(c.id) || connectedIn.has(c.id);
 
         let opacity = 1;
-        if (flowHighlight) opacity = inFlow ? 1 : 0.18;
-        else if (hasSel && !isSel && !isNeighbor && !diffStatus) opacity = 0.34;
+        if (activeHopObj) {
+          opacity = (c.id === activeHopObj.source || c.id === activeHopObj.target) ? 1 : 0.3;
+        } else if (!isFlowMode && hasSel && !isSel && !isNeighbor && !diffStatus) {
+          opacity = 0.34;
+        }
 
         let stroke = meta.color;
-        let strokeW = 1.2;
+        let strokeW = 1.3;
         let fill = '#151e31';
         if (diffStatus === 'added') { stroke = '#22c55e'; strokeW = 2.2; fill = '#0f2720'; }
         else if (diffStatus === 'modified') { stroke = '#f59e0b'; strokeW = 2.2; fill = '#271e0f'; }
-        if (inFlow && !diffStatus) { stroke = '#38bdf8'; strokeW = 2.2; fill = '#13253e'; }
+        else if (isFlowMode) { stroke = '#38bdf8'; strokeW = 1.8; fill = '#13253e'; }
         if (isSel) { stroke = '#38bdf8'; strokeW = 2.8; fill = '#162844'; }
 
         const testCount = (DATA.model.testLinksByModule[c.id] || []).length;
@@ -533,15 +597,23 @@ export function renderArchitectureHtml(payload) {
 
         svg += '<g class="svg-node" data-mod="' + esc(c.id) + '" opacity="' + opacity + '">' +
           '<rect x="' + p.x + '" y="' + p.y + '" width="' + p.w + '" height="' + p.h + '" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + strokeW + '" />' +
-          '<text x="' + (p.x + 10) + '" y="' + (p.y + 21) + '" fill="#f8fafc" font-size="12" font-weight="700">' + esc(c.name.length > 21 ? c.name.slice(0, 19) + '…' : c.name) + '</text>' +
-          '<text x="' + (p.x + 10) + '" y="' + (p.y + 39) + '" fill="#94a3b8" font-size="10.5">' + c.methods.length + ' fn · ' + c.totalBranches + ' br · ' + testCount + ' suites</text>' +
+          '<text x="' + (p.x + 11) + '" y="' + (p.y + 22) + '" fill="#f8fafc" font-size="12" font-weight="700">' + esc(c.name.length > 23 ? c.name.slice(0, 21) + '…' : c.name) + '</text>' +
+          '<text x="' + (p.x + 11) + '" y="' + (p.y + 41) + '" fill="#94a3b8" font-size="10.5">' + c.methods.length + ' fn · ' + c.totalBranches + ' br · ' + testCount + ' suites</text>' +
           (badgeText ? '<rect x="' + (p.x + p.w - 46) + '" y="' + (p.y + 6) + '" width="40" height="16" rx="4" fill="' + badgeColor + '" /><text x="' + (p.x + p.w - 26) + '" y="' + (p.y + 17.5) + '" text-anchor="middle" fill="#0b0f19" font-size="9.5" font-weight="800">' + badgeText + '</text>' : '') +
         '</g>';
       }
 
+      // Draw labeled hop pills on top so text is always crisp and clickable
       for (const b of hopBadges) {
-        svg += '<g><circle cx="' + b.x + '" cy="' + b.y + '" r="10" fill="' + b.color + '" stroke="#0b0f19" stroke-width="2" />' +
-          '<text x="' + b.x + '" y="' + (b.y + 3.5) + '" text-anchor="middle" fill="#0b0f19" font-size="10" font-weight="800">' + b.step + '</text></g>';
+        const pillW = Math.max(38, b.text.length * 6.3 + 16);
+        const pillH = 20;
+        const px = b.x - pillW / 2;
+        const py = b.y - pillH / 2;
+        svg += '<g class="svg-hop-pill" data-hop-step="' + b.step + '" opacity="' + b.opacity + '" style="cursor:pointer;">' +
+          '<title>' + esc(b.fullTooltip) + '</title>' +
+          '<rect x="' + px + '" y="' + py + '" width="' + pillW + '" height="' + pillH + '" rx="10" fill="#0b0f19" stroke="' + b.color + '" stroke-width="1.6" />' +
+          '<text x="' + b.x + '" y="' + (b.y + 3.8) + '" text-anchor="middle" fill="' + b.color + '" font-size="10" font-weight="700">' + esc(b.text) + '</text>' +
+        '</g>';
       }
 
       svg += '</svg>';
@@ -629,12 +701,15 @@ export function renderArchitectureHtml(payload) {
       let rightHtml = '<div class="card"><p class="muted">Select a flow on the left to inspect its components, internal hops, and E2E validation.</p></div>';
       if (selected) {
         const flowModSet = new Set(selected.modules);
-        const activeComps = DATA.model.components;
+        // Hide all unrelated modules completely — render ONLY components and hops belonging to this flow
+        const flowComps = DATA.model.components.filter(c => flowModSet.has(c.id));
+        const flowEdges = DATA.model.edges.filter(e => flowModSet.has(e.source) && flowModSet.has(e.target));
         const svgHtml = renderLayeredSvg({
-          comps: activeComps,
-          edges: DATA.model.edges,
+          comps: flowComps,
+          edges: flowEdges,
           flowHighlight: selected,
-          zoom: 0.92,
+          activeHopStep: state.activeHopStep,
+          zoom: 0.96,
           highlightDiff: true,
         });
 
@@ -656,9 +731,10 @@ export function renderArchitectureHtml(payload) {
 
         const hopsHtml = selected.hops.length
           ? selected.hops.map(h =>
-              '<div class="list-item"><div class="row-between"><span><strong>#' + h.step + '</strong> <code>' + esc(h.source.split('/').pop()) + '</code> → <code>' + esc(h.target.split('/').pop()) + '</code></span>' +
-              (h.isNew ? '<span class="pill added">NEW HOP</span>' : '') + '</div>' +
-              (h.symbols.length ? '<div class="meta-line">Symbols: ' + esc(h.symbols.slice(0, 6).join(', ')) + (h.symbols.length > 6 ? '…' : '') + '</div>' : '') +
+              '<div class="list-item clickable ' + (state.activeHopStep === h.step ? 'is-active' : '') + '" data-pick-hop="' + h.step + '" style="' + (state.activeHopStep === h.step ? 'border-color:var(--accent);background:#162844;' : '') + '">' +
+                '<div class="row-between"><span><strong>#' + h.step + '</strong> <code>' + esc(h.source.split('/').pop()) + '</code> → <code>' + esc(h.target.split('/').pop()) + '</code></span>' +
+                (h.isNew ? '<span class="pill added">NEW HOP</span>' : '') + '</div>' +
+                (h.symbols.length ? '<div class="meta-line">Passes: ' + esc(h.symbols.slice(0, 6).join(', ')) + (h.symbols.length > 6 ? '…' : '') + '</div>' : '') +
               '</div>'
             ).join('')
           : '<p class="muted" style="font-size:0.82rem;">No internal edges found between modules in this flow.</p>';
@@ -671,22 +747,25 @@ export function renderArchitectureHtml(payload) {
         rightHtml =
           '<div class="card">' +
             '<div class="row-between"><h2>' + esc(selected.id) + ' · ' + esc(selected.title) + '</h2>' +
-              '<button type="button" class="chip active" id="btn-zoom-flow-contracts">Zoom into Level 2 Contracts →</button>' +
+              '<div class="toolbar-group">' +
+                (state.activeHopStep ? '<button type="button" class="chip" id="btn-clear-hop">Show all hops</button>' : '') +
+                '<button type="button" class="chip active" id="btn-zoom-flow-contracts">Zoom into Level 2 Contracts →</button>' +
+              '</div>' +
             '</div>' +
-            '<p class="muted">Highlighted components and numbered internal hops for this flow. Click any changed component box to jump straight to its Level 2 contract.</p>' +
-            '<div class="canvas-wrap" style="max-height:54vh;">' +
+            '<p class="muted">Showing only the ' + flowComps.length + ' components participating in this flow (unrelated modules hidden). Click any numbered hop pill or hop item below to isolate it, or click a component box to zoom into Level 2.</p>' +
+            '<div class="canvas-wrap" style="max-height:58vh;">' +
               '<div class="canvas-legend"><div class="legend-items">' +
                 '<span><span class="dot" style="background:#38bdf8"></span>Flow component / existing hop</span>' +
                 '<span><span class="dot" style="background:#22c55e"></span>Added in PR / new hop</span>' +
                 '<span><span class="dot" style="background:#f59e0b"></span>Modified in PR</span>' +
-              '</div><span>' + selected.modules.length + ' components · ' + selected.hops.length + ' hops</span></div>' +
-              '<div id="l1-flow-svg" style="padding:10px;">' + svgHtml + '</div>' +
+              '</div><span>' + flowComps.length + ' components · ' + selected.hops.length + ' numbered hops</span></div>' +
+              '<div id="l1-flow-svg" style="padding:12px;">' + svgHtml + '</div>' +
             '</div>' +
             (zoomChips ? '<div style="margin-top:12px;"><span class="toolbar-label">Changed Components in This Flow:</span><div class="toolbar-group" style="margin-top:6px;">' + zoomChips + '</div></div>' : '') +
           '</div>' +
           '<div class="grid-2">' +
             '<div class="card"><h3>End-to-End Validation</h3>' + e2eHtml + uiHtml + '</div>' +
-            '<div class="card"><h3>Internal Hops (' + selected.hops.length + ')</h3>' + hopsHtml + '</div>' +
+            '<div class="card"><h3>Ordered Internal Hops (' + selected.hops.length + ')</h3><p class="muted" style="font-size:0.78rem;margin-bottom:8px;">Click a hop to isolate its arrow and endpoints in the diagram above.</p>' + hopsHtml + '</div>' +
           '</div>';
       }
 
@@ -709,6 +788,19 @@ export function renderArchitectureHtml(payload) {
       for (const btn of host.querySelectorAll('[data-pick-flow]')) {
         btn.addEventListener('click', () => {
           state.selectedPrFlow = btn.dataset.pickFlow;
+          state.activeHopStep = null;
+          renderPrLevel1(host);
+        });
+      }
+      host.querySelector('#btn-clear-hop')?.addEventListener('click', () => {
+        state.activeHopStep = null;
+        renderPrLevel1(host);
+      });
+      for (const el of host.querySelectorAll('[data-pick-hop], .svg-hop-pill')) {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const step = Number(el.dataset.pickHop || el.dataset.hopStep);
+          state.activeHopStep = state.activeHopStep === step ? null : step;
           renderPrLevel1(host);
         });
       }
@@ -1107,28 +1199,45 @@ export function renderArchitectureHtml(payload) {
       const testSuitesMap = new Map();
       for (const mod of cur.modules) {
         for (const link of (DATA.model.testLinksByModule[mod] || [])) {
+          // Product-level flows show ONLY end-to-end and behavioral UI scenarios (low-level unit/storage tests live in per-component views)
+          const isHighLevel =
+            link.layer === 'test-e2e' ||
+            link.relation === 'behavioral-ui' ||
+            link.testFile.includes('/components/') ||
+            link.testFile === 'src/App.test.tsx';
+          if (!isHighLevel) continue;
           if (!testSuitesMap.has(link.testFile)) testSuitesMap.set(link.testFile, link);
         }
       }
-      const linkedTests = Array.from(testSuitesMap.values());
+      const linkedTests = Array.from(testSuitesMap.values()).sort((a, b) =>
+        (a.layer === 'test-e2e' ? 0 : 1) - (b.layer === 'test-e2e' ? 0 : 1) || a.testFile.localeCompare(b.testFile),
+      );
       const modChips = cur.modules.map(m => {
         const st = compStatusMap.get(m);
         return '<button type="button" class="chip ' + (st ? 'diff-on' : '') + '" data-open-mod="' + esc(m) + '">' + esc(m.split('/').pop()) + (st ? ' (' + st + ')' : '') + '</button>';
       }).join('');
       const testRows = linkedTests.map(t =>
-        '<tr><td><code>' + esc(t.testFile) + '</code></td><td><span class="pill ' + (t.layer === 'test-e2e' ? 'e2e' : 'accent') + '">' + esc(t.relation) + '</span></td>' +
-        '<td>' + t.tests.map(tc => '<div><span class="pill ' + esc(tc.category || 'core') + '">' + esc(tc.category || 'core') + '</span> ' + esc(tc.title) + '</div>').join('') + '</td></tr>'
+        '<tr><td><code>' + esc(t.testFile) + '</code></td><td><span class="pill ' + (t.layer === 'test-e2e' ? 'e2e' : 'accent') + '">' + (t.layer === 'test-e2e' ? 'Playwright E2E' : 'Behavioral UI') + '</span></td>' +
+        '<td>' + t.tests.map(tc => '<div style="margin-bottom:4px;">• ' + esc(tc.title) + '</div>').join('') + '</td></tr>'
       ).join('');
+
+      const poContextHtml =
+        '<div class="ba-grid" style="margin:0 0 14px;">' +
+          '<div class="ba-box" style="border-left:3px solid var(--accent);"><span class="ba-lbl">User Need (Product Goal)</span>' + esc(cur.userNeed || cur.summary) + '</div>' +
+          '<div class="ba-box" style="border-left:3px solid var(--purple);"><span class="ba-lbl">What This Flow Implements</span>' + esc(cur.implementationOverview || cur.summary) + '</div>' +
+        '</div>';
 
       root.innerHTML =
         '<div class="flows-split"><div>' + navHtml + '</div><div>' +
-          '<div class="card"><h2>' + esc(cur.title) + '</h2><p class="muted">' + esc(cur.summary) + '</p>' +
+          '<div class="card"><h2>' + esc(cur.id) + ' · ' + esc(cur.title) + '</h2>' +
+            poContextHtml +
             '<div class="mermaid-box" id="flow-mermaid-target">Rendering flow...</div>' +
-            '<div style="margin-top:12px"><span class="toolbar-label">Modules in Flow:</span><div class="toolbar-group" style="margin-top:6px">' + modChips + '</div></div>' +
+            '<div style="margin-top:12px"><span class="toolbar-label">Modules in Flow (click any module to inspect low-level unit tests &amp; contract):</span><div class="toolbar-group" style="margin-top:6px">' + modChips + '</div></div>' +
           '</div>' +
-          '<div class="card"><h3>Covering Test Scenarios (' + linkedTests.length + ' suites)</h3>' +
-            '<table><thead><tr><th>Test File</th><th>Layer</th><th>Categorized Test Cases</th></tr></thead><tbody>' +
-              (testRows || '<tr><td colspan="3" class="muted">No linked tests found.</td></tr>') +
+          '<div class="card"><h3>Feature Acceptance Scenarios — UI &amp; E2E (' + linkedTests.length + ' suites)</h3>' +
+            '<p class="muted">End-to-end and behavioral UI scenarios validating this feature from the drummer\'s perspective. Low-level unit, edge-case, and fault-handling tests are shown per component in the Component Explorer.</p>' +
+            '<table><thead><tr><th>Test Suite</th><th>Level</th><th>Scenarios Covered</th></tr></thead><tbody>' +
+              (testRows || '<tr><td colspan="3" class="muted">No UI or E2E scenarios linked yet.</td></tr>') +
             '</tbody></table></div>' +
         '</div></div>';
 

@@ -9,6 +9,8 @@
       "title": "Tempo Ladder Clean Rep -> Mastery Gates -> SM-2 Review",
       "screen": "songs",
       "summary": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
+      "userNeed": "Drummers often speed up messy passages too early and forget songs weeks after learning them. They need a disciplined rep counter that only raises BPM after consistent clean takes, tracks clear song mastery milestones, and automatically schedules spaced reviews.",
+      "implementationOverview": "Tapping Clean Rep builds a 5-rep streak; hitting 5/5 advances working BPM (+3 or +5), raises best clean BPM, resets the streak, and seeds SM-2 review once a hotspot reaches 70% speed, while Missed drops working BPM (-5) without erasing best clean BPM. Mastery Gates (L0-L5) auto-compute section readiness alongside manual play-along/drumless/cold-recall checkboxes, promoting the song to Mastered with a 14-day cold-recall SM-2 schedule at L5.",
       "modules": [
         "src/components/TempoLadderCard.tsx",
         "src/components/MasteryGatesPanel.tsx",
@@ -24,6 +26,8 @@
       "title": "Mutual Audio Hand-Off & Lookahead Playback",
       "screen": "metronome",
       "summary": "Single-active audio mutex ensuring YouTube, Web Audio Metronome, and Drum Synth cleanly silence each other on tablets.",
+      "userNeed": "When practicing on a tablet with YouTube play-alongs, a precision click, and drum notation audio previews in the same workspace, overlapping audio streams ruin focus and create jarring noise between takes.",
+      "implementationOverview": "A shared playback coordinator enforces a single active audio source across YouTube, the Web Audio lookahead metronome, and the drum synth—starting any source immediately silences the previous one. The metronome schedules clicks on a 25ms Web Audio lookahead clock supporting subdivisions, Tap Tempo, Gap Click muted bars (keeping visual flashers active), and Auto-Ladder BPM stepping, with instant master-gain silencing on stop.",
       "modules": [
         "src/audio/playbackCoordinator.ts",
         "src/audio/metronomeEngine.ts",
@@ -40,6 +44,8 @@
       "title": "Today 4-Block Session Runner & Pad-Only Mode",
       "screen": "today",
       "summary": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
+      "userNeed": "With only 30 minutes on a weekday, deciding what to warm up on, what to review, and which song section to drill wastes valuable kit time—and quiet days need a frictionless switch to practice pad work.",
+      "implementationOverview": "Opening Today builds a flexible 4-block plan for the single Active song: tag-matched warm-up feeders with inline staff and metronome, up to 2 due SM-2 reviews, priority hotspots sorted by lowest progress with inline Clean/Miss controls, and play-along links. Users can run optional block timers with a soft chime, toggle Pad-Only Day to adapt blocks for quiet practice, and log Kit/Pad minutes to update practice streaks and the 12-month Repertoire Shelf.",
       "modules": [
         "src/components/TodayView.tsx",
         "src/components/RepertoireShelfCard.tsx",
@@ -55,6 +61,8 @@
       "title": "Song Intake, Single-Active Invariant & Chapter Import",
       "screen": "songs",
       "summary": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
+      "userNeed": "Juggling too many half-learned songs stalls progress, and slicing a track into playable sections by hand is tedious—especially when label YouTube videos block embedding or the tablet is offline.",
+      "implementationOverview": "Users add songs (with optional YouTube URL and external handoff links) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, users slice sections via genre presets, live Mark Start/End A-B looping, or 1-click YouTube chapter paste, flag Hotspots with technique tags, and fall back cleanly to external links or a quick URL swap when offline or embed-blocked.",
       "modules": [
         "src/components/SongsView.tsx",
         "src/components/SongFormModal.tsx",
@@ -70,6 +78,8 @@
       "title": "3-Way Drum Notation Studio, Synth Preview & Screenshots",
       "screen": "feeders",
       "summary": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
+      "userNeed": "Standard drum charts help drummers decode grooves and fills quickly, while tricky book/Songsterr passages are faster to snap as a chart screenshot—and both must stay readable offline on a dark-mode tablet stand.",
+      "implementationOverview": "Every song section and technique Feeder offers a touch-friendly 1-2 bar (16th or triplet) grid synced live to a standard 5-line SVG drum staff (cymbals, toms, snare accents/ghosts, kick, sticking) with Web Audio kit playback. Users can also attach raster chart screenshots (validated against SVG/oversize/corrupt files, compressed, stored offline in IndexedDB with a tap-to-zoom lightbox) and create custom Pad/Kit Feeders.",
       "modules": [
         "src/components/DrumNotationEditor.tsx",
         "src/components/DrumStaffSvg.tsx",
