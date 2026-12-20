@@ -33,6 +33,7 @@ describe('useBlockTimer & playSoftChime', () => {
     expect(() => playSoftChime()).not.toThrow();
   });
 
+  // @rule F3-R2 (guard)
   it('counts down using wall-clock time, supports pause/reset, and chimes once on completion', () => {
     const startOsc = vi.fn();
     const stopOsc = vi.fn();

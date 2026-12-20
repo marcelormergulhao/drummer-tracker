@@ -44,6 +44,7 @@ async function assertMinTouchTargets(page: Page, selector: string, minSize = 44)
 }
 
 test.describe('Today 30-Min Session Runner & Repertoire Progress (Redmi Pad 2 1280x800)', () => {
+  // @rule F3-R1, F3-R2
   test('runs weekday session, block timer, inline hotspot ladder, Pad-Only Day, session log, and persists across reload', async (
     { page },
     testInfo,

@@ -107,6 +107,7 @@ describe('todaySession domain logic', () => {
       expect(padOnly.isFallback).toBe(true);
     });
 
+    // @rule F3-R1 (guard)
     it('sets isFallback=true and returns all feeders pad-first when zero tags match', () => {
       const sections: Section[] = [
         makeSection({ id: 's1', name: 'Solo', isHotspot: true, tags: ['Double Bass'] }),
@@ -148,6 +149,7 @@ describe('todaySession domain logic', () => {
   });
 
   describe('computePracticeStats', () => {
+    // @rule F3-R2 (guard)
     it('computes consecutive streak ending today, collapsing multiple logs on the same date', () => {
       const logs: PracticeLog[] = [
         makeLog({ id: 'l1', date: '2026-03-08', kitMinutes: 20, padMinutes: 10 }),
@@ -164,6 +166,7 @@ describe('todaySession domain logic', () => {
       expect(stats.sessionsLast7Days).toBe(4);
     });
 
+    // @rule F3-R2 (guard)
     it('keeps streak alive when yesterday is logged even if today is not yet logged', () => {
       const logs: PracticeLog[] = [
         makeLog({ id: 'l1', date: '2026-03-08', kitMinutes: 30, padMinutes: 0 }),
@@ -187,6 +190,7 @@ describe('todaySession domain logic', () => {
       expect(stats.totalSessions).toBe(3);
     });
 
+    // @rule F3-R2 (guard)
     it('handles DST/month boundaries safely via addDaysToDateKey', () => {
       const logs: PracticeLog[] = [
         makeLog({ id: 'l1', date: '2026-02-28', kitMinutes: 20, padMinutes: 10 }),

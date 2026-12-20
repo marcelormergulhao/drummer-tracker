@@ -20,6 +20,7 @@ describe('Today Session Runner & Repertoire Progress Behavioral UI', () => {
     }
   });
 
+  // @rule F3-R1, F3-R2
   it('runs a full weekday session: matched warm-up staff & metronome, SM-2 review, inline hotspot Clean Rep, and session logging', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('weekday-flow');
@@ -102,6 +103,7 @@ describe('Today Session Runner & Repertoire Progress Behavioral UI', () => {
     expect(within(logger).getByText(/Bridge snare build felt solid/i)).toBeInTheDocument();
   });
 
+  // @rule F3-R2
   it('toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('pad-only-flow');
@@ -152,6 +154,7 @@ describe('Today Session Runner & Repertoire Progress Behavioral UI', () => {
     });
   });
 
+  // @rule F3-R1 (guard)
   it('shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('no-active-song');
