@@ -12,9 +12,11 @@ Regenerates the Graphify AST graph (`graphify-out/`), the 2-level zoom-in HTML e
 1. **Keep component purpose co-located in code**
    When adding or materially editing a production module under `src/`, put a 1-line top-of-file JSDoc comment (`/** ... */`) describing what that component exists for. The Level 2 contract viewer reads it automatically.
 
-2. **Update `docs/architecture/flows.json` when a user flow changes**
-   When the PR adds, modifies, or deletes a screen or user-triggered flow, update [flows.json](../../../docs/architecture/flows.json) with `id`, `title`, `summary`, concise product-owner `userNeed` and `implementationOverview`, `modules`, and `mermaid`.
-   **Done when:** Every new or changed user-triggered flow has clear PO context, an accurate `modules` list, and a Mermaid diagram in `flows.json`.
+2. **Update `docs/architecture/flows.json` and `@rule` test tags when a user flow changes**
+   When the PR adds, modifies, or deletes a screen or user-triggered flow:
+   - Update [flows.json](../../../docs/architecture/flows.json) with `id`, `title`, `summary`, concise product-owner `userNeed` and `implementationOverview`, numbered `rules: [{ id, rule, guard }]`, `modules`, and `mermaid`.
+   - Tag the verifying Vitest and Playwright `it()`/`test()` blocks with a leading comment: `// @rule F1-R1` for UI/E2E proof and `// @rule F1-R1 (guard)` (or on unit/boundary tests) for negative/boundary guards.
+   **Done when:** Every business rule in `flows.json` has both UI/E2E proof and boundary/guard proof linked via `// @rule`.
 
 3. **Generate the graph diff and audit `graphify-out/pr-review.md`**
    Run:

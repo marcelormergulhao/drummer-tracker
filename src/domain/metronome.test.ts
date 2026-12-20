@@ -20,6 +20,7 @@ describe('Pure Domain: Metronome Math', () => {
     expect(getMetronomeStepsPerBeat('triplet')).toBe(3);
   });
 
+  // @rule F2-R2 (guard)
   it('computes Tap Tempo from averaged intervals, clamps to [30, 300], and resets after idle pause > 2.5s', () => {
     // First tap has no BPM yet
     const tap1 = recordTapTempo([], 1000);
@@ -58,6 +59,7 @@ describe('Pure Domain: Metronome Math', () => {
     expect(stamps).toEqual([1800, 2200, 2600, 3000]);
   });
 
+  // @rule F2-R2 (guard)
   it('steps BPM via Auto-Ladder every N completed bars and respects maxBpm & 300 BPM cap', () => {
     const cfg = { enabled: true, stepBpm: 5, everyBars: 4, maxBpm: 140 };
 
@@ -83,6 +85,7 @@ describe('Pure Domain: Metronome Math', () => {
     expect(computeAutoLadderBpm(298, 4, { enabled: true, stepBpm: 10, everyBars: 2, maxBpm: 350 })).toBe(300);
   });
 
+  // @rule F2-R2 (guard)
   it('alternates Gap Click ON and MUTE bars accurately across cycles', () => {
     // Disabled is never muted
     expect(isGapClickMutedBar(0, { enabled: false, barsOn: 2, barsMute: 1 })).toBe(false);
@@ -119,6 +122,7 @@ describe('Pure Domain: Metronome Math', () => {
 });
 
 describe('Audio Playback Coordinator: Mutual Hand-Off', () => {
+  // @rule F2-R1 (guard)
   it('auto-stops the previous active source across YouTube <-> Metronome <-> Drum Synth', () => {
     stopAllAudioSources();
 
@@ -153,6 +157,7 @@ describe('Audio Playback Coordinator: Mutual Hand-Off', () => {
     expect(getActiveAudioSource()).toBeNull();
   });
 
+  // @rule F2-R1 (guard)
   it('isolates exceptions thrown by a broken stop callback so new sources still claim cleanly', () => {
     stopAllAudioSources();
 

@@ -143,8 +143,15 @@ Some intro text.
       'src/components/TodayView.tsx': `/** Daily runner view. */\nimport { calc } from '../domain/calc';\nimport { format } from '../domain/format';\ninterface TodayViewProps { count: number; onReset: () => void; }\nexport function TodayView({ count }: TodayViewProps) { return format(calc(count)); }`,
       'src/domain/calc.ts': `/** Tempo math service. */\nexport function calc(n: number) { if (n < 0) return 0; return n + 1; }\nexport function untouched(n: number) { return n; }`,
       'src/domain/format.ts': `/** Formats numeric output. */\nexport function format(n: number) { return String(n); }`,
-      'src/domain/calc.test.ts': `import { calc } from './calc'; describe('calc', () => { it('adds one', () => { calc(1); }); it('clamps negative boundary', () => { calc(-2); }); it('rejects invalid input error', () => { calc(NaN); }); });`,
-      'e2e/today-runner.spec.ts': `test('runs weekday session', async () => {});`,
+      'src/domain/calc.test.ts': `import { calc } from './calc';
+describe('calc', () => {
+  it('adds one', () => { calc(1); });
+  // @rule F3-R1 (guard)
+  it('clamps negative boundary', () => { calc(-2); });
+  it('rejects invalid input error', () => { calc(NaN); });
+});`,
+      'e2e/today-runner.spec.ts': `// @rule F3-R1
+test('runs weekday session', async () => {});`,
     });
 
     const baseFlows = [
@@ -152,7 +159,15 @@ Some intro text.
       { id: 'F-old', title: 'Removed Flow', screen: 'today', summary: 'Deprecated', modules: ['src/domain/calc.ts'], mermaid: 'flowchart TD\nA-->B' },
     ];
     const headFlows = [
-      { id: 'F3-today', title: 'Today', screen: 'today', summary: 'Runs today session', modules: ['src/components/TodayView.tsx', 'src/domain/calc.ts', 'src/domain/format.ts'], mermaid: 'flowchart TD\nA-->B' },
+      {
+        id: 'F3-today',
+        title: 'Today',
+        screen: 'today',
+        summary: 'Runs today session',
+        rules: [{ id: 'F3-R1', rule: 'Clamps negative values cleanly', guard: 'Negative numbers return 0' }],
+        modules: ['src/components/TodayView.tsx', 'src/domain/calc.ts', 'src/domain/format.ts'],
+        mermaid: 'flowchart TD\nA-->B',
+      },
       { id: 'F6-new', title: 'New Format Flow', screen: 'today', summary: 'Formats values', modules: ['src/domain/format.ts'], mermaid: 'flowchart LR\nA-->B' },
     ];
 
@@ -225,10 +240,16 @@ Some intro text.
       model: headModel,
       diff,
     });
+    expect(todayFlow.rules).toHaveLength(1);
+    expect(todayFlow.rules[0].id).toBe('F3-R1');
+    expect(todayFlow.rules[0].status).toBe('verified');
+    expect(todayFlow.rules[0].uiE2e.map((t) => t.testFile)).toEqual(['e2e/today-runner.spec.ts']);
+    expect(todayFlow.rules[0].guardTests.map((t) => t.testFile)).toEqual(['src/domain/calc.test.ts']);
+
     expect(html).toContain('<!DOCTYPE html>');
     expect(html).toContain('PR Zoom Review');
     expect(html).toContain('User Need (Product Goal)');
-    expect(html).toContain('Feature Acceptance Scenarios');
+    expect(html).toContain('Business Rules → Verifying Tests');
     expect(html).toContain('svg-hop-pill');
     const scriptMatch = html.match(/<script type="module">([\s\S]*?)<\/script>/);
     expect(scriptMatch).toBeTruthy();

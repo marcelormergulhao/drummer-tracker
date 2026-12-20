@@ -683,6 +683,11 @@ export function renderArchitectureHtml(payload) {
         const isSel = selected && f.id === selected.id;
         const e2eCount = f.e2eTests.length;
         const uiCount = f.behavioralTests.length;
+        const rules = f.rules || [];
+        const verifiedRules = rules.filter(r => r.status === 'verified').length;
+        const ruleBadge = rules.length
+          ? '<span class="pill ' + (verifiedRules === rules.length ? 'added' : 'fault') + '">' + verifiedRules + '/' + rules.length + ' rules verified</span>'
+          : '';
         return '<button type="button" class="select-card ' + (isSel ? 'active' : '') + '" data-pick-flow="' + esc(f.id) + '">' +
           '<div class="row-between"><strong>' + esc(f.id) + ' · ' + esc(f.title) + '</strong><span class="pill ' + esc(f.status) + '">' + esc(f.status.toUpperCase()) + '</span></div>' +
           '<p class="muted" style="margin:6px 0 8px;font-size:0.82rem;">' + esc(f.expected) + '</p>' +
@@ -691,6 +696,7 @@ export function renderArchitectureHtml(payload) {
             '<div class="ba-box after"><span class="ba-lbl">After</span>' + esc(f.after) + '</div>' +
           '</div>' +
           '<div class="meta-line" style="margin-top:8px;">' +
+            ruleBadge +
             '<span class="pill e2e">' + e2eCount + ' E2E spec(s)</span>' +
             '<span class="pill core">' + uiCount + ' UI behavioral test(s)</span>' +
             '<span class="pill">' + f.hops.length + ' internal hop(s)</span>' +
@@ -1190,16 +1196,21 @@ export function renderArchitectureHtml(payload) {
 
       const navHtml = flows.map(f => {
         const affected = f.modules.some(m => changedModules.has(m));
+        const fRules = f.rules || [];
+        const fVerified = fRules.filter(r => {
+          const entry = DATA.model.testsByRule?.[r.id];
+          return entry && entry.uiE2e.length > 0 && entry.guard.length > 0;
+        }).length;
         return '<button type="button" class="select-card ' + (f.id === cur.id ? 'active' : '') + '" data-flow="' + esc(f.id) + '">' +
           '<strong style="font-size:0.88rem;">' + esc(f.id) + ' · ' + esc(f.title) + '</strong>' +
           '<div class="meta-line" style="margin-top:4px;"><span class="pill">' + esc(f.screen) + '</span>' +
+          (fRules.length ? '<span class="pill ' + (fVerified === fRules.length ? 'added' : 'fault') + '">' + fVerified + '/' + fRules.length + ' rules</span>' : '') +
           (affected ? '<span class="pill modified">Affected by PR</span>' : '') + '</div></button>';
       }).join('');
 
       const testSuitesMap = new Map();
       for (const mod of cur.modules) {
         for (const link of (DATA.model.testLinksByModule[mod] || [])) {
-          // Product-level flows show ONLY end-to-end and behavioral UI scenarios (low-level unit/storage tests live in per-component views)
           const isHighLevel =
             link.layer === 'test-e2e' ||
             link.relation === 'behavioral-ui' ||
@@ -1216,6 +1227,49 @@ export function renderArchitectureHtml(payload) {
         const st = compStatusMap.get(m);
         return '<button type="button" class="chip ' + (st ? 'diff-on' : '') + '" data-open-mod="' + esc(m) + '">' + esc(m.split('/').pop()) + (st ? ' (' + st + ')' : '') + '</button>';
       }).join('');
+
+      function formatRuleTestList(list, emptyLabel) {
+        if (!list || list.length === 0) {
+          return '<span class="pill removed">' + esc(emptyLabel) + '</span>';
+        }
+        return list.map(t =>
+          '<div style="margin-bottom:5px;">' +
+            '<span class="pill ' + (t.layer === 'test-e2e' ? 'e2e' : t.level === 'Behavioral UI' ? 'core' : 'edge') + '" style="margin-right:4px;">' + esc(t.level) + '</span>' +
+            esc(t.title) + ' <span class="muted">(<code>' + esc(t.testFile.split('/').pop()) + '</code>:L' + t.line + ')</span>' +
+          '</div>'
+        ).join('');
+      }
+
+      const curRules = cur.rules || [];
+      const ruleRows = curRules.map(r => {
+        const mapped = DATA.model.testsByRule?.[r.id] || { uiE2e: [], guard: [] };
+        const hasUi = mapped.uiE2e.length > 0;
+        const hasGuard = mapped.guard.length > 0;
+        const statusPill = hasUi && hasGuard
+          ? '<span class="pill added">Verified</span>'
+          : hasUi
+            ? '<span class="pill fault">Missing Guard</span>'
+            : hasGuard
+              ? '<span class="pill fault">Missing UI/E2E</span>'
+              : '<span class="pill removed">Unverified Gap</span>';
+        return '<tr>' +
+          '<td><div><code>' + esc(r.id) + '</code> <strong>' + esc(r.rule) + '</strong></div>' +
+            (r.guard ? '<div class="muted" style="margin-top:4px;font-size:0.79rem;"><strong>Guard:</strong> ' + esc(r.guard) + '</div>' : '') +
+          '</td>' +
+          '<td>' + formatRuleTestList(mapped.uiE2e, 'No UI/E2E test tagged') + '</td>' +
+          '<td>' + formatRuleTestList(mapped.guard, 'No boundary/guard test tagged') + '</td>' +
+          '<td>' + statusPill + '</td>' +
+        '</tr>';
+      }).join('');
+
+      const rulesCardHtml = curRules.length
+        ? '<div class="card"><h3>Business Rules → Verifying Tests (' + curRules.length + ' rules)</h3>' +
+            '<p class="muted">Each product rule is linked deterministically via <code>// @rule &lt;ID&gt;</code> comments above Vitest and Playwright tests, separating user-visible UI/E2E proof from negative/boundary guards.</p>' +
+            '<table><thead><tr><th style="width:32%;">Business Rule &amp; Guard</th><th style="width:28%;">UI / E2E Proof</th><th style="width:28%;">Boundary / Guard Proof</th><th style="width:12%;">Status</th></tr></thead><tbody>' +
+              ruleRows +
+            '</tbody></table></div>'
+        : '';
+
       const testRows = linkedTests.map(t =>
         '<tr><td><code>' + esc(t.testFile) + '</code></td><td><span class="pill ' + (t.layer === 'test-e2e' ? 'e2e' : 'accent') + '">' + (t.layer === 'test-e2e' ? 'Playwright E2E' : 'Behavioral UI') + '</span></td>' +
         '<td>' + t.tests.map(tc => '<div style="margin-bottom:4px;">• ' + esc(tc.title) + '</div>').join('') + '</td></tr>'
@@ -1234,11 +1288,12 @@ export function renderArchitectureHtml(payload) {
             '<div class="mermaid-box" id="flow-mermaid-target">Rendering flow...</div>' +
             '<div style="margin-top:12px"><span class="toolbar-label">Modules in Flow (click any module to inspect low-level unit tests &amp; contract):</span><div class="toolbar-group" style="margin-top:6px">' + modChips + '</div></div>' +
           '</div>' +
-          '<div class="card"><h3>Feature Acceptance Scenarios — UI &amp; E2E (' + linkedTests.length + ' suites)</h3>' +
-            '<p class="muted">End-to-end and behavioral UI scenarios validating this feature from the drummer&#39;s perspective. Low-level unit, edge-case, and fault-handling tests are shown per component in the Component Explorer.</p>' +
+          rulesCardHtml +
+          '<div class="card"><details><summary>All Linked UI &amp; E2E Suites for This Flow (' + linkedTests.length + ' suites)</summary>' +
+            '<p class="muted" style="margin-top:8px;">Full list of end-to-end and behavioral UI scenarios validating this feature from the drummer&#39;s perspective.</p>' +
             '<table><thead><tr><th>Test Suite</th><th>Level</th><th>Scenarios Covered</th></tr></thead><tbody>' +
               (testRows || '<tr><td colspan="3" class="muted">No UI or E2E scenarios linked yet.</td></tr>') +
-            '</tbody></table></div>' +
+            '</tbody></table></details></div>' +
         '</div></div>';
 
       for (const b of root.querySelectorAll('[data-flow]')) {

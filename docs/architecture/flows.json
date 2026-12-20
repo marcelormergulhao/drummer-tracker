@@ -11,6 +11,23 @@
       "summary": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
       "userNeed": "Drummers often speed up messy passages too early and forget songs weeks after learning them. They need a disciplined rep counter that only raises BPM after consistent clean takes, tracks clear song mastery milestones, and automatically schedules spaced reviews.",
       "implementationOverview": "Tapping Clean Rep builds a 5-rep streak; hitting 5/5 advances working BPM (+3 or +5), raises best clean BPM, resets the streak, and seeds SM-2 review once a hotspot reaches 70% speed, while Missed drops working BPM (-5) without erasing best clean BPM. Mastery Gates (L0-L5) auto-compute section readiness alongside manual play-along/drumless/cold-recall checkboxes, promoting the song to Mastered with a 14-day cold-recall SM-2 schedule at L5.",
+      "rules": [
+        {
+          "id": "F1-R1",
+          "rule": "5 consecutive Clean Reps advance workingBpm (+3/+5), raise bestCleanBpm, and reset streak to 0.",
+          "guard": "0-4 clean reps keep workingBpm unchanged; step-up snaps to targetBpm cleanly and manual BPM clamps to safe bounds."
+        },
+        {
+          "id": "F1-R2",
+          "rule": "Missed rep resets streak to 0 and drops workingBpm by 5 without erasing bestCleanBpm.",
+          "guard": "workingBpm clamps at the 30 BPM reset floor and never lowers bestCleanBpm."
+        },
+        {
+          "id": "F1-R3",
+          "rule": "Mastery Gates (L0-L5) compute readiness and promote the song to Mastered + 14-day Cold Recall SM-2 at L5; Hard/Good/Easy reschedules reviews.",
+          "guard": "0-section songs stay L0, <70% hotspots stay excluded from SM-2, and at most 2 most-overdue items surface per day."
+        }
+      ],
       "modules": [
         "src/components/TempoLadderCard.tsx",
         "src/components/MasteryGatesPanel.tsx",
@@ -28,6 +45,18 @@
       "summary": "Single-active audio mutex ensuring YouTube, Web Audio Metronome, and Drum Synth cleanly silence each other on tablets.",
       "userNeed": "When practicing on a tablet with YouTube play-alongs, a precision click, and drum notation audio previews in the same workspace, overlapping audio streams ruin focus and create jarring noise between takes.",
       "implementationOverview": "A shared playback coordinator enforces a single active audio source across YouTube, the Web Audio lookahead metronome, and the drum synth—starting any source immediately silences the previous one. The metronome schedules clicks on a 25ms Web Audio lookahead clock supporting subdivisions, Tap Tempo, Gap Click muted bars (keeping visual flashers active), and Auto-Ladder BPM stepping, with instant master-gain silencing on stop.",
+      "rules": [
+        {
+          "id": "F2-R1",
+          "rule": "Starting YouTube, Metronome, or Drum Synth automatically silences any previously playing audio source.",
+          "guard": "A throwing stop callback on the prior source is isolated so the newly claimed source still starts cleanly."
+        },
+        {
+          "id": "F2-R2",
+          "rule": "Lookahead metronome plays subdivisions, Tap Tempo, Auto-Ladder BPM steps, and Gap Click muted bars with live visual beat flasher.",
+          "guard": "Tap Tempo clamps 30-300 BPM and resets after >2.5s idle; Auto-Ladder respects maxBpm/300 cap; missing or rejected AudioContext shows an alert."
+        }
+      ],
       "modules": [
         "src/audio/playbackCoordinator.ts",
         "src/audio/metronomeEngine.ts",
@@ -46,6 +75,18 @@
       "summary": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
       "userNeed": "With only 30 minutes on a weekday, deciding what to warm up on, what to review, and which song section to drill wastes valuable kit time—and quiet days need a frictionless switch to practice pad work.",
       "implementationOverview": "Opening Today builds a flexible 4-block plan for the single Active song: tag-matched warm-up feeders with inline staff and metronome, up to 2 due SM-2 reviews, priority hotspots sorted by lowest progress with inline Clean/Miss controls, and play-along links. Users can run optional block timers with a soft chime, toggle Pad-Only Day to adapt blocks for quiet practice, and log Kit/Pad minutes to update practice streaks and the 12-month Repertoire Shelf.",
+      "rules": [
+        {
+          "id": "F3-R1",
+          "rule": "Today displays a 4-block weekday session wired to the single Active song with tag-matched warm-up feeders, <=2 SM-2 reviews, and priority hotspots.",
+          "guard": "Empty state prompts to activate a song when none is Active; falls back to all feeders pad-first when zero hotspot tags match."
+        },
+        {
+          "id": "F3-R2",
+          "rule": "Pad-Only Day adapts Blocks 2-4 for quiet pad practice, block timers chime once on completion, and session logs update streaks and 7-day minutes.",
+          "guard": "Streaks collapse same-day logs, stay alive if yesterday was logged, and handle DST/month boundaries safely."
+        }
+      ],
       "modules": [
         "src/components/TodayView.tsx",
         "src/components/RepertoireShelfCard.tsx",
@@ -63,6 +104,18 @@
       "summary": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
       "userNeed": "Juggling too many half-learned songs stalls progress, and slicing a track into playable sections by hand is tedious—especially when label YouTube videos block embedding or the tablet is offline.",
       "implementationOverview": "Users add songs (with optional YouTube URL and external handoff links) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, users slice sections via genre presets, live Mark Start/End A-B looping, or 1-click YouTube chapter paste, flag Hotspots with technique tags, and fall back cleanly to external links or a quick URL swap when offline or embed-blocked.",
+      "rules": [
+        {
+          "id": "F4-R1",
+          "rule": "Activating a song enforces the single-Active focus invariant transactionally across IndexedDB.",
+          "guard": "Practiced prior Active songs demote to Review, unstarted prior Active songs demote to Backlog, and unknown song IDs leave state unchanged."
+        },
+        {
+          "id": "F4-R2",
+          "rule": "YouTube chapter paste creates ordered sections, and Song Studio supports speed presets and A-B looping.",
+          "guard": "Unsafe URL schemes and invalid timestamps (>=60s) are rejected/ignored; Error 150 blocked embeds or offline mode fall back to external links and URL swap."
+        }
+      ],
       "modules": [
         "src/components/SongsView.tsx",
         "src/components/SongFormModal.tsx",
@@ -80,6 +133,18 @@
       "summary": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
       "userNeed": "Standard drum charts help drummers decode grooves and fills quickly, while tricky book/Songsterr passages are faster to snap as a chart screenshot—and both must stay readable offline on a dark-mode tablet stand.",
       "implementationOverview": "Every song section and technique Feeder offers a touch-friendly 1-2 bar (16th or triplet) grid synced live to a standard 5-line SVG drum staff (cymbals, toms, snare accents/ghosts, kick, sticking) with Web Audio kit playback. Users can also attach raster chart screenshots (validated against SVG/oversize/corrupt files, compressed, stored offline in IndexedDB with a tap-to-zoom lightbox) and create custom Pad/Kit Feeders.",
+      "rules": [
+        {
+          "id": "F5-R1",
+          "rule": "Tapping the 1-2 bar (16th/triplet) grid cycles hits/sticking, updates the live 5-line SVG drum staff, plays Web Audio kit preview, and persists to IndexedDB.",
+          "guard": "Resizing bars/subdivisions preserves downbeats, triplet brackets avoid colliding with accents/open hi-hat, and unavailable/rejected AudioContext degrades cleanly."
+        },
+        {
+          "id": "F5-R2",
+          "rule": "Chart screenshots attach per section, compress for offline IndexedDB storage, and zoom in a lightbox.",
+          "guard": "Rejects SVG/non-raster MIME types, files >15 MB, and corrupt image bytes instead of falling back to raw bytes."
+        }
+      ],
       "modules": [
         "src/components/DrumNotationEditor.tsx",
         "src/components/DrumStaffSvg.tsx",

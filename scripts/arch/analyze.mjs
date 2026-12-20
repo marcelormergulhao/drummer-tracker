@@ -182,6 +182,53 @@ function collectIdentifiersInNode(rootNode) {
 }
 
 /**
+ * Extracts `// @rule F1-R1` or `// @rule F1-R1 (guard)` tags from comment lines immediately above an it()/test() call.
+ */
+export function extractRuleTagsFromComments(sf, node) {
+  const startLine = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line;
+  const lines = sf.text.split(/\r?\n/);
+  const commentLines = [];
+
+  for (let i = startLine - 1; i >= 0; i--) {
+    const t = lines[i].trim();
+    if (!t) break;
+    if (t.startsWith('//') || t.startsWith('/*') || t.startsWith('*')) {
+      commentLines.unshift(t);
+    } else {
+      break;
+    }
+  }
+
+  const tags = [];
+  const seenTagKeys = new Set();
+  for (const comment of commentLines) {
+    const lineRe = /@rule\s+([^\r\n*]+)/gi;
+    let m;
+    while ((m = lineRe.exec(comment)) !== null) {
+      const chunk = m[1].trim();
+      const itemRe = /([A-Za-z0-9_-]+)(?:\s*\((guard|boundary|fault|both|ui|e2e)\))?/gi;
+      let im;
+      while ((im = itemRe.exec(chunk)) !== null) {
+        const ruleId = im[1];
+        const rawRole = (im[2] || '').toLowerCase();
+        const role =
+          rawRole === 'guard' || rawRole === 'boundary' || rawRole === 'fault'
+            ? 'guard'
+            : rawRole === 'both'
+              ? 'both'
+              : 'default';
+        const key = `${ruleId}:${role}`;
+        if (!seenTagKeys.has(key)) {
+          seenTagKeys.add(key);
+          tags.push({ ruleId, role });
+        }
+      }
+    }
+  }
+  return tags;
+}
+
+/**
  * Deterministically inspects a single TypeScript / TSX file using the TypeScript compiler API.
  * Extracts top-of-file JSDoc purpose, functions/components (with signature, branch count & body hash),
  * React Props interfaces, exported service interface methods, imports, and categorized test cases.
@@ -322,6 +369,7 @@ export function inspectTypeScriptSource(relPath, content) {
             suite,
             title,
             category: classifyTestCategory(title, suite, layer),
+            ruleTags: extractRuleTagsFromComments(sf, node),
             line: getLine(sf, node.getStart(sf)),
             file: normPath,
             layer,
@@ -609,6 +657,7 @@ export function buildArchitectureModel(rootDir, graphifyData) {
     adjacency,
     screens,
   );
+  const testsByRule = buildTestsByRule(testSuites);
 
   return {
     components: components.sort((a, b) => a.id.localeCompare(b.id)),
@@ -620,6 +669,7 @@ export function buildArchitectureModel(rootDir, graphifyData) {
     testSuites: testSuites.sort((a, b) => a.file.localeCompare(b.file)),
     testLinksByModule,
     testsBySymbol,
+    testsByRule,
     graphifyMeta: {
       nodeCount: graphifyData?.nodes?.length ?? 0,
       edgeCount: graphifyData?.edges?.length ?? 0,
@@ -759,6 +809,47 @@ function linkTestsToModules(components, testSuites, adjacency, screens) {
     );
   }
   return { byModule, bySymbol };
+}
+
+function isUiOrE2eTestFile(file, layer) {
+  return layer === 'test-e2e' || file.includes('/components/') || file === 'src/App.test.tsx';
+}
+
+function buildTestsByRule(testSuites) {
+  const byRule = {};
+
+  function pushUnique(list, item) {
+    if (!list.some((x) => x.id === item.id)) list.push(item);
+  }
+
+  for (const suite of testSuites) {
+    const isHighLevel = isUiOrE2eTestFile(suite.file, suite.layer);
+    for (const tc of suite.tests) {
+      for (const tag of tc.ruleTags || []) {
+        if (!byRule[tag.ruleId]) {
+          byRule[tag.ruleId] = { uiE2e: [], guard: [] };
+        }
+        const entry = {
+          id: tc.id,
+          testFile: suite.file,
+          layer: suite.layer,
+          level: suite.layer === 'test-e2e' ? 'Playwright E2E' : isHighLevel ? 'Behavioral UI' : 'Unit / Boundary',
+          category: tc.category,
+          title: tc.title,
+          line: tc.line,
+        };
+        if (tag.role === 'both') {
+          if (isHighLevel) pushUnique(byRule[tag.ruleId].uiE2e, entry);
+          pushUnique(byRule[tag.ruleId].guard, entry);
+        } else if (tag.role === 'guard' || !isHighLevel) {
+          pushUnique(byRule[tag.ruleId].guard, entry);
+        } else {
+          pushUnique(byRule[tag.ruleId].uiE2e, entry);
+        }
+      }
+    }
+  }
+  return byRule;
 }
 
 /**
@@ -1069,6 +1160,26 @@ function computeFlowDiffs({ baseFlows, headFlows, components, interactions, head
         ? `Updated ${touchedModules.map((m) => path.posix.basename(m)).join(', ')} (${hops.filter((h) => h.isNew).length} new internal hop(s)).`
         : hf.summary;
 
+    const flowRules = (hf.rules || []).map((r) => {
+      const linked = headModel.testsByRule?.[r.id] || { uiE2e: [], guard: [] };
+      const uiE2e = linked.uiE2e.map((t) => ({ ...t, isPrTest: newOrModifiedTestIds.has(t.id) }));
+      const guard = linked.guard.map((t) => ({ ...t, isPrTest: newOrModifiedTestIds.has(t.id) }));
+      const ruleStatus =
+        uiE2e.length > 0 && guard.length > 0
+          ? 'verified'
+          : uiE2e.length > 0 || guard.length > 0
+            ? 'partial'
+            : 'unverified';
+      return {
+        id: r.id,
+        rule: r.rule,
+        guard: r.guard || '',
+        uiE2e,
+        guardTests: guard,
+        status: ruleStatus,
+      };
+    });
+
     results.push({
       id: hf.id,
       title: hf.title,
@@ -1081,6 +1192,7 @@ function computeFlowDiffs({ baseFlows, headFlows, components, interactions, head
       modules: hf.modules,
       touchedModules,
       hops,
+      rules: flowRules,
       e2eTests: Array.from(e2eMap.values()),
       behavioralTests: Array.from(uiMap.values()),
       mermaid: hf.mermaid,

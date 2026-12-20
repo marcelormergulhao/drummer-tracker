@@ -36,7 +36,7 @@ export function renderPrComment({ meta, diff, previewUrl, mainDocsUrl }) {
   lines.push(`### Level 1 · Affected User Flows (${affectedFlows.length})`);
   lines.push('');
   if (affectedFlows.length > 0) {
-    lines.push('| Flow | Status | Before → After | End-to-End Validation |');
+    lines.push('| Flow | Status | Before → After | Business Rules & E2E Validation |');
     lines.push('| :--- | :---: | :--- | :--- |');
     for (const f of affectedFlows) {
       const e2eList = f.e2eTests.length
@@ -44,8 +44,11 @@ export function renderPrComment({ meta, diff, previewUrl, mainDocsUrl }) {
         : f.behavioralTests.length
           ? `${f.behavioralTests.length} UI test(s) _(no E2E)_`
           : '**None**';
+      const rules = f.rules || [];
+      const verifiedCount = rules.filter((r) => r.status === 'verified').length;
+      const ruleNote = rules.length ? `Rules: **${verifiedCount}/${rules.length}** verified<br>` : '';
       const ba = `**Before:** ${escapePipe(f.before)}<br>**After:** ${escapePipe(f.after)}`;
-      lines.push(`| **\`${f.id}\`** ${escapePipe(f.title)} | \`${f.status}\` | ${ba} | ${e2eList} |`);
+      lines.push(`| **\`${f.id}\`** ${escapePipe(f.title)} | \`${f.status}\` | ${ba} | ${ruleNote}E2E: ${e2eList} |`);
     }
   } else {
     lines.push('_No flows in `docs/architecture/flows.json` were affected directly._');
