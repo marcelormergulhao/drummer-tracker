@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import ts from 'typescript';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   buildArchitectureModel,
@@ -229,5 +230,9 @@ Some intro text.
     expect(html).toContain('User Need (Product Goal)');
     expect(html).toContain('Feature Acceptance Scenarios');
     expect(html).toContain('svg-hop-pill');
+    const scriptMatch = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+    expect(scriptMatch).toBeTruthy();
+    const sf = ts.createSourceFile('inline.mjs', scriptMatch[1], ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
+    expect(sf.parseDiagnostics).toEqual([]);
   });
 });

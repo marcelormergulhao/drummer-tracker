@@ -1235,7 +1235,7 @@ export function renderArchitectureHtml(payload) {
             '<div style="margin-top:12px"><span class="toolbar-label">Modules in Flow (click any module to inspect low-level unit tests &amp; contract):</span><div class="toolbar-group" style="margin-top:6px">' + modChips + '</div></div>' +
           '</div>' +
           '<div class="card"><h3>Feature Acceptance Scenarios — UI &amp; E2E (' + linkedTests.length + ' suites)</h3>' +
-            '<p class="muted">End-to-end and behavioral UI scenarios validating this feature from the drummer\'s perspective. Low-level unit, edge-case, and fault-handling tests are shown per component in the Component Explorer.</p>' +
+            '<p class="muted">End-to-end and behavioral UI scenarios validating this feature from the drummer&#39;s perspective. Low-level unit, edge-case, and fault-handling tests are shown per component in the Component Explorer.</p>' +
             '<table><thead><tr><th>Test Suite</th><th>Level</th><th>Scenarios Covered</th></tr></thead><tbody>' +
               (testRows || '<tr><td colspan="3" class="muted">No UI or E2E scenarios linked yet.</td></tr>') +
             '</tbody></table></div>' +
