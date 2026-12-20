@@ -273,6 +273,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(snap.songs.find((s) => s.id === 'song-holiday')?.status).toBe('review');
   });
 
+  // @rule F6-R1 (guard), F6-R2 (guard)
   it('imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples', async () => {
     const repo = makeRepo('backup-roundtrip');
     await repo.init();

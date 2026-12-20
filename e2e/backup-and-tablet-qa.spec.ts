@@ -65,6 +65,7 @@ async function assertMinTouchTargets(page: Page, selector: string) {
 }
 
 test.describe('Issue #8: JSON Backup (Smart Merge) & 10-Inch Tablet QA Sweep', () => {
+  // @rule F6-R1, F6-R2
   test('verifies all 4 tabs at 1280x800, JSON export/import Smart Merge, Reload Samples, and offline reload', async (
     { page, context },
     testInfo,

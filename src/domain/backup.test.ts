@@ -61,6 +61,7 @@ function makeLog(overrides: Partial<PracticeLog> = {}): PracticeLog {
 }
 
 describe('Pure Domain: Backup Validation, Smart Merge & Starter Restore', () => {
+  // @rule F6-R1 (guard)
   it('validates a well-formed BackupPayload including base64 raster screenshots', () => {
     const data: BackupStoreData = {
       songs: [makeSong({ status: 'active' })],
@@ -90,6 +91,7 @@ describe('Pure Domain: Backup Validation, Smart Merge & Starter Restore', () => 
     }
   });
 
+  // @rule F6-R1 (guard)
   it('rejects malformed JSON, unsupported schemaVersion, missing arrays, and unsafe SVG data URLs', () => {
     expect(parseAndValidateBackup('{not json').ok).toBe(false);
     expect(parseAndValidateBackup('[]').ok).toBe(false);
@@ -126,6 +128,7 @@ describe('Pure Domain: Backup Validation, Smart Merge & Starter Restore', () => 
     expect(svgCheck.ok).toBe(false);
   });
 
+  // @rule F6-R1 (guard)
   it('Smart Merge picks newer updatedAt, keeps older local untouched, adds new items, and enforces single-Active invariant', () => {
     const local: BackupStoreData = {
       songs: [
@@ -174,6 +177,7 @@ describe('Pure Domain: Backup Validation, Smart Merge & Starter Restore', () => 
     expect(merged.songs.find((s) => s.id === 'song-local-active')?.status).toBe('review');
   });
 
+  // @rule F6-R1 (guard)
   it('prepareFullReplace and enforceSingleActiveSong guarantee at most one active song', () => {
     const songs = [
       makeSong({ id: 's1', status: 'active', updatedAt: '2026-06-01T00:00:00.000Z' }),
@@ -189,6 +193,7 @@ describe('Pure Domain: Backup Validation, Smart Merge & Starter Restore', () => 
     expect(data.songs.filter((s) => s.status === 'active').map((s) => s.id)).toEqual(['s2']);
   });
 
+  // @rule F6-R2 (guard)
   it('computeMissingStarterSamples restores only missing starters and keeps existing active song untouched', () => {
     const seed = createStarterSeed();
     const customActive = makeSong({ id: 'song-custom', title: 'Custom Focus', status: 'active' });

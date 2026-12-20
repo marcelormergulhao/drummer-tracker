@@ -25,6 +25,7 @@ afterEach(async () => {
 });
 
 describe('Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Restore', () => {
+  // @rule F6-R1, F6-R2
   it('exports a JSON backup file, rejects malformed imports without mutating data, and completes Smart Merge & Full Replace', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('export-import');

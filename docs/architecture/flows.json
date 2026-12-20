@@ -161,6 +161,20 @@
       "title": "Portable JSON Backup, Smart Merge & Starter Sample Restore",
       "screen": "settings",
       "summary": "Exports self-contained JSON backups (including base64 chart screenshots), validates imports at the trust boundary, and merges or replaces IndexedDB atomically while preserving the single-Active song invariant.",
+      "userNeed": "Because Drummer Tracker runs 100% offline with no cloud account, drummers need a safe, reliable way to back up progress and sync songs, BPM logs, and chart screenshots between their PC and tablet without losing edits.",
+      "implementationOverview": "Settings lets users export a single self-contained versioned JSON file (including base64 chart screenshots) and import backups via Smart Merge (default: unions items by ID, newest updatedAt wins, preserves the single-Active song invariant) or Full Replace, both running atomically in IndexedDB. Users can also reload missing Starter Samples at any time without wiping custom songs or overriding their current Active focus song.",
+      "rules": [
+        {
+          "id": "F6-R1",
+          "rule": "Export downloads a versioned self-contained JSON backup (including base64 chart screenshots); Import validates schema and applies Smart Merge (newest updatedAt wins, single-Active invariant) or Full Replace atomically.",
+          "guard": "Rejects malformed JSON, unsupported schemaVersion, missing arrays, and unsafe SVG/non-raster screenshot data URLs without mutating IndexedDB, and strips orphan sections."
+        },
+        {
+          "id": "F6-R2",
+          "rule": "Reload Starter Samples restores missing starter songs, sections, and feeders without overwriting custom user songs.",
+          "guard": "Preserves any existing Active focus song by demoting a restored starter Holiday to backlog."
+        }
+      ],
       "modules": [
         "src/components/SettingsModal.tsx",
         "src/domain/backup.ts",
