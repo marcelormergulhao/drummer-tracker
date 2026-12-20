@@ -70,6 +70,7 @@ describe('Local calendar date helpers', () => {
 });
 
 describe('Tempo Ladder rules', () => {
+  // @rule F1-R1 (guard)
   it('increments streak from 0 to 4 without advancing BPM, then steps up on the 5th clean rep', () => {
     let sec = makeSection({ workingBpm: 100, targetBpm: 148, bestCleanBpm: 90, streak: 0, stepBpm: 5 });
 
@@ -87,6 +88,7 @@ describe('Tempo Ladder rules', () => {
     expect(sec.workingBpm).toBe(105);
   });
 
+  // @rule F1-R1 (guard)
   it('snaps cleanly to targetBpm instead of overshooting when stepBpm would cross targetBpm', () => {
     const sec = makeSection({ workingBpm: 146, targetBpm: 148, bestCleanBpm: 140, streak: 4, stepBpm: 5 });
     const next = applyCleanRep(sec, '2026-05-10');
@@ -152,6 +154,7 @@ describe('Tempo Ladder rules', () => {
     expect(applyCleanRep(nonHotspot, '2026-05-10').sm2).toBeUndefined();
   });
 
+  // @rule F1-R2 (guard)
   it('drops workingBpm by 5, resets streak to 0, clamps at MIN_RESET_BPM, and preserves bestCleanBpm on Missed', () => {
     const sec = makeSection({ workingBpm: 118, bestCleanBpm: 125, streak: 3 });
     const missed = applyMissedRep(sec);
@@ -167,6 +170,7 @@ describe('Tempo Ladder rules', () => {
     expect(clamped.bestCleanBpm).toBe(80);
   });
 
+  // @rule F1-R1 (guard)
   it('clamps manual BPM edits to safe bounds and enrolls SM-2 if a Hotspot crosses 70%', () => {
     const sec = makeSection({ targetBpm: 140, workingBpm: 90, bestCleanBpm: 0, isHotspot: true });
     const updated = applyManualBpms(
@@ -192,6 +196,7 @@ describe('Tempo Ladder rules', () => {
 });
 
 describe('Mastery Gates (L0-L5)', () => {
+  // @rule F1-R3 (guard)
   it('stays at L0 with l0Mapped=false when zero sections exist', () => {
     const summary = computeSongMastery(makeSong(), []);
     expect(summary.level).toBe(0);
@@ -248,6 +253,7 @@ describe('Mastery Gates (L0-L5)', () => {
     expect(nowL1.l1Decoded).toBe(true);
   });
 
+  // @rule F1-R3 (guard)
   it('advances sequential mastery through L3, L4, L5 and promotes song to mastered + 14-day cold recall', () => {
     let song = makeSong({ status: 'active' });
     const sections = [makeSection({ isHotspot: true, targetBpm: 148, bestCleanBpm: 148 })];
@@ -366,6 +372,7 @@ describe('SM-2 Spaced Repetition Engine', () => {
     expect(e3.intervalDays).toBe(27); // round(7 * 2.95 * 1.3) = 27
   });
 
+  // @rule F1-R3 (guard)
   it('selects at most 2 most-overdue eligible items per day, excluding backlog songs and <70% hotspots', () => {
     const activeSong = makeSong({ id: 'song-active', title: 'Holiday', status: 'active' });
     const masteredSong = makeSong({

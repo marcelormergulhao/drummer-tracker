@@ -1,0 +1,32 @@
+name: Practice Feedback / Feature Idea
+description: Capture a rough idea, UX friction, or feature request while practicing (triage & spec later).
+labels: ["needs-triage", "enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened or what do you want?
+      description: 2–3 rough lines are plenty—we'll refine it during triage.
+      placeholder: e.g. While running Tempo Ladder on the Redmi Pad 2, I wanted a 1-tap button to...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: App Area
+      options:
+        - Today (Session Runner)
+        - Songs & Song Studio (YouTube)
+        - Drum Notation & Feeders
+        - Tempo Ladder / Mastery / SM-2
+        - Metronome
+        - Backup / Tablet PWA / Other
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Device, screenshots, or extra context (optional)
+      placeholder: Redmi Pad 2 / Desktop Chrome, paste screenshot if helpful.
+    validations:
+      required: false

@@ -9,6 +9,7 @@ describe('imageCompression trust-boundary validation', () => {
     globalThis.Image = originalImage;
   });
 
+  // @rule F5-R2 (guard)
   it('rejects SVG and non-raster MIME types', async () => {
     const svg = new File(['<svg><script>alert(1)</script></svg>'], 'chart.svg', {
       type: 'image/svg+xml',
@@ -19,6 +20,7 @@ describe('imageCompression trust-boundary validation', () => {
     await expect(compressImageFile(text)).rejects.toThrow(/not a supported raster image/i);
   });
 
+  // @rule F5-R2 (guard)
   it('rejects files larger than the 15 MB limit', async () => {
     const oversized = new File(['x'], 'huge.png', { type: 'image/png' });
     Object.defineProperty(oversized, 'size', { value: MAX_IMAGE_FILE_BYTES + 1 });
@@ -26,6 +28,7 @@ describe('imageCompression trust-boundary validation', () => {
     await expect(compressImageFile(oversized)).rejects.toThrow(/exceeds the 15 MB limit/i);
   });
 
+  // @rule F5-R2 (guard)
   it('rejects corrupt images instead of silently falling back to raw bytes when canvas is available', async () => {
     const drawImage = vi.fn();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({

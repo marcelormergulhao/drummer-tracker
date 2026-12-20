@@ -29,6 +29,7 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
     await screen.findByTestId('song-studio');
   }
 
+  // @rule F1-R1, F1-R2
   it('completes 5 clean reps to advance workingBpm, updates bestCleanBpm, resets streak, and preserves bestCleanBpm on Missed', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('ladder-streak');
@@ -92,6 +93,7 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
     expect(intro.sm2?.dueDate).toBe(addDaysToDateKey(toLocalDateKey(), 1));
   });
 
+  // @rule F1-R1 (guard)
   it('supports manual BPM typing cleanly on blur/Enter and clamps out-of-range values', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('manual-bpm');
@@ -117,6 +119,7 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
     expect(intro.bestCleanBpm).toBe(148);
   });
 
+  // @rule F1-R3
   it('computes Mastery Gates L0-L5, promotes song to Mastered + 14-day Cold Recall on L5, and rates SM-2 Hard/Good/Easy', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('mastery-sm2');
@@ -177,6 +180,7 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
     });
   });
 
+  // @rule F1-R3
   it('shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('shelf-and-today');

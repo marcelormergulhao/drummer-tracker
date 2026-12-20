@@ -56,6 +56,7 @@ describe('drumNotation pure domain engine', () => {
     expect(getStepLabels(2, 'triplet')).toHaveLength(24);
   });
 
+  // @rule F5-R1 (guard)
   it('creates empty patterns and resizes between 1/2 bars and 16th/triplet preserving downbeats', () => {
     const empty = createEmptyPattern(1, '16th');
     expect(empty.bars).toBe(1);
@@ -163,6 +164,7 @@ describe('drumNotation pure domain engine', () => {
     expect(layout.tripletBrackets).toHaveLength(0);
   });
 
+  // @rule F5-R1 (guard)
   it('adds triplet brackets without colliding with stacked open hi-hat and snare accent, and adds lower 16th stub beams for syncopated kicks', () => {
     const tripletPattern: DrumPattern = {
       bars: 1,

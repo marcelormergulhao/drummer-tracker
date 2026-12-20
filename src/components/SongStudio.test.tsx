@@ -86,6 +86,7 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     await waitFor(() => expect(screen.queryByText('Everlong')).not.toBeInTheDocument());
   });
 
+  // @rule F4-R1
   it('activates a backlog song and demotes the previously active practiced song to Review', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('single-active');
@@ -106,6 +107,7 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     expect(header).toHaveTextContent('Locked Out of Heaven');
   });
 
+  // @rule F4-R2
   it('opens Song Studio, pastes YouTube chapters, toggles Hotspot, adds a custom tag, and persists edits', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('studio-chapters');
@@ -149,6 +151,7 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     });
   });
 
+  // @rule F4-R2 (both)
   it('handles YouTube speed presets, Mark Start/End, A–B loop wrap, and blocked embed Error 150 fallback + player remount on URL swap', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('youtube-fallback');

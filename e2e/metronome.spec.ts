@@ -44,6 +44,7 @@ async function assertMinTouchTargets(page: Page, selector: string, minSize = 44)
 }
 
 test.describe('Precision Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)', () => {
+  // @rule F2-R1, F2-R2
   test('runs metronome tab with subdivisions, tap tempo, Gap Click, Auto-Ladder, Song Studio sync, and offline playback', async (
     { page, context },
     testInfo,

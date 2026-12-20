@@ -154,6 +154,7 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     await screen.findByTestId('metronome-view');
   }
 
+  // @rule F2-R2
   it('starts and stops Web Audio lookahead metronome with beat flasher, subdivisions, Tap Tempo, and clean master-gain stop', async () => {
     const user = userEvent.setup();
     const { createdOscillators, createdGains, contexts, closeSpy } = installFakeAudioContext();
@@ -220,6 +221,7 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     expect(closeSpy).toHaveBeenCalledTimes(1);
   });
 
+  // @rule F2-R2
   it('keeps visual beat flasher running during Gap Click muted bars while muting audio clicks, and steps BPM in Auto-Ladder', async () => {
     const user = userEvent.setup();
     const { createdOscillators, contexts } = installFakeAudioContext();
@@ -301,6 +303,7 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('135');
   });
 
+  // @rule F2-R2 (guard)
   it('degrades gracefully when AudioContext is unavailable or resume() rejects', async () => {
     const user = userEvent.setup();
     delete (window as unknown as { AudioContext?: unknown }).AudioContext;
@@ -322,6 +325,7 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     expect(screen.getByRole('button', { name: /Start Metronome/i })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  // @rule F2-R1
   it('syncs compact metronome in Song Studio & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth', async () => {
     const user = userEvent.setup();
     installFakeAudioContext();
