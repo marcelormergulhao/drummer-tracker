@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Music2, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Music2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import type { DrumPattern, Feeder, FeederSurface, Section } from '../domain/types';
 import type { FeederPatch } from '../storage/db';
 import { collectTechniqueTags } from '../domain/songStudio';
@@ -30,6 +30,7 @@ export function FeedersView({
 }: FeedersViewProps) {
   const [surfaceFilter, setSurfaceFilter] = useState<SurfaceFilter>('all');
   const [tagFilter, setTagFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedFeederId, setSelectedFeederId] = useState<string | null>(
     () => initialFeederId ?? feeders[0]?.id ?? null,
   );
@@ -43,6 +44,7 @@ export function FeedersView({
     if (initialFeederId && feeders.some((f) => f.id === initialFeederId)) {
       setSurfaceFilter('all');
       setTagFilter('all');
+      setSearchQuery('');
       setSelectedFeederId(initialFeederId);
     }
   }, [initialFeederId, feeders]);
@@ -60,12 +62,17 @@ export function FeedersView({
   }, [allTechniqueTags, tagFilter]);
 
   const filteredFeeders = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
     return feeders.filter((f) => {
       if (surfaceFilter !== 'all' && f.surface !== surfaceFilter) return false;
       if (tagFilter !== 'all' && !f.tags.includes(tagFilter)) return false;
+      if (query) {
+        const haystack = `${f.name} ${f.tags.join(' ')} ${f.notes}`.toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
       return true;
     });
-  }, [feeders, surfaceFilter, tagFilter]);
+  }, [feeders, surfaceFilter, tagFilter, searchQuery]);
 
   useEffect(() => {
     if (filteredFeeders.length === 0) {
@@ -137,6 +144,7 @@ export function FeedersView({
     if (ok && !editingFeeder) {
       setSurfaceFilter('all');
       setTagFilter('all');
+      setSearchQuery('');
       setSelectedFeederId(record.id);
       setAutoOpenGridId(record.id);
     }
@@ -188,26 +196,54 @@ export function FeedersView({
         </button>
       </div>
 
-      {/* Surface & Technique Tag Filters */}
+      {/* Surface, Search & Technique Tag Filters */}
       <div className="feeders-filters" role="region" aria-label="Filter feeders">
-        <div className="control-cluster" role="group" aria-label="Surface filter">
-          {(
-            [
-              { id: 'all', label: 'All' },
-              { id: 'pad', label: 'Pad' },
-              { id: 'kit', label: 'Kit' },
-            ] as { id: SurfaceFilter; label: string }[]
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`pill-btn ${surfaceFilter === item.id ? 'is-active' : ''}`}
-              aria-pressed={surfaceFilter === item.id}
-              onClick={() => setSurfaceFilter(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="feeders-filter-top-row">
+          <div className="control-cluster" role="group" aria-label="Surface filter">
+            {(
+              [
+                { id: 'all', label: 'All' },
+                { id: 'pad', label: 'Pad' },
+                { id: 'kit', label: 'Kit' },
+              ] as { id: SurfaceFilter; label: string }[]
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`pill-btn ${surfaceFilter === item.id ? 'is-active' : ''}`}
+                aria-pressed={surfaceFilter === item.id}
+                onClick={() => setSurfaceFilter(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="feeders-search-wrap">
+            <Search size={16} aria-hidden="true" className="feeders-search-icon" />
+            <input
+              type="search"
+              className="text-input feeders-search-input"
+              aria-label="Search feeders"
+              placeholder="Search drills, tags, or notes…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="icon-button feeders-search-clear"
+                aria-label="Clear search"
+                onClick={() => setSearchQuery('')}
+              >
+                <X size={15} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <span className="muted-inline feeders-result-count" data-testid="feeders-result-count">
+            Showing {filteredFeeders.length} of {feeders.length}
+          </span>
         </div>
 
         <div className="tags-picker" role="group" aria-label="Technique tag filter">

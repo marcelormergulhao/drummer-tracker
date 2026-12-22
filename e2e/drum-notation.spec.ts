@@ -108,7 +108,7 @@ async function makeSampleChartPngFile(page: Page) {
 }
 
 test.describe('3-Way Drum Notation Studio & Custom Feeders (Redmi Pad 2 1280x800)', () => {
-  // @rule F5-R1, F5-R2
+  // @rule F5-R1, F5-R2, F5-R3
   test('edits drum grid live, attaches & zooms chart screenshot, creates custom Feeder, and persists across reload', async (
     { page },
     testInfo,
@@ -194,6 +194,11 @@ test.describe('3-Way Drum Notation Studio & Custom Feeders (Redmi Pad 2 1280x800
     await nav.getByRole('button', { name: 'Feeders' }).tap();
     await expect(page.getByTestId('feeders-view')).toBeVisible();
     await expect(page.getByTestId('drum-staff-svg')).toBeVisible();
+    await expect(page.getByTestId('feeders-result-count')).toHaveText('Showing 32 of 32');
+    await page.getByLabel('Search feeders').fill('Purdie');
+    await expect(page.getByTestId('feeders-result-count')).toHaveText('Showing 2 of 32');
+    await page.getByRole('button', { name: 'Clear search' }).tap();
+    await expect(page.getByTestId('feeders-result-count')).toHaveText('Showing 32 of 32');
 
     await page.getByRole('button', { name: /New Feeder/i }).tap();
     const feederDialog = page.getByRole('dialog', { name: 'New Feeder' });

@@ -9,11 +9,12 @@ import {
   type StarterRestoreSummary,
 } from '../domain/backup';
 import { resolveStatusTransition } from '../domain/songStudio';
-import { createStarterSeed } from './seedData';
+import { FEEDER_CATALOG_VERSION, createStarterSeed } from './seedData';
 
 const DEFAULT_DB_NAME = 'drummer-tracker';
 const DB_VERSION = 1;
 const SEED_META_KEY = 'starterSeeded';
+const FEEDER_CATALOG_VERSION_KEY = 'feederCatalogVersion';
 
 interface MetaRecord {
   key: string;
@@ -119,10 +120,43 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
   return {
     async init() {
       const db = await getDb();
-      const seeded = await db.get('meta', SEED_META_KEY);
-      if (seeded?.value === true) return;
+      const [seeded, catalogMeta] = await Promise.all([
+        db.get('meta', SEED_META_KEY),
+        db.get('meta', FEEDER_CATALOG_VERSION_KEY),
+      ]);
+
+      const currentCatalogVersion =
+        typeof catalogMeta?.value === 'number' ? catalogMeta.value : 0;
+
+      if (seeded?.value === true && currentCatalogVersion >= FEEDER_CATALOG_VERSION) {
+        return;
+      }
 
       const bundle = createStarterSeed();
+
+      if (seeded?.value === true) {
+        // One-time additive sync for existing installs: add missing built-in feeders without touching user edits or songs.
+        const tx = db.transaction(['feeders', 'meta'], 'readwrite');
+        const insideCatalog = await tx.objectStore('meta').get(FEEDER_CATALOG_VERSION_KEY);
+        if (typeof insideCatalog?.value === 'number' && insideCatalog.value >= FEEDER_CATALOG_VERSION) {
+          await tx.done;
+          return;
+        }
+        const existingFeeders = await tx.objectStore('feeders').getAll();
+        const existingIds = new Set(existingFeeders.map((f) => f.id));
+        for (const feeder of bundle.feeders) {
+          if (!existingIds.has(feeder.id)) {
+            await tx.objectStore('feeders').put(feeder);
+          }
+        }
+        await tx.objectStore('meta').put({
+          key: FEEDER_CATALOG_VERSION_KEY,
+          value: FEEDER_CATALOG_VERSION,
+        });
+        await tx.done;
+        return;
+      }
+
       const tx = db.transaction(['songs', 'sections', 'feeders', 'meta'], 'readwrite');
       // Re-check inside readwrite transaction so concurrent init() calls never double-seed.
       const insideFlag = await tx.objectStore('meta').get(SEED_META_KEY);
@@ -141,6 +175,10 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
         await tx.objectStore('feeders').put(feeder);
       }
       await tx.objectStore('meta').put({ key: SEED_META_KEY, value: true });
+      await tx.objectStore('meta').put({
+        key: FEEDER_CATALOG_VERSION_KEY,
+        value: FEEDER_CATALOG_VERSION,
+      });
       await tx.done;
     },
 

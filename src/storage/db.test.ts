@@ -18,7 +18,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     }
   });
 
-  it('seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch', async () => {
+  it('seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch', async () => {
     const repo = makeRepo('first-launch');
     await repo.init();
 
@@ -48,9 +48,9 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(lockedOutSections.some((sec) => sec.isHotspot)).toBe(true);
     expect(lockedOutSections.every((sec) => sec.bestCleanBpm === 0)).toBe(true);
 
-    expect(snapshot.feeders).toHaveLength(6);
-    expect(snapshot.feeders.filter((f) => f.surface === 'pad').length).toBeGreaterThanOrEqual(2);
-    expect(snapshot.feeders.filter((f) => f.surface === 'kit').length).toBeGreaterThanOrEqual(3);
+    expect(snapshot.feeders).toHaveLength(32);
+    expect(snapshot.feeders.filter((f) => f.surface === 'pad').length).toBe(12);
+    expect(snapshot.feeders.filter((f) => f.surface === 'kit').length).toBe(20);
   });
 
   it('does not duplicate seeded records when initialized more than once', async () => {
@@ -93,8 +93,59 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(after.songs).toHaveLength(1);
     expect(after.songs.some((s) => s.id === backlogSong.id)).toBe(false);
     expect(after.sections.some((sec) => sec.songId === backlogSong.id)).toBe(false);
-    expect(after.feeders).toHaveLength(5);
+    expect(after.feeders).toHaveLength(31);
     expect(after.feeders.some((f) => f.id === firstFeeder.id)).toBe(false);
+  });
+
+  // @rule F5-R3 (guard)
+  it('syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions', async () => {
+    const dbName = `drummer-tracker-test-catalog-sync-${Math.random().toString(36).slice(2)}`;
+    // Simulate a legacy v1 install: starterSeeded = true, no feederCatalogVersion, only 1 customized feeder + 1 custom song
+    const { openDB } = await import('idb');
+    const legacyDb = await openDB(dbName, 1, {
+      upgrade(db) {
+        db.createObjectStore('songs', { keyPath: 'id' });
+        const sec = db.createObjectStore('sections', { keyPath: 'id' });
+        sec.createIndex('by-songId', 'songId');
+        db.createObjectStore('feeders', { keyPath: 'id' });
+        const logs = db.createObjectStore('practiceLogs', { keyPath: 'id' });
+        logs.createIndex('by-date', 'date');
+        db.createObjectStore('meta', { keyPath: 'key' });
+      },
+    });
+    await legacyDb.put('meta', { key: 'starterSeeded', value: true });
+    await legacyDb.put('feeders', {
+      id: 'feeder-moeller-stamina',
+      name: 'My Edited Moeller Drill',
+      surface: 'pad',
+      tags: ['16th Stamina'],
+      defaultBpm: 140,
+      notes: 'Custom edited note',
+      updatedAt: '2026-06-01T00:00:00.000Z',
+    });
+    legacyDb.close();
+
+    // First init runs one-time additive catalog sync
+    const first = createRepository(dbName);
+    openRepos.push(first);
+    await first.init();
+    const synced = await first.getSnapshot();
+    expect(synced.feeders).toHaveLength(32);
+    expect(synced.songs).toHaveLength(0); // Did not re-add deleted starter songs
+    const edited = synced.feeders.find((f) => f.id === 'feeder-moeller-stamina');
+    expect(edited?.name).toBe('My Edited Moeller Drill');
+    expect(edited?.defaultBpm).toBe(140);
+
+    // Deleting a newly synced feeder stays deleted on next init
+    await first.deleteFeeder('feeder-pad-paradiddle-flow');
+    await first.close();
+
+    const second = createRepository(dbName);
+    openRepos.push(second);
+    await second.init();
+    const afterDelete = await second.getSnapshot();
+    expect(afterDelete.feeders).toHaveLength(31);
+    expect(afterDelete.feeders.some((f) => f.id === 'feeder-pad-paradiddle-flow')).toBe(false);
   });
 
   it('enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)', async () => {
@@ -356,7 +407,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     // Reload Starter Samples restores missing starters without deleting custom song or stealing Active
     const restored = await repo.reloadStarterSamples();
     expect(restored.songsAdded).toBe(2);
-    expect(restored.feedersAdded).toBe(6);
+    expect(restored.feedersAdded).toBe(32);
 
     snap = await repo.getSnapshot();
     expect(snap.songs.filter((s) => s.status === 'active').map((s) => s.id)).toEqual(['song-custom-only']);

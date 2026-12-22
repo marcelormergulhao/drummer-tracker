@@ -35,13 +35,17 @@ describe('Today Session Runner & Repertoire Progress Behavioral UI', () => {
     render(<App repository={repo} />);
     await screen.findByRole('heading', { name: /Holiday/i });
 
-    // Block 1: Song-Linked Warm-Up matches pad feeder Moeller 8th/16th Stamina + inline SVG staff + synced metronome
+    // Block 1: Song-Linked Warm-Up picks a matched feeder + inline SVG staff + synced metronome, and Next Match cycles
     const warmupBlock = screen.getByTestId('today-block-warmup');
-    expect(within(warmupBlock).getByTestId('warmup-selected-name')).toHaveTextContent(
-      'Moeller 8th/16th Stamina',
-    );
+    const initialFeederName = within(warmupBlock).getByTestId('warmup-selected-name').textContent ?? '';
+    expect(initialFeederName.length).toBeGreaterThan(0);
     expect(within(warmupBlock).getByTestId('drum-staff-svg')).toBeInTheDocument();
-    expect(within(warmupBlock).getByTestId('compact-metronome-bpm')).toHaveTextContent('124 BPM');
+    expect(within(warmupBlock).getByTestId('compact-metronome-bpm')).toHaveTextContent(/\d+ BPM/);
+
+    await user.click(within(warmupBlock).getByRole('button', { name: /Next matched warm-up/i }));
+    expect(within(warmupBlock).getByTestId('warmup-selected-name').textContent).not.toBe(
+      initialFeederName,
+    );
 
     // Switch warm-up feeder via picker -> updates staff & synced metronome BPM
     await user.selectOptions(

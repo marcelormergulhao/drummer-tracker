@@ -4060,3 +4060,48 @@ h3 {
   padding: 4px 9px;
   font-size: 0.78rem;
 }
+
+
+/* Expanded Feeders Search & Result Count (#23) */
+.feeders-filter-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.feeders-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+
+.feeders-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.feeders-search-input {
+  width: 100%;
+  padding-left: 36px;
+  padding-right: 36px;
+  min-height: 44px;
+}
+
+.feeders-search-clear {
+  position: absolute;
+  right: 2px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.feeders-result-count {
+  margin-left: auto;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}

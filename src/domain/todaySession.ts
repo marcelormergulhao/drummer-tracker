@@ -111,10 +111,19 @@ export function matchWarmUpFeeders(
   }
 
   scored.sort((a, b) => {
+    if (padOnly) {
+      if (a.feeder.surface !== b.feeder.surface) {
+        return a.feeder.surface === 'pad' ? -1 : 1;
+      }
+      if (b.overlap !== a.overlap) return b.overlap - a.overlap;
+      return a.feeder.name.localeCompare(b.feeder.name);
+    }
+
+    // Normal Kit day: rank by tag overlap descending first, with pad as tie-breaker
+    if (b.overlap !== a.overlap) return b.overlap - a.overlap;
     if (a.feeder.surface !== b.feeder.surface) {
       return a.feeder.surface === 'pad' ? -1 : 1;
     }
-    if (b.overlap !== a.overlap) return b.overlap - a.overlap;
     return a.feeder.name.localeCompare(b.feeder.name);
   });
 
@@ -138,6 +147,17 @@ export function matchWarmUpFeeders(
     matchedTags: uniqueTags,
     isFallback: false,
   };
+}
+
+/** Deterministically rotates daily warm-up default across top-ranked matched feeders using YYYY-MM-DD. */
+export function pickDailyDefaultFeeder(matchedFeeders: Feeder[], todayKey: string): Feeder | null {
+  if (matchedFeeders.length === 0) return null;
+  const poolSize = Math.min(matchedFeeders.length, 4);
+  let hash = 0;
+  for (let i = 0; i < todayKey.length; i += 1) {
+    hash = (hash * 31 + todayKey.charCodeAt(i)) >>> 0;
+  }
+  return matchedFeeders[hash % poolSize];
 }
 
 export function selectPriorityHotspots(activeSongSections: Section[]): Section[] {
