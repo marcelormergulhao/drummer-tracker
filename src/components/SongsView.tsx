@@ -4,6 +4,7 @@ import type { Feeder, Section, Song, SongStatus } from '../domain/types';
 import type { SectionPatch, SongPatch } from '../storage/db';
 import { computeSongMastery } from '../domain/practiceEngine';
 import { collectTechniqueTags } from '../domain/songStudio';
+import { buildSectionsFromTabDrafts } from '../domain/tabImport';
 import { useDialog } from '../hooks/useDialog';
 import { RepertoireShelfCard } from './RepertoireShelfCard';
 import { SongFormModal, type SongFormValues } from './SongFormModal';
@@ -30,6 +31,7 @@ interface SongsViewProps {
   onPutSection: (section: Section) => Promise<boolean>;
   onPatchSection: (sectionId: string, patch: SectionPatch) => Promise<boolean>;
   onPutSections: (sections: Section[]) => Promise<boolean>;
+  onReplaceSongSections: (songId: string, sections: Section[]) => Promise<boolean>;
   onDeleteSection: (sectionId: string) => Promise<boolean>;
 }
 
@@ -47,6 +49,7 @@ export function SongsView({
   onPutSection,
   onPatchSection,
   onPutSections,
+  onReplaceSongSections,
   onDeleteSection,
 }: SongsViewProps) {
   const [formOpen, setFormOpen] = useState(false);
@@ -100,7 +103,25 @@ export function SongsView({
           l5ColdRecall: false,
           updatedAt: now,
         };
-    return onSaveSong(record);
+    const saved = await onSaveSong(record);
+    if (!saved) return false;
+
+    if (!editingSong && values.tabImport && values.tabImport.drafts.some((d) => d.included)) {
+      const importedSections = buildSectionsFromTabDrafts({
+        songId: record.id,
+        drafts: values.tabImport.drafts,
+        offsetSec: values.tabImport.offsetSec,
+        startOrder: 1,
+        now,
+      });
+      if (importedSections.length > 0) {
+        const okSections = await onPutSections(importedSections);
+        if (!okSections) return false;
+      }
+      onSelectSong(record.id);
+    }
+
+    return true;
   }
 
   async function handleConfirmDelete() {
@@ -143,6 +164,7 @@ export function SongsView({
           onPutSection={onPutSection}
           onPatchSection={onPatchSection}
           onPutSections={onPutSections}
+          onReplaceSongSections={(next) => onReplaceSongSections(selectedSong.id, next)}
           onDeleteSection={onDeleteSection}
         />
       ) : (

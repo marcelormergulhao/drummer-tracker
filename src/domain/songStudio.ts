@@ -7,6 +7,12 @@ export const BUILT_IN_TECHNIQUE_TAGS = [
   'Crash Ride',
   'Linear Fill',
   'Half-Time Shift',
+  'Rudiments',
+  'Open Hi-Hat',
+  'Triplets / Shuffle',
+  'Tom Fills',
+  'Syncopation',
+  'Ride Control',
 ] as const;
 
 export interface ParsedChapter {
@@ -333,6 +339,12 @@ export function resolveStatusTransition(
 
     return song;
   });
+}
+
+export function buildUltimateGuitarSearchUrl(title: string, artist: string): string {
+  const query = [artist.trim(), title.trim()].filter(Boolean).join(' ');
+  const base = 'https://www.ultimate-guitar.com/search.php?search_type=title&type=500';
+  return query ? `${base}&value=${encodeURIComponent(query)}` : base;
 }
 
 export function collectTechniqueTags(sections: Section[], feeders: Feeder[]): string[] {

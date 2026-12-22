@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ClipboardPaste,
   ExternalLink,
+  FileMusic,
   Flame,
   Image as ImageIcon,
   Music2,
@@ -29,10 +30,12 @@ import {
 import { createEmptyPattern } from '../domain/drumNotation';
 import { computeSongMastery, ensureHotspotSm2 } from '../domain/practiceEngine';
 import { useDialog } from '../hooks/useDialog';
+import type { TabImportMode } from '../domain/tabImport';
 import { CompactMetronomeBar } from './CompactMetronomeBar';
 import { DrumNotationEditor } from './DrumNotationEditor';
 import { MasteryGatesPanel } from './MasteryGatesPanel';
 import { SectionScreenshots } from './SectionScreenshots';
+import { TabImportModal } from './TabImportModal';
 import { TempoLadderCard } from './TempoLadderCard';
 import { YouTubePlayer } from './YouTubePlayer';
 
@@ -50,6 +53,7 @@ interface SongStudioProps {
   onPutSection: (section: Section) => Promise<boolean> | void;
   onPatchSection: (sectionId: string, patch: SectionPatch) => Promise<boolean> | void;
   onPutSections: (sections: Section[]) => Promise<boolean> | void;
+  onReplaceSongSections?: (sections: Section[]) => Promise<boolean> | void;
   onDeleteSection: (sectionId: string) => Promise<boolean> | void;
 }
 
@@ -67,6 +71,7 @@ export function SongStudio({
   onPutSection,
   onPatchSection,
   onPutSections,
+  onReplaceSongSections,
   onDeleteSection,
 }: SongStudioProps) {
   const orderedSections = useMemo(
@@ -80,6 +85,7 @@ export function SongStudio({
   const [videoDurationSec, setVideoDurationSec] = useState<number | undefined>(undefined);
   const [presetId, setPresetId] = useState<GenrePreset['id']>('pop-punk');
   const [chaptersOpen, setChaptersOpen] = useState(false);
+  const [tabImportOpen, setTabImportOpen] = useState(false);
   const [customTagInput, setCustomTagInput] = useState('');
   const [autoOpenGridSectionId, setAutoOpenGridSectionId] = useState<string | null>(null);
 
@@ -100,11 +106,15 @@ export function SongStudio({
   );
 
   // Draft state for selected section text/number inputs to avoid cursor jumps during async writes
-  const [draftName, setDraftName] = useState('');
-  const [draftStart, setDraftStart] = useState('');
-  const [draftEnd, setDraftEnd] = useState('');
-  const [draftNote, setDraftNote] = useState('');
-  const [draftLink, setDraftLink] = useState('');
+  const [draftName, setDraftName] = useState(() => selectedSection?.name ?? '');
+  const [draftStart, setDraftStart] = useState(() =>
+    selectedSection?.startSec !== undefined ? String(selectedSection.startSec) : '',
+  );
+  const [draftEnd, setDraftEnd] = useState(() =>
+    selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '',
+  );
+  const [draftNote, setDraftNote] = useState(() => selectedSection?.note ?? '');
+  const [draftLink, setDraftLink] = useState(() => selectedSection?.link ?? '');
 
   // Sync all text/number drafts only when switching the selected section
   useEffect(() => {
@@ -260,6 +270,22 @@ export function SongStudio({
     await onPutSections(created);
     setSelectedSectionId(created[0].id);
     setChaptersOpen(false);
+  }
+
+  async function handleApplyTabImport(imported: Section[], mode: TabImportMode): Promise<boolean> {
+    if (imported.length === 0) return false;
+    let ok = true;
+    if (mode === 'replace' && onReplaceSongSections) {
+      const res = await onReplaceSongSections(imported);
+      ok = res !== false;
+    } else {
+      const res = await onPutSections(imported);
+      ok = res !== false;
+    }
+    if (ok) {
+      setSelectedSectionId(imported[0].id);
+    }
+    return ok;
   }
 
   async function handleMoveSection(index: number, direction: -1 | 1) {
@@ -639,6 +665,15 @@ export function SongStudio({
               <span>Paste Chapters</span>
             </button>
 
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setTabImportOpen(true)}
+            >
+              <FileMusic size={16} aria-hidden="true" />
+              <span>Import Tab File</span>
+            </button>
+
             <div className="preset-picker">
               <select
                 className="select-input"
@@ -774,6 +809,14 @@ export function SongStudio({
         fallbackDurationSec={videoDurationSec}
         onClose={() => setChaptersOpen(false)}
         onImport={handleImportChapters}
+      />
+
+      <TabImportModal
+        open={tabImportOpen}
+        song={song}
+        existingSections={orderedSections}
+        onClose={() => setTabImportOpen(false)}
+        onApplyImport={handleApplyTabImport}
       />
     </div>
   );

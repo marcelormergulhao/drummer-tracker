@@ -189,6 +189,10 @@ export function App({ repository = drummerRepository }: AppProps) {
     return runMutation(() => repository.putSections(sections));
   }
 
+  function handleReplaceSongSections(songId: string, sections: Section[]): Promise<boolean> {
+    return runMutation(() => repository.replaceSectionsForSong(songId, sections));
+  }
+
   function handleDeleteSection(sectionId: string): Promise<boolean> {
     return runMutation(() => repository.deleteSection(sectionId));
   }
@@ -406,6 +410,7 @@ export function App({ repository = drummerRepository }: AppProps) {
             onPutSection={handlePutSection}
             onPatchSection={handlePatchSection}
             onPutSections={handlePutSections}
+            onReplaceSongSections={handleReplaceSongSections}
             onDeleteSection={handleDeleteSection}
           />
         ) : activeTab === 'feeders' ? (

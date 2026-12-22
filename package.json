@@ -15,6 +15,7 @@
     "arch:pr": "node scripts/arch/generate.mjs --base main"
   },
   "dependencies": {
+    "@coderline/alphatab": "^1.9.0",
     "idb": "^8.0.2",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
