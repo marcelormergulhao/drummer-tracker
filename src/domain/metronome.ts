@@ -1,4 +1,5 @@
 export type MetronomeSubdivision = '1/4' | '1/8' | '1/16' | 'triplet';
+export type MetronomeAccentLevel = 'accent' | 'normal' | 'mute';
 
 export const MIN_METRONOME_BPM = 30;
 export const MAX_METRONOME_BPM = 300;
@@ -38,6 +39,93 @@ export function getMetronomeStepsPerBeat(subdivision: MetronomeSubdivision): num
     case 'triplet':
       return 3;
   }
+}
+
+export function getMetronomeStepLabels(subdivision: MetronomeSubdivision): string[] {
+  const out: string[] = [];
+  for (let beat = 1; beat <= METRONOME_BEATS_PER_BAR; beat += 1) {
+    if (subdivision === '1/4') {
+      out.push(String(beat));
+    } else if (subdivision === '1/8') {
+      out.push(String(beat), '&');
+    } else if (subdivision === '1/16') {
+      out.push(String(beat), 'e', '&', 'a');
+    } else {
+      out.push(String(beat), '&', 'a');
+    }
+  }
+  return out;
+}
+
+export function createDefaultAccentPattern(
+  subdivision: MetronomeSubdivision,
+): MetronomeAccentLevel[] {
+  const total = METRONOME_BEATS_PER_BAR * getMetronomeStepsPerBeat(subdivision);
+  return Array.from({ length: total }, (_, idx) => (idx === 0 ? 'accent' : 'normal'));
+}
+
+export function createBackbeatAccentPattern(
+  subdivision: MetronomeSubdivision,
+): MetronomeAccentLevel[] {
+  const perBeat = getMetronomeStepsPerBeat(subdivision);
+  const total = METRONOME_BEATS_PER_BAR * perBeat;
+  return Array.from({ length: total }, (_, idx) => {
+    const isBeat2 = idx === perBeat;
+    const isBeat4 = idx === perBeat * 3;
+    return isBeat2 || isBeat4 ? 'accent' : 'normal';
+  });
+}
+
+export function cycleAccentLevel(current: MetronomeAccentLevel): MetronomeAccentLevel {
+  if (current === 'normal') return 'accent';
+  if (current === 'accent') return 'mute';
+  return 'normal';
+}
+
+export function resizeAccentPattern(
+  current: MetronomeAccentLevel[],
+  prevSub: MetronomeSubdivision,
+  nextSub: MetronomeSubdivision,
+): MetronomeAccentLevel[] {
+  const oldPerBeat = getMetronomeStepsPerBeat(prevSub);
+  const newPerBeat = getMetronomeStepsPerBeat(nextSub);
+  const next = createDefaultAccentPattern(nextSub);
+
+  for (let beat = 0; beat < METRONOME_BEATS_PER_BAR; beat += 1) {
+    // Always preserve each main beat's accent/mute setting
+    const mainOld = current[beat * oldPerBeat];
+    if (mainOld) {
+      next[beat * newPerBeat] = mainOld;
+    }
+
+    // Preserve aligned subdivision accents when subdividing evenly (e.g. 1/8 <-> 1/16)
+    if (newPerBeat > 1 && oldPerBeat > 1) {
+      for (let sub = 1; sub < oldPerBeat; sub += 1) {
+        const mappedFloat = (sub * newPerBeat) / oldPerBeat;
+        if (Number.isInteger(mappedFloat) && mappedFloat < newPerBeat) {
+          const prevLevel = current[beat * oldPerBeat + sub];
+          if (prevLevel) {
+            next[beat * newPerBeat + mappedFloat] = prevLevel;
+          }
+        }
+      }
+    }
+  }
+
+  return next;
+}
+
+export function resolveStepClickVoice(
+  level: MetronomeAccentLevel,
+  isMainBeat: boolean,
+): { freq: number; gain: number; duration: number } | null {
+  if (level === 'mute') return null;
+  if (level === 'accent') {
+    return { freq: 1200, gain: 0.85, duration: 0.032 };
+  }
+  return isMainBeat
+    ? { freq: 850, gain: 0.6, duration: 0.028 }
+    : { freq: 620, gain: 0.3, duration: 0.02 };
 }
 
 export function recordTapTempo(

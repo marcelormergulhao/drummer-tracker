@@ -83,11 +83,20 @@ test.describe('Precision Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)', () 
     // Capture primary running Metronome tab screenshot
     await page.screenshot({ path: screenshotPath(testInfo, 'metronome-tab.png') });
 
-    // Switch subdivisions live (1/16 -> Triplets)
+    // Switch subdivisions live (1/16 -> Triplets) and configure main-beat + subdivision accents
     await page.getByRole('button', { name: '1/16' }).tap();
     await expect(page.getByRole('button', { name: '1/16' })).toHaveAttribute('aria-pressed', 'true');
+    const accentSection = page.getByTestId('metronome-accent-pattern');
+    await expect(accentSection).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+    await assertMinTouchTargets(page, '[data-testid="metronome-accent-pattern"] button', 44);
+    await accentSection.getByRole('button', { name: '2 & 4' }).tap();
+    await expect(accentSection.getByRole('button', { name: 'Beat 2 (2): accent' })).toBeVisible();
+    await accentSection.getByRole('button', { name: 'Beat 1 (&): normal' }).tap();
+    await expect(accentSection.getByRole('button', { name: 'Beat 1 (&): accent' })).toBeVisible();
     await page.getByRole('button', { name: 'Triplets' }).tap();
     await expect(page.getByRole('button', { name: 'Triplets' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(accentSection.getByRole('button', { name: 'Beat 2 (2): accent' })).toBeVisible();
 
     // Stop Metronome
     await page.getByRole('button', { name: /Stop Metronome/i }).tap();

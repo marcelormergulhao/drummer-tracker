@@ -4,8 +4,10 @@ import {
   computeAutoLadderBpm,
   getMetronomeStepsPerBeat,
   isGapClickMutedBar,
+  resolveStepClickVoice,
   type AutoLadderConfig,
   type GapClickConfig,
+  type MetronomeAccentLevel,
   type MetronomeSubdivision,
 } from '../domain/metronome';
 import { claimAudioSource, releaseAudioSource } from './playbackCoordinator';
@@ -26,6 +28,7 @@ export interface MetronomeConfig {
   subdivision: MetronomeSubdivision;
   autoLadder: AutoLadderConfig;
   gapClick: GapClickConfig;
+  accents?: MetronomeAccentLevel[];
 }
 
 export interface MetronomeTick {
@@ -34,6 +37,7 @@ export interface MetronomeTick {
   barIndex: number; // 0-based bar counter
   isMutedBar: boolean;
   bpm: number;
+  accentLevel: MetronomeAccentLevel;
 }
 
 export interface MetronomeCallbacks {
@@ -174,13 +178,15 @@ export function createMetronomeEngine(): MetronomeEngine {
       const isMutedBar = isGapClickMutedBar(currentBar, activeConfig.gapClick);
       const playAt = nextStepTime;
 
+      const globalStep = currentBeat * stepsPerBeat + currentSub;
+      const accentLevel: MetronomeAccentLevel =
+        activeConfig.accents?.[globalStep] ??
+        (currentSub === 0 && currentBeat === 0 ? 'accent' : 'normal');
+
       if (!isMutedBar) {
-        if (currentSub === 0 && currentBeat === 0) {
-          triggerClick(ctx, sessionGain, playAt, 1200, 0.85, 0.032);
-        } else if (currentSub === 0) {
-          triggerClick(ctx, sessionGain, playAt, 850, 0.6, 0.028);
-        } else {
-          triggerClick(ctx, sessionGain, playAt, 620, 0.3, 0.02);
+        const voice = resolveStepClickVoice(accentLevel, currentSub === 0);
+        if (voice) {
+          triggerClick(ctx, sessionGain, playAt, voice.freq, voice.gain, voice.duration);
         }
       }
 
@@ -190,6 +196,7 @@ export function createMetronomeEngine(): MetronomeEngine {
         barIndex: currentBar,
         isMutedBar,
         bpm: currentBpm,
+        accentLevel,
       };
 
       const delayMs = Math.max(0, Math.round((playAt - ctx.currentTime) * 1000));
@@ -276,6 +283,7 @@ export function createMetronomeEngine(): MetronomeEngine {
         subdivision: config.subdivision,
         autoLadder: { ...config.autoLadder },
         gapClick: { ...config.gapClick },
+        accents: config.accents ? [...config.accents] : undefined,
       };
       lastReportedBpm = activeConfig.bpm;
       callbacks = nextCallbacks;
@@ -314,6 +322,9 @@ export function createMetronomeEngine(): MetronomeEngine {
       }
       if (partial.gapClick !== undefined) {
         next.gapClick = { ...partial.gapClick };
+      }
+      if (partial.accents !== undefined) {
+        next.accents = [...partial.accents];
       }
       activeConfig = next;
     },
