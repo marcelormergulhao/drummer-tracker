@@ -3,6 +3,7 @@ import type { DrumPattern } from './types';
 import {
   DRUM_VOICES,
   buildDrumStaffLayout,
+  computeResponsiveDisplayBars,
   createEmptyPattern,
   cycleStickingStep,
   cycleVoiceStep,
@@ -202,5 +203,44 @@ describe('drumNotation pure domain engine', () => {
     const kickLayout = buildDrumStaffLayout(kickPattern);
     expect(kickLayout.beams.some((b) => b.layer === 'lower' && b.level === 1)).toBe(true);
     expect(kickLayout.beams.some((b) => b.layer === 'lower' && b.level === 2)).toBe(true);
+  });
+
+  // @rule F3-R1 (guard)
+  it('computes responsive displayBars in musical phrase multiples and visually repeats notes across wide read-only staves', () => {
+    expect(computeResponsiveDisplayBars(1, 600)).toBe(1);
+    expect(computeResponsiveDisplayBars(2, 600)).toBe(2);
+    expect(computeResponsiveDisplayBars(1, 1180)).toBe(2);
+    expect(computeResponsiveDisplayBars(2, 1180)).toBe(2);
+    expect(computeResponsiveDisplayBars(1, 1500)).toBe(4);
+    expect(computeResponsiveDisplayBars(2, 1500)).toBe(4);
+
+    const oneBar: DrumPattern = {
+      bars: 1,
+      subdivision: '16th',
+      rows: {
+        kick: Array.from({ length: 16 }, (_, i) => (i === 0 ? 'hit' : null)),
+        snare: Array.from({ length: 16 }, (_, i) => (i === 4 ? 'accent' : null)),
+      },
+      sticking: Array.from({ length: 16 }, (_, i) => (i === 0 ? 'R' : null)),
+    };
+
+    const repeated2 = buildDrumStaffLayout(oneBar, { displayBars: 2 });
+    expect(repeated2.totalSteps).toBe(32);
+    expect(repeated2.barlines.map((b) => b.kind)).toEqual(['start', 'measure', 'end']);
+    expect(repeated2.noteheads.filter((n) => n.voice === 'kick')).toHaveLength(2);
+    expect(repeated2.stepColumns[16].sticking).toBe('R');
+
+    const repeated4 = buildDrumStaffLayout(oneBar, { displayBars: 4 });
+    expect(repeated4.totalSteps).toBe(64);
+    expect(repeated4.barlines.map((b) => b.kind)).toEqual(['start', 'measure', 'measure', 'measure', 'end']);
+    expect(repeated4.noteheads.filter((n) => n.voice === 'snare')).toHaveLength(4);
+
+    // Guard: requesting fewer bars than pattern.bars falls back to pattern.bars
+    const twoBar: DrumPattern = {
+      bars: 2,
+      subdivision: '16th',
+      rows: { kick: Array.from({ length: 32 }, (_, i) => (i === 0 ? 'hit' : null)) },
+    };
+    expect(buildDrumStaffLayout(twoBar, { displayBars: 1 }).totalSteps).toBe(32);
   });
 });

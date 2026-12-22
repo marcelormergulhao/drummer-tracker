@@ -381,7 +381,7 @@ h3 {
 
 .blocks-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 16px;
 }
 
@@ -4104,4 +4104,38 @@ h3 {
   margin-left: auto;
   font-size: 0.85rem;
   white-space: nowrap;
+}
+
+
+/* Today Single-Column Plan, Collapsible Completed Blocks & Wide Multi-Measure Staves (#21) */
+.block-card.is-collapsed {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.block-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.block-collapsed-summary {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 420px;
+}
+
+.block-collapse-toggle {
+  min-height: 44px;
+  padding: 6px 12px;
+}
+
+.drum-staff-svg.is-responsive {
+  width: 100%;
+  min-width: 0;
+  max-height: 224px;
 }

@@ -54,8 +54,13 @@ describe('Today Session Runner & Repertoire Progress Behavioral UI', () => {
     );
     expect(within(warmupBlock).getByTestId('compact-metronome-bpm')).toHaveTextContent('132 BPM');
 
-    // Mark Block 1 done
+    // Mark Block 1 done -> auto-collapses body with 1-tap Show peek & uncheck re-expand
     await user.click(within(warmupBlock).getByLabelText(/Mark Warm-Up done/i));
+    expect(within(warmupBlock).queryByTestId('drum-staff-svg')).not.toBeInTheDocument();
+    await user.click(within(warmupBlock).getByRole('button', { name: /Show Warm-Up details/i }));
+    expect(within(warmupBlock).getByTestId('drum-staff-svg')).toBeInTheDocument();
+    await user.click(within(warmupBlock).getByRole('button', { name: /Hide Warm-Up details/i }));
+    expect(within(warmupBlock).queryByTestId('drum-staff-svg')).not.toBeInTheDocument();
 
     // Block 2: Spaced Review rates overdue item Good -> clears due items & persists
     const reviewBlock = screen.getByTestId('today-spaced-review');
@@ -66,9 +71,11 @@ describe('Today Session Runner & Repertoire Progress Behavioral UI', () => {
     );
     await user.click(within(reviewBlock).getByLabelText(/Mark Spaced Review done/i));
 
-    // Block 3: Hotspot Tempo Ladder selects lowest-progress priority Hotspot (Bridge 108/148)
+    // Block 3: Hotspot Tempo Ladder selects lowest-progress priority Hotspot (Bridge 108/148) with inline staff & compact metronome
     const hotspotBlock = screen.getByTestId('today-block-hotspot');
-    expect(within(hotspotBlock).getByText('108 BPM')).toBeInTheDocument();
+    expect(within(hotspotBlock).getByTestId('drum-staff-svg')).toBeInTheDocument();
+    expect(within(hotspotBlock).getByTestId('compact-metronome-bpm')).toHaveTextContent('108 BPM');
+    expect(within(hotspotBlock).getByText('108 BPM', { selector: 'strong' })).toBeInTheDocument();
     expect(within(hotspotBlock).getByText('0 / 5')).toBeInTheDocument();
 
     // Tap Clean Rep (+1) twice -> updates streak to 2/5 and persists to IndexedDB

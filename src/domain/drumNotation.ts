@@ -198,12 +198,31 @@ export function togglePatternStickingStep(pattern: DrumPattern, stepIndex: numbe
   return { ...pattern, sticking: nextSticking };
 }
 
-export function getStepLabels(bars: 1 | 2, subdivision: DrumSubdivision): string[] {
+export function getStepLabels(bars: number, subdivision: DrumSubdivision): string[] {
   const perBar =
     subdivision === 'triplet'
       ? ['1', '&', 'a', '2', '&', 'a', '3', '&', 'a', '4', '&', 'a']
       : ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
-  return bars === 2 ? [...perBar, ...perBar] : [...perBar];
+  const count = Math.max(1, Math.floor(bars));
+  const out: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    out.push(...perBar);
+  }
+  return out;
+}
+
+/** Picks visual measure count in musical phrase multiples of pattern.bars for wide read-only staves. */
+export function computeResponsiveDisplayBars(
+  patternBars: 1 | 2,
+  containerWidthPx: number,
+): 1 | 2 | 4 {
+  if (!Number.isFinite(containerWidthPx) || containerWidthPx < 900) {
+    return patternBars;
+  }
+  if (containerWidthPx >= 1400) {
+    return 4;
+  }
+  return 2;
 }
 
 export interface StaffBarline {
@@ -362,14 +381,28 @@ function addLayerBeams(
   }
 }
 
-export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
+export interface DrumStaffLayoutOptions {
+  /** Optional visual display bar count (in phrase multiples of pattern.bars) for wide read-only staves. */
+  displayBars?: 1 | 2 | 4;
+}
+
+export function buildDrumStaffLayout(
+  pattern: DrumPattern,
+  options?: DrumStaffLayoutOptions,
+): DrumStaffLayout {
   const stepsPerBeat = getStepsPerBeat(pattern.subdivision);
   const stepsPerBar = getStepsPerBar(pattern.subdivision);
-  const totalSteps = getTotalSteps(pattern.bars, pattern.subdivision);
-  const labels = getStepLabels(pattern.bars, pattern.subdivision);
+  const sourceTotalSteps = getTotalSteps(pattern.bars, pattern.subdivision);
+  const requestedBars = options?.displayBars ?? pattern.bars;
+  const effectiveBars =
+    requestedBars >= pattern.bars && requestedBars % pattern.bars === 0
+      ? requestedBars
+      : pattern.bars;
+  const totalSteps = effectiveBars * stepsPerBar;
+  const labels = getStepLabels(effectiveBars, pattern.subdivision);
 
   const stepSpacing =
-    pattern.bars === 2
+    effectiveBars >= 2
       ? pattern.subdivision === '16th'
         ? 28
         : 34
@@ -387,6 +420,7 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
     const beatIndex = Math.floor(inBar / stepsPerBeat);
     const subIndex = inBar % stepsPerBeat;
     const x = FIRST_NOTE_OFFSET + stepIndex * stepSpacing + barIndex * BAR_GAP;
+    const sourceStep = stepIndex % sourceTotalSteps;
 
     stepColumns.push({
       stepIndex,
@@ -398,7 +432,7 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
       label: labels[stepIndex],
       isDownbeat: inBar === 0,
       isBeatStart: subIndex === 0,
-      sticking: pattern.sticking?.[stepIndex] ?? null,
+      sticking: pattern.sticking?.[sourceStep] ?? null,
     });
   }
 
@@ -408,10 +442,10 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
   const height = hasSticking ? 224 : 204;
 
   const barlines: StaffBarline[] = [{ x: LEFT_MARGIN, kind: 'start' }];
-  if (pattern.bars === 2) {
-    const bar1End = stepColumns[stepsPerBar - 1].x;
-    const bar2Start = stepColumns[stepsPerBar].x;
-    barlines.push({ x: Math.round((bar1End + bar2Start) / 2), kind: 'measure' });
+  for (let bar = 1; bar < effectiveBars; bar += 1) {
+    const prevBarEnd = stepColumns[bar * stepsPerBar - 1].x;
+    const nextBarStart = stepColumns[bar * stepsPerBar].x;
+    barlines.push({ x: Math.round((prevBarEnd + nextBarStart) / 2), kind: 'measure' });
   }
   barlines.push({ x: endBarX, kind: 'end' });
 
@@ -425,11 +459,12 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
 
   for (let stepIndex = 0; stepIndex < totalSteps; stepIndex += 1) {
     const col = stepColumns[stepIndex];
-    const hasOpenHiHat = pattern.rows.hihat?.[stepIndex] === 'open';
+    const sourceStep = stepIndex % sourceTotalSteps;
+    const hasOpenHiHat = pattern.rows.hihat?.[sourceStep] === 'open';
     let lowestUpperY: number | null = null;
 
     for (const spec of DRUM_VOICES) {
-      const hit = pattern.rows[spec.id]?.[stepIndex] ?? null;
+      const hit = pattern.rows[spec.id]?.[sourceStep] ?? null;
       if (!hit) continue;
 
       const y = STAFF_TOP_Y + spec.staffSlot * (STAFF_LINE_GAP / 2);
@@ -480,7 +515,7 @@ export function buildDrumStaffLayout(pattern: DrumPattern): DrumStaffLayout {
     }
   }
 
-  const totalBeats = pattern.bars * 4;
+  const totalBeats = effectiveBars * 4;
   for (let globalBeat = 0; globalBeat < totalBeats; globalBeat += 1) {
     const barIndex = Math.floor(globalBeat / 4);
     const beatIndex = globalBeat % 4;
