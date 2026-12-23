@@ -114,14 +114,22 @@
           "id": "F4-R2",
           "rule": "YouTube chapter paste creates ordered sections, and Song Studio supports speed presets and A-B looping.",
           "guard": "Unsafe URL schemes and invalid timestamps (>=60s) are rejected/ignored; Error 150 blocked embeds or offline mode fall back to external links and URL swap."
+        },
+        {
+          "id": "F4-R3",
+          "rule": "Guided Guitar Pro / MusicXML import extracts drum tracks into chronological sections (markers or groove-change auto-segmentation), 4/4 DrumPatterns, technique tags, top candidate Hotspots with reason pills, and offset-shifted YouTube timestamps in New Song and Song Studio.",
+          "guard": "Rejects unsupported extensions, empty/>10MB files, and drumless scores; leaves non-4/4 staves blank with a meter note; defaults to Append instead of Replace when existing sections already have logged BPM progress or screenshots."
         }
       ],
       "modules": [
         "src/components/SongsView.tsx",
         "src/components/SongFormModal.tsx",
+        "src/components/TabImportModal.tsx",
         "src/components/SongStudio.tsx",
         "src/components/YouTubePlayer.tsx",
         "src/domain/songStudio.ts",
+        "src/domain/tabImport.ts",
+        "src/domain/tabFileLoader.ts",
         "src/storage/db.ts"
       ],
       "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant Songs as SongsView / SongStudio\n    participant App as App.tsx\n    participant Repo as db.ts\n    participant Domain as songStudio.ts\n\n    User->>Songs: Sets backlog song to Active\n    Songs->>App: onChangeSongStatus(songId, \"active\")\n    App->>Repo: setSongStatus(songId, \"active\")\n    Repo->>Domain: resolveStatusTransition(allSongs, sectionsBySong)\n    Note over Domain: Demotes prior Active song (practiced -> review, unstarted -> backlog)\n    Repo-->>App: Atomic write + refreshSnapshot\n    User->>Songs: Pastes YouTube chapters in Song Studio\n    Songs->>Domain: parseChaptersText(raw)\n    Songs->>App: onPutSections(parsedSections)\n    App->>Repo: Batch write sections to IndexedDB"

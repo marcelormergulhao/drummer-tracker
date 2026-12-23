@@ -69,6 +69,7 @@ export interface DrummerRepository {
   putSection(section: Section): Promise<void>;
   patchSection(sectionId: string, patch: SectionPatch): Promise<Section | null>;
   putSections(sections: Section[]): Promise<void>;
+  replaceSectionsForSong(songId: string, sections: Section[]): Promise<void>;
   deleteSection(sectionId: string): Promise<void>;
   getAllFeeders(): Promise<Feeder[]>;
   putFeeder(feeder: Feeder): Promise<void>;
@@ -317,6 +318,19 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
       if (sections.length === 0) return;
       const db = await getDb();
       const tx = db.transaction('sections', 'readwrite');
+      for (const section of sections) {
+        await tx.store.put(section);
+      }
+      await tx.done;
+    },
+
+    async replaceSectionsForSong(songId, sections) {
+      const db = await getDb();
+      const tx = db.transaction('sections', 'readwrite');
+      const existingIds = await tx.store.index('by-songId').getAllKeys(songId);
+      for (const id of existingIds) {
+        await tx.store.delete(id);
+      }
       for (const section of sections) {
         await tx.store.put(section);
       }
