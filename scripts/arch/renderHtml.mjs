@@ -632,9 +632,11 @@ export function renderArchitectureHtml(payload) {
 
       const flowDiffs = diff.flowDiffs || [];
       const contractDiffs = diff.contractDiffs || [];
-      const addedFlows = flowDiffs.filter(f => f.status === 'added').length;
-      const changedFlows = flowDiffs.filter(f => f.status === 'changed').length;
-      const deletedFlows = flowDiffs.filter(f => f.status === 'deleted').length;
+      const directFlows = flowDiffs.filter(f => f.status !== 'unchanged' && f.impact !== 'regression-watch');
+      const regressionFlows = flowDiffs.filter(f => f.impact === 'regression-watch');
+      const addedFlows = directFlows.filter(f => f.status === 'added').length;
+      const changedFlows = directFlows.filter(f => f.status === 'changed').length;
+      const deletedFlows = directFlows.filter(f => f.status === 'deleted').length;
 
       const coverageBanner = diff.uncoveredModules.length > 0
         ? '<div class="banner warn"><strong>Coverage Attention:</strong> ' + diff.uncoveredModules.length + ' changed production module(s) have no linked tests: ' + diff.uncoveredModules.map(m => '<code>' + esc(m) + '</code>').join(', ') + '</div>'
@@ -649,7 +651,7 @@ export function renderArchitectureHtml(payload) {
       const zoomBar =
         '<div class="zoom-bar">' +
           '<div class="zoom-steps">' +
-            '<button type="button" class="zoom-btn ' + (state.prLevel === 'level1' ? 'active' : '') + '" data-pr-level="level1">Level 1 · Affected User Flows (' + (addedFlows + changedFlows + deletedFlows) + ')</button>' +
+            '<button type="button" class="zoom-btn ' + (state.prLevel === 'level1' ? 'active' : '') + '" data-pr-level="level1">Level 1 · Directly Changed Flows (' + directFlows.length + ')' + (regressionFlows.length ? ' · ' + regressionFlows.length + ' Regression Watch' : '') + '</button>' +
             '<span class="muted">→</span>' +
             '<button type="button" class="zoom-btn ' + (state.prLevel === 'level2' ? 'active' : '') + '" data-pr-level="level2">Level 2 · View &amp; Service Contracts (' + contractDiffs.length + ')</button>' +
           '</div>' +
@@ -683,13 +685,13 @@ export function renderArchitectureHtml(payload) {
       const selected = visibleFlows.find(f => f.id === state.selectedPrFlow) || visibleFlows[0] || allFlows[0] || null;
       if (selected) state.selectedPrFlow = selected.id;
 
-      // Compact left sidebar cards: flow name, change badge, and rule verification pill only
-      const cardsHtml = visibleFlows.map(f => {
+      const renderFlowCard = (f) => {
         const isSel = selected && f.id === selected.id;
         const rules = f.rules || [];
         const verifiedRules = rules.filter(r => r.status === 'verified').length;
-        const statusText = f.indirectShellOnly ? 'SHELL TOUCH' : f.status.toUpperCase();
-        const statusCls = f.indirectShellOnly ? 'core' : f.status;
+        const isReg = f.impact === 'regression-watch' || f.indirectShellOnly;
+        const statusText = isReg ? 'REGRESSION WATCH' : f.status.toUpperCase();
+        const statusCls = isReg ? 'core' : f.status;
         return '<button type="button" class="select-card ' + (isSel ? 'active' : '') + '" data-pick-flow="' + esc(f.id) + '" style="padding:10px 12px;margin-bottom:8px;">' +
           '<strong style="font-size:0.86rem;display:block;">' + esc(f.id) + ' · ' + esc(f.title) + '</strong>' +
           '<div class="meta-line" style="margin-top:6px;">' +
@@ -697,7 +699,30 @@ export function renderArchitectureHtml(payload) {
             (rules.length ? '<span class="pill ' + (verifiedRules === rules.length ? 'added' : 'fault') + '">' + verifiedRules + '/' + rules.length + ' rules</span>' : '') +
           '</div>' +
         '</button>';
-      }).join('') || '<div class="card"><p class="muted">No user-triggered flows in <code>docs/architecture/flows.json</code> were affected by this PR.</p></div>';
+      };
+
+      const directVisible = visibleFlows.filter(f => f.status !== 'unchanged' && f.impact !== 'regression-watch');
+      const regVisible = visibleFlows.filter(f => f.impact === 'regression-watch');
+      const unchangedVisible = visibleFlows.filter(f => f.status === 'unchanged');
+
+      const cardsSections = [];
+      if (directVisible.length > 0) {
+        cardsSections.push(directVisible.map(renderFlowCard).join(''));
+      }
+      if (regVisible.length > 0) {
+        cardsSections.push(
+          '<div class="toolbar-label" style="margin:12px 0 6px;">Regression Watch · Shared Plumbing (' + regVisible.length + ')</div>' +
+          regVisible.map(renderFlowCard).join(''),
+        );
+      }
+      if (unchangedVisible.length > 0) {
+        cardsSections.push(
+          '<div class="toolbar-label" style="margin:12px 0 6px;">Unchanged Flows (' + unchangedVisible.length + ')</div>' +
+          unchangedVisible.map(renderFlowCard).join(''),
+        );
+      }
+
+      const cardsHtml = cardsSections.join('') || '<div class="card"><p class="muted">No user-triggered flows in <code>docs/architecture/flows.json</code> were affected by this PR.</p></div>';
 
       let rightHtml = '<div class="card"><p class="muted">Select a flow on the left to inspect its Before/After summary, runtime hops, and E2E validation.</p></div>';
       if (selected) {
@@ -745,8 +770,27 @@ export function renderArchitectureHtml(payload) {
           '<button type="button" class="chip diff-on" data-zoom-contract="' + esc(c.id) + '">Zoom into ' + esc(c.name) + ' (' + c.status + ') →</button>'
         ).join('');
 
-        const detailStatusText = selected.indirectShellOnly ? 'SHARED SHELL TOUCH' : selected.status.toUpperCase();
-        const detailStatusCls = selected.indirectShellOnly ? 'core' : selected.status;
+        const isRegSelected = selected.impact === 'regression-watch' || selected.indirectShellOnly;
+        const detailStatusText = isRegSelected ? 'REGRESSION WATCH · SHARED PLUMBING' : selected.status.toUpperCase();
+        const detailStatusCls = isRegSelected ? 'core' : selected.status;
+
+        const qaRulesHtml = (selected.rules || []).length
+          ? '<div class="card" style="margin-top:12px;"><h3>QA Checklist · Business Rules &amp; Guards</h3>' +
+              (selected.rules || []).map(r => {
+                const changePill = r.change === 'added'
+                  ? '<span class="pill added">NEW</span>'
+                  : r.change === 'updated'
+                    ? '<span class="pill changed">UPDATED</span>'
+                    : '';
+                const verPill = '<span class="pill ' + (r.status === 'verified' ? 'added' : r.status === 'partial' ? 'changed' : 'fault') + '">' + esc(r.status.toUpperCase()) + '</span>';
+                return '<div class="list-item">' +
+                  '<div class="row-between"><strong>' + esc(r.id) + '</strong><div class="meta-line">' + changePill + verPill + '</div></div>' +
+                  '<div style="margin-top:4px;font-size:0.85rem;">' + esc(r.rule) + '</div>' +
+                  (r.guard ? '<div class="muted" style="margin-top:3px;font-size:0.8rem;"><strong>Guard:</strong> ' + esc(r.guard) + '</div>' : '') +
+                '</div>';
+              }).join('') +
+            '</div>'
+          : '';
 
         rightHtml =
           '<div class="card">' +
@@ -774,7 +818,8 @@ export function renderArchitectureHtml(payload) {
           '<div class="grid-2">' +
             '<div class="card"><h3>End-to-End Validation</h3>' + e2eHtml + uiHtml + '</div>' +
             '<div class="card"><h3>Ordered Runtime Hops (' + selected.hops.length + ')</h3><p class="muted" style="font-size:0.78rem;margin-bottom:8px;">Each hop explains the runtime interaction in execution order. Click a hop to isolate it in the diagram.</p>' + hopsHtml + '</div>' +
-          '</div>';
+          '</div>' +
+          qaRulesHtml;
       }
 
       host.innerHTML =
@@ -911,15 +956,10 @@ export function renderArchitectureHtml(payload) {
         const hiddenCount = selected.parts.length - selected.parts.filter(p => p.status !== 'unchanged').length;
 
         const partsHtml = visibleParts.map(p => {
-          const brDelta = p.status === 'altered' && (p.branchesBefore || p.branchesAfter)
-            ? ' (' + p.branchesBefore + '→' + p.branchesAfter + ' br)'
-            : p.branchesAfter
-              ? ' (' + p.branchesAfter + ' br)'
-              : '';
           return '<div class="contract-item ' + esc(p.status) + '">' +
             '<div class="row-between">' +
               '<div><code>' + esc(p.signature) + '</code> <span class="pill">' + esc(p.kind) + '</span></div>' +
-              '<span class="pill ' + esc(p.status) + '">' + esc(p.status.toUpperCase()) + esc(brDelta) + '</span>' +
+              '<span class="pill ' + esc(p.status) + '">' + esc(p.status.toUpperCase()) + '</span>' +
             '</div>' +
             (p.description ? '<p class="muted" style="margin:6px 0 0;font-size:0.83rem;">' + esc(p.description) + '</p>' : '') +
             (p.status !== 'unchanged'

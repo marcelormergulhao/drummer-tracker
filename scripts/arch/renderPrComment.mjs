@@ -31,14 +31,17 @@ export function renderPrComment({ meta, diff, previewUrl, mainDocsUrl }) {
     lines.push('');
   }
 
-  // LEVEL 1: Affected User-Triggered Flows
-  const affectedFlows = (diff.flowDiffs || []).filter((f) => f.status !== 'unchanged');
-  lines.push(`### Level 1 · Affected User Flows (${affectedFlows.length})`);
+  // LEVEL 1: Directly Affected User-Triggered Flows vs. Shared-Plumbing Regression Watch
+  const allAffected = (diff.flowDiffs || []).filter((f) => f.status !== 'unchanged');
+  const directFlows = allAffected.filter((f) => f.impact !== 'regression-watch');
+  const regressionFlows = allAffected.filter((f) => f.impact === 'regression-watch');
+
+  lines.push(`### Level 1 · Directly Affected User Flows (${directFlows.length})`);
   lines.push('');
-  if (affectedFlows.length > 0) {
-    lines.push('| Flow | Status | Before → After | Business Rules & E2E Validation |');
+  if (directFlows.length > 0) {
+    lines.push('| Flow | Status | What Changed (Before → After) | QA Verification (Rules & E2E) |');
     lines.push('| :--- | :---: | :--- | :--- |');
-    for (const f of affectedFlows) {
+    for (const f of directFlows) {
       const e2eList = f.e2eTests.length
         ? f.e2eTests.map((t) => `\`${t.testFile.split('/').pop()}\``).filter((v, i, a) => a.indexOf(v) === i).join(', ')
         : f.behavioralTests.length
@@ -46,14 +49,44 @@ export function renderPrComment({ meta, diff, previewUrl, mainDocsUrl }) {
           : '**None**';
       const rules = f.rules || [];
       const verifiedCount = rules.filter((r) => r.status === 'verified').length;
-      const ruleNote = rules.length ? `Rules: **${verifiedCount}/${rules.length}** verified<br>` : '';
+      const newRules = rules.filter((r) => r.change === 'added').map((r) => `\`${r.id}\``);
+      const updatedRules = rules.filter((r) => r.change === 'updated').map((r) => `\`${r.id}\``);
+      const deltaNotes = [
+        ...(newRules.length ? [`New: ${newRules.join(', ')}`] : []),
+        ...(updatedRules.length ? [`Updated: ${updatedRules.join(', ')}`] : []),
+      ];
+      const ruleNote = rules.length
+        ? `${deltaNotes.length ? `${deltaNotes.join(' · ')} · ` : ''}Rules: **${verifiedCount}/${rules.length}** verified<br>`
+        : '';
       const ba = `**Before:** ${escapePipe(f.before)}<br>**After:** ${escapePipe(f.after)}`;
       lines.push(`| **\`${f.id}\`** ${escapePipe(f.title)} | \`${f.status}\` | ${ba} | ${ruleNote}E2E: ${e2eList} |`);
     }
   } else {
-    lines.push('_No flows in `docs/architecture/flows.json` were affected directly._');
+    lines.push('_No user-facing flows changed behavior directly in this PR._');
   }
   lines.push('');
+
+  if (regressionFlows.length > 0) {
+    const plumbingSet = new Set();
+    const regE2eSet = new Set();
+    for (const f of regressionFlows) {
+      if (f.sharedPlumbingSummary) {
+        for (const item of f.sharedPlumbingSummary.split(', ')) {
+          if (item.trim()) plumbingSet.add(item.trim());
+        }
+      }
+      for (const t of f.e2eTests || []) {
+        regE2eSet.add(`\`${t.testFile.split('/').pop()}\``);
+      }
+    }
+    const flowTags = regressionFlows.map((f) => `\`${f.id}\``).join(', ');
+    const plumbingText = Array.from(plumbingSet).join(', ');
+    const e2eText = regE2eSet.size > 0 ? Array.from(regE2eSet).join(', ') : '_none linked_';
+    lines.push(
+      `> **Regression Watch (${regressionFlows.length} ${regressionFlows.length === 1 ? 'flow shares' : 'flows share'} touched plumbing — no behavior change expected):** ${flowTags} share ${plumbingText}. Guarded by ${e2eText}.`,
+    );
+    lines.push('');
+  }
 
   // LEVEL 2: Changed View & Service Contracts
   const contracts = diff.contractDiffs || [];
@@ -68,12 +101,7 @@ export function renderPrComment({ meta, diff, previewUrl, mainDocsUrl }) {
         .slice(0, 4)
         .map((p) => {
           const prefix = p.status === 'added' ? '+' : p.status === 'removed' ? '-' : '~';
-          const br = p.status === 'altered' && (p.branchesBefore || p.branchesAfter)
-            ? ` (${p.branchesBefore}→${p.branchesAfter}br)`
-            : p.branchesAfter
-              ? ` (${p.branchesAfter}br)`
-              : '';
-          return `\`${prefix}${p.name}\`${br}`;
+          return `\`${prefix}${p.name}\``;
         })
         .join(', ') || '_imports / internal_';
 
