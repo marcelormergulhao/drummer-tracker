@@ -1,5 +1,5 @@
 /** Split-pane Song Studio workspace combining the top Song Metadata tile, Full-Song Drum Chart, YouTube A-B loop deck, Tempo Ladder, notation editor, and sections manager. */
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -39,7 +39,6 @@ import {
 import { ensureHotspotSm2 } from '../domain/practiceEngine';
 import { useDialog } from '../hooks/useDialog';
 import type { TabImportMode } from '../domain/tabImport';
-import { CompactMetronomeBar } from './CompactMetronomeBar';
 import { DrumNotationEditor } from './DrumNotationEditor';
 import { SectionScreenshots } from './SectionScreenshots';
 import { SongDrumChart } from './SongDrumChart';
@@ -64,6 +63,7 @@ interface SongStudioProps {
   onPutSections: (sections: Section[]) => Promise<boolean> | void;
   onReplaceSongSections?: (sections: Section[]) => Promise<boolean> | void;
   onDeleteSection: (sectionId: string) => Promise<boolean> | void;
+  onSyncMetronomeBpm?: (bpm: number, syncKey?: string) => void;
 }
 
 export function SongStudio({
@@ -82,6 +82,7 @@ export function SongStudio({
   onPutSections,
   onReplaceSongSections,
   onDeleteSection,
+  onSyncMetronomeBpm,
 }: SongStudioProps) {
   const orderedSections = useMemo(
     () => [...sections].sort((a, b) => a.order - b.order),
@@ -116,6 +117,14 @@ export function SongStudio({
     () => orderedSections.find((s) => s.id === selectedSectionId) ?? null,
     [orderedSections, selectedSectionId],
   );
+
+  // Auto-sync shared nav-bar metronome BPM on section switch or Tempo Ladder workingBpm updates
+  const syncScopeId = useId();
+  const syncedBpm = selectedSection?.workingBpm || song.bpm;
+  const syncedKey = `${syncScopeId}:${selectedSection?.id ?? song.id}`;
+  useEffect(() => {
+    onSyncMetronomeBpm?.(syncedBpm, syncedKey);
+  }, [onSyncMetronomeBpm, syncedBpm, syncedKey]);
 
   // Draft state for selected section text/number inputs to avoid cursor jumps during async writes
   const [draftName, setDraftName] = useState(() => selectedSection?.name ?? '');
@@ -500,12 +509,6 @@ export function SongStudio({
           onMarkStart={handleMarkStart}
           onMarkEnd={handleMarkEnd}
           onDurationDetected={setVideoDurationSec}
-        />
-
-        <CompactMetronomeBar
-          syncedBpm={selectedSection?.workingBpm || song.bpm}
-          syncKey={selectedSection?.id ?? song.id}
-          contextLabel={selectedSection ? selectedSection.name : song.title}
         />
 
         {selectedSection && (

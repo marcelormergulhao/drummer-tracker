@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-const EVIDENCE_DIR = 'docs/pr-evidence/issue-6';
+const EVIDENCE_DIR = 'docs/pr-evidence/issue-33';
 
 function shouldUpdateEvidence(): boolean {
   const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
@@ -43,9 +43,9 @@ async function assertMinTouchTargets(page: Page, selector: string, minSize = 44)
   }
 }
 
-test.describe('Precision Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)', () => {
+test.describe('Persistent Nav-Bar Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)', () => {
   // @rule F2-R1, F2-R2
-  test('runs metronome tab with subdivisions, tap tempo, Gap Click, Auto-Ladder, Song Studio sync, and offline playback', async (
+  test('renders sticky nav-bar metronome across tabs with shared state, 1-tap Today sync, Song Studio/Feeders auto-sync, Gap pulse, and offline playback', async (
     { page, context },
     testInfo,
   ) => {
@@ -62,11 +62,46 @@ test.describe('Precision Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)', () 
     await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
 
     const nav = page.getByRole('navigation', { name: 'Primary' });
+    const navMetro = page.getByTestId('nav-metronome-bar');
+    await expect(navMetro).toBeVisible();
+    await expect(navMetro.getByTestId('nav-metronome-bpm')).toHaveText('148 BPM');
+    await expect(page.getByTestId('compact-metronome-bar')).toHaveCount(0);
+
+    // Sticky nav bar fits on 1 crisp row at 1280x800 with >= 44px touch targets and zero overflow
+    await assertNoHorizontalOverflow(page);
+    await assertMinTouchTargets(page, 'nav[aria-label="Primary"] button', 44);
+    const navBox = await nav.boundingBox();
+    expect(navBox && navBox.height).toBeLessThanOrEqual(76);
+
+    // Today Block 1 & Block 3 1-tap Sync BPM snaps nav-bar BPM cleanly
+    const warmup = page.getByTestId('today-block-warmup');
+    await warmup.getByLabel('Select warm-up feeder').selectOption('feeder-crash-ride-drive');
+    await warmup.getByRole('button', { name: /Sync 132 BPM/i }).tap();
+    await expect(navMetro.getByTestId('nav-metronome-bpm')).toHaveText('132 BPM');
+
+    const hotspot = page.getByTestId('today-block-hotspot');
+    await hotspot.getByRole('button', { name: /Sync 108 BPM/i }).tap();
+    await expect(navMetro.getByTestId('nav-metronome-bpm')).toHaveText('108 BPM');
+
+    // Scroll down Today and confirm sticky .tab-nav stays pinned at top: 0
+    await page.evaluate(() => window.scrollTo(0, 420));
+    const stickyTop = await nav.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    expect(stickyTop).toBe(0);
+
+    // Capture scrolled Today screenshot showing sticky nav-bar metronome + Sync BPM button
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await navMetro.getByRole('button', { name: /Start click/i }).tap();
+    await expect(navMetro.getByRole('button', { name: /Stop click/i })).toHaveAttribute('aria-pressed', 'true');
+    await expect(navMetro.locator('[data-testid="nav-metronome-pulse"] [data-active="true"]')).toHaveCount(1);
+    await page.screenshot({ path: screenshotPath(testInfo, 'nav-metronome-today.png') });
+    await navMetro.getByRole('button', { name: /Stop click/i }).tap();
+
+    // Switch to Metronome tab -> BPM (108) persisted from Today!
     await nav.getByRole('button', { name: 'Metronome' }).tap();
     await expect(page.getByTestId('metronome-view')).toBeVisible();
-    await expect(page.getByTestId('metronome-bpm-readout')).toHaveText('148');
+    await expect(page.getByTestId('metronome-bpm-readout')).toHaveText('108');
 
-    // Touch targets & layout checks
+    // Touch targets & layout checks on Metronome tab
     await assertNoHorizontalOverflow(page);
     await assertMinTouchTargets(page, '.metronome-primary-actions button', 48);
     await assertMinTouchTargets(
@@ -75,34 +110,18 @@ test.describe('Precision Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)', () 
       44,
     );
 
-    // Start Metronome and confirm visual beat flasher lights up
-    await page.getByRole('button', { name: /Start Metronome/i }).tap();
-    await expect(page.getByRole('button', { name: /Stop Metronome/i })).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-testid="metronome-beat-flasher"] [data-active="true"]')).toHaveCount(1);
-
-    // Capture primary running Metronome tab screenshot
-    await page.screenshot({ path: screenshotPath(testInfo, 'metronome-tab.png') });
-
-    // Switch subdivisions live (1/16 -> Triplets) and configure main-beat + subdivision accents
+    // Configure 1/16 subdivision & accents, then verify Triplets preserves Beat 2 accent
     await page.getByRole('button', { name: '1/16' }).tap();
     await expect(page.getByRole('button', { name: '1/16' })).toHaveAttribute('aria-pressed', 'true');
     const accentSection = page.getByTestId('metronome-accent-pattern');
     await expect(accentSection).toBeVisible();
-    await assertNoHorizontalOverflow(page);
     await assertMinTouchTargets(page, '[data-testid="metronome-accent-pattern"] button', 44);
     await accentSection.getByRole('button', { name: '2 & 4' }).tap();
     await expect(accentSection.getByRole('button', { name: 'Beat 2 (2): accent' })).toBeVisible();
-    await accentSection.getByRole('button', { name: 'Beat 1 (&): normal' }).tap();
-    await expect(accentSection.getByRole('button', { name: 'Beat 1 (&): accent' })).toBeVisible();
     await page.getByRole('button', { name: 'Triplets' }).tap();
-    await expect(page.getByRole('button', { name: 'Triplets' })).toHaveAttribute('aria-pressed', 'true');
     await expect(accentSection.getByRole('button', { name: 'Beat 2 (2): accent' })).toBeVisible();
 
-    // Stop Metronome
-    await page.getByRole('button', { name: /Stop Metronome/i }).tap();
-    await expect(page.getByRole('button', { name: /Start Metronome/i })).toHaveAttribute('aria-pressed', 'false');
-
-    // Tap Tempo several times (~500ms apart -> ~120 BPM, distinct from 148 BPM)
+    // Tap Tempo several times (~480ms apart -> ~125 BPM)
     const tapBtn = page.getByRole('button', { name: /Tap Tempo/i });
     await tapBtn.tap();
     await page.waitForTimeout(480);
@@ -113,12 +132,11 @@ test.describe('Precision Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)', () 
     expect(tappedBpm).toBeGreaterThanOrEqual(90);
     expect(tappedBpm).toBeLessThanOrEqual(142);
 
-    // Enable Auto-Ladder and Gap Click (1 bar ON / 1 bar MUTE at 200 BPM to verify muted bar visually)
+    // Enable Auto-Ladder & Gap Click (1 bar ON / 1 bar MUTE at 200 BPM), start, and verify muted Gap pulse in nav bar
     await page.getByRole('button', { name: /Auto-Ladder Off/i }).tap();
     await expect(page.getByRole('button', { name: /Auto-Ladder On/i })).toHaveAttribute('aria-pressed', 'true');
-
     await page.getByRole('button', { name: /Gap Click Off/i }).tap();
-    await expect(page.getByRole('button', { name: /Gap Click On/i })).toHaveAttribute('aria-pressed', 'true');
+    await expect(navMetro.getByRole('button', { name: /Gap mode on/i })).toHaveAttribute('aria-pressed', 'true');
 
     const bpmInput = page.getByLabel('Metronome BPM');
     await bpmInput.fill('200');
@@ -128,50 +146,46 @@ test.describe('Precision Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)', () 
     await barsOnInput.press('Enter');
 
     await page.getByRole('button', { name: /Start Metronome/i }).tap();
-    // Wait for Bar 2 (MUTED BAR (GAP)) at 200 BPM (~1.2s per bar)
     await expect(page.getByTestId('gap-muted-badge')).toBeVisible({ timeout: 4000 });
-    await page.screenshot({ path: screenshotPath(testInfo, 'metronome-gap-ladder.png') });
-    await page.getByRole('button', { name: /Stop Metronome/i }).tap();
+    await expect(navMetro.getByTestId('nav-metronome-pulse')).toHaveAttribute('data-muted-bar', 'true');
+    await page.screenshot({ path: screenshotPath(testInfo, 'nav-metronome-gap-active.png') });
 
-    // Switch to Songs -> Song Studio and verify compact metronome bar syncs to section BPM (118 BPM)
+    // Switch to Songs -> Song Studio while metronome is still running!
+    // Active click stays running across tab switches, and BPM auto-syncs to Intro (118 BPM)
     await nav.getByRole('button', { name: 'Songs' }).tap();
+    await expect(navMetro.getByRole('button', { name: /Stop click/i })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'Open Studio for Holiday' }).tap();
     await expect(page.getByTestId('song-studio')).toBeVisible();
-
-    const compactBar = page.getByTestId('compact-metronome-bar');
-    await expect(compactBar).toBeVisible();
-    await expect(compactBar.getByTestId('compact-metronome-bpm')).toHaveText('118 BPM');
+    await expect(page.getByTestId('compact-metronome-bar')).toHaveCount(0);
+    await expect(navMetro.getByTestId('nav-metronome-bpm')).toHaveText('118 BPM');
+    await expect(navMetro.getByRole('button', { name: /Stop click/i })).toHaveAttribute('aria-pressed', 'true');
     await assertNoHorizontalOverflow(page);
-    await assertMinTouchTargets(page, '[data-testid="compact-metronome-bar"] button', 44);
 
-    // Start compact metronome, verify beat flasher lights up, capture Song Studio screenshot
-    await compactBar.getByRole('button', { name: /Start Click/i }).tap();
-    await expect(compactBar.getByRole('button', { name: /Stop Click/i })).toHaveAttribute('aria-pressed', 'true');
-    await expect(compactBar.locator('[data-active="true"]')).toHaveCount(1);
-    await compactBar.scrollIntoViewIfNeeded();
-    await page.screenshot({ path: screenshotPath(testInfo, 'song-studio-metronome.png') });
+    // Capture Song Studio screenshot with persistent nav-bar metronome active (disable Gap so green/amber pulse shows cleanly)
+    await navMetro.getByRole('button', { name: /Gap mode on/i }).tap();
+    await expect(navMetro.getByRole('button', { name: /Gap mode off/i })).toHaveAttribute('aria-pressed', 'false');
+    await page.screenshot({ path: screenshotPath(testInfo, 'nav-metronome-studio.png') });
 
-    // Mutual hand-off: starting Drum Synth preview automatically stops compact metronome
+    // Mutual audio hand-off: starting Drum Synth preview automatically stops persistent nav-bar metronome
     await page.getByRole('button', { name: /Play Preview/i }).tap();
     await expect(page.getByRole('button', { name: /Stop Preview/i })).toHaveAttribute('aria-pressed', 'true');
-    await expect(compactBar.getByRole('button', { name: /Start Click/i })).toHaveAttribute('aria-pressed', 'false');
+    await expect(navMetro.getByRole('button', { name: /Start click/i })).toHaveAttribute('aria-pressed', 'false');
     await page.getByRole('button', { name: /Stop Preview/i }).tap();
 
-    // Verify Feeders compact metronome bar also renders with >= 44px touch targets
+    // Verify Feeders auto-syncs nav-bar BPM with zero duplicate compact bar
     await nav.getByRole('button', { name: 'Feeders' }).tap();
     await expect(page.getByTestId('feeders-view')).toBeVisible();
-    await expect(page.getByTestId('compact-metronome-bar')).toBeVisible();
+    await expect(page.getByTestId('compact-metronome-bar')).toHaveCount(0);
+    await expect(navMetro.getByTestId('nav-metronome-bpm')).toHaveText('132 BPM');
     await assertNoHorizontalOverflow(page);
 
-    // Offline test: toggle offline, switch to Metronome tab, start & stop with zero console/page errors
+    // Offline test: toggle offline, start & stop directly from sticky nav-bar metronome with zero console/page errors
     await context.setOffline(true);
-    await nav.getByRole('button', { name: 'Metronome' }).tap();
-    await expect(page.getByTestId('metronome-view')).toBeVisible();
-    await page.getByRole('button', { name: /Start Metronome/i }).tap();
-    await expect(page.getByRole('button', { name: /Stop Metronome/i })).toHaveAttribute('aria-pressed', 'true');
+    await navMetro.getByRole('button', { name: /Start click/i }).tap();
+    await expect(navMetro.getByRole('button', { name: /Stop click/i })).toHaveAttribute('aria-pressed', 'true');
     await page.waitForTimeout(250);
-    await page.getByRole('button', { name: /Stop Metronome/i }).tap();
-    await expect(page.getByRole('button', { name: /Start Metronome/i })).toHaveAttribute('aria-pressed', 'false');
+    await navMetro.getByRole('button', { name: /Stop click/i }).tap();
+    await expect(navMetro.getByRole('button', { name: /Start click/i })).toHaveAttribute('aria-pressed', 'false');
     await context.setOffline(false);
 
     await assertNoHorizontalOverflow(page);

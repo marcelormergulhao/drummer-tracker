@@ -1,3 +1,4 @@
+/** Today 4-block weekday session runner with Warm-Up/Hotspot 1-tap BPM sync, SM-2 spaced review, Pad-Only mode, and session logger. */
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
@@ -6,6 +7,7 @@ import {
   ClipboardCheck,
   ExternalLink,
   Flame,
+  Gauge,
   Headphones,
   ListMusic,
   Pause,
@@ -48,7 +50,6 @@ import {
   selectPriorityHotspots,
 } from '../domain/todaySession';
 import { formatTimerSeconds, useBlockTimer } from '../hooks/useBlockTimer';
-import { CompactMetronomeBar } from './CompactMetronomeBar';
 import { DrumStaffSvg } from './DrumStaffSvg';
 import { RepertoireShelfCard } from './RepertoireShelfCard';
 import { Sm2RatingButtons } from './Sm2RatingButtons';
@@ -67,6 +68,7 @@ interface TodayViewProps {
   onRateDueReview: (item: DueReviewItem, rating: Sm2Rating) => Promise<boolean>;
   onSavePracticeLog: (log: PracticeLog) => Promise<boolean>;
   onDeletePracticeLog: (logId: string) => Promise<boolean>;
+  onSyncMetronomeBpm?: (bpm: number) => void;
 }
 
 const STREAK_INDICES = [0, 1, 2, 3, 4] as const;
@@ -133,6 +135,7 @@ export function TodayView({
   onRateDueReview,
   onSavePracticeLog,
   onDeletePracticeLog,
+  onSyncMetronomeBpm,
 }: TodayViewProps) {
   const [padOnly, setPadOnly] = useState(false);
   const [completedBlocks, setCompletedBlocks] = useState<PracticeBlockId[]>([]);
@@ -558,6 +561,16 @@ export function TodayView({
 
                         <button
                           type="button"
+                          className="btn-secondary sync-bpm-btn"
+                          title={`Sync nav-bar metronome to ${selectedFeeder.name} (${selectedFeeder.defaultBpm} BPM)`}
+                          onClick={() => onSyncMetronomeBpm?.(selectedFeeder.defaultBpm)}
+                        >
+                          <Gauge size={15} aria-hidden="true" />
+                          <span>Sync {selectedFeeder.defaultBpm} BPM</span>
+                        </button>
+
+                        <button
+                          type="button"
                           className="btn-secondary"
                           onClick={() => onOpenFeeder(selectedFeeder.id)}
                         >
@@ -583,12 +596,6 @@ export function TodayView({
                           responsiveMeasures
                         />
                       )}
-
-                      <CompactMetronomeBar
-                        syncedBpm={selectedFeeder.defaultBpm}
-                        syncKey={selectedFeeder.id}
-                        contextLabel={selectedFeeder.name}
-                      />
                     </>
                   ) : (
                     <div className="placeholder-pill">
@@ -800,12 +807,6 @@ export function TodayView({
                         />
                       )}
 
-                      <CompactMetronomeBar
-                        syncedBpm={selectedHotspot.workingBpm}
-                        syncKey={selectedHotspot.id}
-                        contextLabel={selectedHotspot.name}
-                      />
-
                       <div className="inline-ladder-box">
                         <div className="inline-ladder-metrics">
                           <div className="inline-bpm-readout">
@@ -818,14 +819,25 @@ export function TodayView({
                               {selectedHotspot.bestCleanBpm} / {selectedHotspot.targetBpm} BPM ({hotspotProgressPct}%)
                             </strong>
                           </div>
-                          <button
-                            type="button"
-                            className="btn-secondary"
-                            onClick={() => onOpenSong(activeSong.id)}
-                          >
-                            <Play size={15} aria-hidden="true" />
-                            <span>Open in Studio</span>
-                          </button>
+                          <div className="inline-ladder-metric-actions">
+                            <button
+                              type="button"
+                              className="btn-secondary sync-bpm-btn"
+                              title={`Sync nav-bar metronome to ${selectedHotspot.name} (${selectedHotspot.workingBpm} BPM)`}
+                              onClick={() => onSyncMetronomeBpm?.(selectedHotspot.workingBpm)}
+                            >
+                              <Gauge size={15} aria-hidden="true" />
+                              <span>Sync {selectedHotspot.workingBpm} BPM</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              onClick={() => onOpenSong(activeSong.id)}
+                            >
+                              <Play size={15} aria-hidden="true" />
+                              <span>Open in Studio</span>
+                            </button>
+                          </div>
                         </div>
 
                         <div className="ladder-streak-row">

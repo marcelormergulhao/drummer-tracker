@@ -215,6 +215,7 @@ test.describe('3-Way Drum Notation Studio & Custom Feeders (Redmi Pad 2 1280x800
       .fill('Accent beat 1 & 3 on hi-hat/snare with relaxed ghost taps.');
     await feederDialog.getByRole('button', { name: 'Save Feeder' }).tap();
     await expect(feederDialog).toBeHidden();
+    await expect(page.getByTestId('nav-metronome-bpm')).toHaveText('112 BPM');
 
     // Tap a realistic groove in the auto-opened grid
     await page.getByRole('button', { name: /Kick bar 1 step 1 \(1\): off/i }).tap();
