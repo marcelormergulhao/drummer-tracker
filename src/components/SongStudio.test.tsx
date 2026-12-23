@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
+import { stopAllAudioSources } from '../audio/playbackCoordinator';
 import { createRepository, type DrummerRepository } from '../storage/db';
 
 interface MockYTOptions {
@@ -33,12 +34,24 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     return repo;
   }
 
+  const originalAudioContext = Object.getOwnPropertyDescriptor(window, 'AudioContext');
+  const originalOnLine = Object.getOwnPropertyDescriptor(window.navigator, 'onLine');
+
   afterEach(async () => {
+    stopAllAudioSources();
     while (openRepos.length > 0) {
       await openRepos.pop()?.close();
     }
     delete (window as unknown as { YT?: unknown }).YT;
     delete (window as unknown as { onYouTubeIframeAPIReady?: unknown }).onYouTubeIframeAPIReady;
+    if (originalAudioContext) {
+      Object.defineProperty(window, 'AudioContext', originalAudioContext);
+    } else {
+      delete (window as unknown as { AudioContext?: unknown }).AudioContext;
+    }
+    if (originalOnLine) {
+      Object.defineProperty(window.navigator, 'onLine', originalOnLine);
+    }
     vi.useRealTimers();
   });
 
@@ -130,13 +143,14 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     const mainGrooveBtn = await screen.findByRole('button', { name: /Main Groove 0:32 – 1:08/i });
     expect(mainGrooveBtn).toBeInTheDocument();
 
-    // Select Main Groove, toggle Hotspot, add a custom technique tag
+    // Select Main Groove, toggle Hotspot, expand Details, add a custom technique tag
     await user.click(mainGrooveBtn);
     const hotspotBtn = screen.getByRole('button', { name: /Hotspot/i });
     expect(hotspotBtn).toHaveAttribute('aria-pressed', 'false');
     await user.click(hotspotBtn);
     await waitFor(() => expect(hotspotBtn).toHaveAttribute('aria-pressed', 'true'));
 
+    await user.click(screen.getByRole('button', { name: /Show Details/i }));
     const customTagInput = screen.getByLabelText(/Add custom technique tag/i);
     await user.type(customTagInput, 'Hi-Hat Bark');
     await user.click(screen.getByRole('button', { name: /^Add Tag$/i }));
@@ -250,5 +264,261 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     await waitFor(() => expect(constructedOptions).toHaveLength(2));
     expect(constructedOptions[1].videoId).toBe('9bZkp7q19f0');
     expect(screen.getByRole('button', { name: '1.0x' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  // @rule F4-R5
+  it('keeps Selected Section details collapsed by default with Name, compact summary, and Drum Notation front-and-center, expands below staff, and preserves toggle state across section switches', async () => {
+    const user = userEvent.setup();
+    const repo = makeRepo('collapsible-details');
+    render(<App repository={repo} />);
+    await goToSongsTab(user);
+
+    await user.click(screen.getByRole('button', { name: /Open Studio for Holiday/i }));
+    await screen.findByTestId('song-studio');
+
+    const refCard = screen.getByLabelText('Selected Section Reference');
+
+    // Collapsed default: Name, Hotspot, Listen, Show Details, compact summary, and Drum Notation visible
+    expect(within(refCard).getByLabelText('Section name')).toHaveValue('Intro & Tom March');
+    expect(within(refCard).getByRole('button', { name: /Hotspot/i })).toBeInTheDocument();
+    expect(within(refCard).getByRole('button', { name: /^Listen$/i })).toBeDisabled();
+
+    const detailsToggle = within(refCard).getByRole('button', { name: /Show Details/i });
+    expect(detailsToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(detailsToggle).toHaveAttribute('aria-controls', 'selected-section-details');
+
+    const summary = within(refCard).getByTestId('section-collapsed-summary');
+    expect(summary).toHaveTextContent('0:00–0:24');
+    expect(summary).toHaveTextContent('×8');
+    expect(summary).toHaveTextContent('2 tags');
+
+    expect(within(refCard).getByTestId('drum-notation-editor')).toBeInTheDocument();
+    expect(within(refCard).getByRole('button', { name: /Play Preview/i })).toBeInTheDocument();
+    expect(within(refCard).getByTestId('drum-staff-svg')).toBeInTheDocument();
+
+    // Secondary inputs and empty screenshot uploader stay tucked inside collapsed Details
+    expect(within(refCard).queryByTestId('section-details-panel')).not.toBeInTheDocument();
+    expect(within(refCard).queryByLabelText(/Start \(sec\)/i)).not.toBeInTheDocument();
+    expect(within(refCard).queryByLabelText(/Repeats \(×\)/i)).not.toBeInTheDocument();
+    expect(within(refCard).queryByLabelText(/Section Notes/i)).not.toBeInTheDocument();
+    expect(within(refCard).queryByLabelText(/Add custom technique tag/i)).not.toBeInTheDocument();
+    expect(within(refCard).queryByLabelText(/Upload chart screenshots/i)).not.toBeInTheDocument();
+
+    // Expand Details -> appears BELOW Drum Notation, hides collapsed summary
+    await user.click(detailsToggle);
+    expect(within(refCard).getByRole('button', { name: /Hide Details/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    expect(within(refCard).queryByTestId('section-collapsed-summary')).not.toBeInTheDocument();
+
+    const notationEl = within(refCard).getByTestId('drum-notation-editor');
+    const detailsPanel = within(refCard).getByTestId('section-details-panel');
+    expect(notationEl.compareDocumentPosition(detailsPanel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    expect(within(detailsPanel).getByLabelText(/Start \(sec\)/i)).toHaveValue(0);
+    expect(within(detailsPanel).getByLabelText(/End \(sec\)/i)).toHaveValue(24);
+    expect(within(detailsPanel).getByLabelText(/Repeats \(×\)/i)).toHaveValue(8);
+    expect(within(detailsPanel).getByLabelText(/Section Notes/i)).toBeInTheDocument();
+    expect(within(detailsPanel).getByLabelText(/Section reference link/i)).toBeInTheDocument();
+    expect(within(detailsPanel).getByLabelText(/Upload chart screenshots/i)).toBeInTheDocument();
+
+    // Switch to another section -> Details stays EXPANDED
+    const sectionsPane = screen.getByLabelText('Song Sections');
+    await user.click(within(sectionsPane).getByRole('button', { name: /^3 Chorus & Crash-Ride Drive/i }));
+    expect(within(refCard).getByLabelText('Section name')).toHaveValue('Chorus & Crash-Ride Drive');
+    expect(within(refCard).getByTestId('section-details-panel')).toBeInTheDocument();
+    expect(within(refCard).getByRole('button', { name: /Hide Details/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+
+    // Collapse Details and switch again -> Details stays COLLAPSED
+    await user.click(within(refCard).getByRole('button', { name: /Hide Details/i }));
+    await user.click(within(sectionsPane).getByRole('button', { name: /^4 Bridge Half-Time/i }));
+    expect(within(refCard).queryByTestId('section-details-panel')).not.toBeInTheDocument();
+    expect(within(refCard).getByTestId('section-collapsed-summary')).toHaveTextContent('×4');
+  });
+
+  // @rule F4-R5, F2-R1
+  it('supports 1-tap Listen to seek/play/A-B loop YouTube with mutual audio hand-off, and disables gracefully when offline, unlinked, or startSec is unset', async () => {
+    const user = userEvent.setup();
+    const repo = makeRepo('listen-handoff');
+    await repo.init();
+
+    // Install minimal fake AudioContext so Drum Synth Play Preview can run before Listen silences it
+    class FakeAudioContext {
+      currentTime = 0;
+      sampleRate = 44100;
+      state: AudioContextState = 'running';
+      destination = {};
+      resume = vi.fn().mockResolvedValue(undefined);
+      close = vi.fn().mockResolvedValue(undefined);
+      createBuffer(_c: number, length: number) {
+        return { getChannelData: () => new Float32Array(length) };
+      }
+      createOscillator() {
+        return {
+          type: 'sine',
+          frequency: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+          connect: vi.fn(),
+          start: vi.fn(),
+          stop: vi.fn(),
+        };
+      }
+      createBufferSource() {
+        return { buffer: null, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+      }
+      createGain() {
+        return {
+          gain: {
+            setValueAtTime: vi.fn(),
+            exponentialRampToValueAtTime: vi.fn(),
+            cancelScheduledValues: vi.fn(),
+          },
+          connect: vi.fn(),
+          disconnect: vi.fn(),
+        };
+      }
+      createBiquadFilter() {
+        return { type: 'highpass', frequency: { setValueAtTime: vi.fn() }, connect: vi.fn() };
+      }
+    }
+    (window as unknown as { AudioContext?: unknown }).AudioContext = FakeAudioContext;
+
+    const snap = await repo.getSnapshot();
+    const holiday = snap.songs.find((s) => s.id === 'song-holiday')!;
+    await repo.putSong({ ...holiday, youtubeUrl: 'https://www.youtube.com/watch?v=A1OqtIqzScI' });
+    // Clear startSec on Outro so we can test missing startSec guard, and clear only endSec on Verse for seek-without-loop
+    const outro = snap.sections.find((s) => s.id === 'sec-holiday-outro')!;
+    await repo.putSection({ ...outro, startSec: undefined, endSec: undefined });
+    const verse = snap.sections.find((s) => s.id === 'sec-holiday-verse')!;
+    await repo.putSection({ ...verse, startSec: 24, endSec: undefined });
+
+    const constructedOptions: MockYTOptions[] = [];
+    const createdPlayers: MockYTPlayer[] = [];
+    class FakeYTPlayer {
+      constructor(_el: HTMLElement, options: MockYTOptions) {
+        constructedOptions.push(options);
+        const instance: MockYTPlayer = {
+          destroy: vi.fn(),
+          setPlaybackRate: vi.fn(),
+          getCurrentTime: vi.fn(() => 0),
+          getDuration: vi.fn().mockReturnValue(232),
+          seekTo: vi.fn(),
+          playVideo: vi.fn(),
+          pauseVideo: vi.fn(),
+          getVideoData: vi.fn().mockReturnValue({ title: 'Green Day - Holiday' }),
+        };
+        createdPlayers.push(instance);
+        return instance as unknown as FakeYTPlayer;
+      }
+    }
+    (window as unknown as { YT: { Player: typeof FakeYTPlayer } }).YT = { Player: FakeYTPlayer };
+
+    render(<App repository={repo} />);
+    await goToSongsTab(user);
+    await user.click(screen.getByRole('button', { name: /Open Studio for Holiday/i }));
+    await screen.findByTestId('song-studio');
+
+    await waitFor(() => expect(constructedOptions).toHaveLength(1));
+    const player = createdPlayers[0];
+
+    // Disabled before YouTube player is ready
+    const refCard = screen.getByLabelText('Selected Section Reference');
+    expect(within(refCard).getByRole('button', { name: /^Listen$/i })).toBeDisabled();
+
+    act(() => {
+      constructedOptions[0].events?.onReady?.({ target: player });
+    });
+
+    // Enabled once player is ready & section has startSec (0..24)
+    const listenBtn = within(refCard).getByRole('button', { name: /^Listen$/i });
+    expect(listenBtn).toBeEnabled();
+
+    // Start Drum Synth Play Preview first, then tap Listen -> silences synth, seeks to 0, plays, enables A-B Loop
+    await user.click(within(refCard).getByRole('button', { name: /Play Preview/i }));
+    expect(within(refCard).getByRole('button', { name: /Stop Preview/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await user.click(listenBtn);
+    expect(player.seekTo).toHaveBeenCalledWith(0, true);
+    expect(player.playVideo).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: /A–B Loop/i })).toHaveAttribute('aria-pressed', 'true');
+    // Mutual audio hand-off silenced the Drum Synth preview
+    expect(within(refCard).getByRole('button', { name: /Play Preview/i })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+
+    // Switch to Verse (startSec=24, no endSec) -> Listen seeks & plays without activating A-B loop
+    const sectionsPane = screen.getByLabelText('Song Sections');
+    await user.click(within(sectionsPane).getByRole('button', { name: /^2 Verse 1 Driving Groove/i }));
+    await user.click(within(refCard).getByRole('button', { name: /^Listen$/i }));
+    expect(player.seekTo).toHaveBeenCalledWith(24, true);
+    expect(player.playVideo).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: /A–B Loop/i })).toHaveAttribute('aria-pressed', 'false');
+
+    // Switch to Outro (no startSec) -> Listen disables gracefully
+    await user.click(within(sectionsPane).getByRole('button', { name: /^5 Final Chorus/i }));
+    expect(within(refCard).getByRole('button', { name: /^Listen$/i })).toBeDisabled();
+
+    // Switch back to Intro (startSec=0), then go offline -> Listen disables gracefully
+    await user.click(within(sectionsPane).getByRole('button', { name: /^1 Intro & Tom March/i }));
+    expect(within(refCard).getByRole('button', { name: /^Listen$/i })).toBeEnabled();
+
+    Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: false });
+    act(() => {
+      fireEvent(window, new Event('offline'));
+    });
+    expect(within(refCard).getByRole('button', { name: /^Listen$/i })).toBeDisabled();
+  });
+
+  // @rule F4-R5 (guard)
+  it('keeps attached chart screenshot thumbnails visible with lightbox while collapsed, without duplicating lists when Details expands', async () => {
+    const user = userEvent.setup();
+    const repo = makeRepo('collapsed-screenshots');
+    await repo.init();
+
+    const snap = await repo.getSnapshot();
+    const intro = snap.sections.find((s) => s.id === 'sec-holiday-intro')!;
+    await repo.putSection({
+      ...intro,
+      screenshots: [
+        {
+          id: 'shot-seeded-1',
+          name: 'intro-chart.png',
+          mimeType: 'image/png',
+          dataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+    });
+
+    render(<App repository={repo} />);
+    await goToSongsTab(user);
+    await user.click(screen.getByRole('button', { name: /Open Studio for Holiday/i }));
+    await screen.findByTestId('song-studio');
+
+    const refCard = screen.getByLabelText('Selected Section Reference');
+
+    // Collapsed by default, yet attached thumbnail is visible and opens lightbox while upload/remove stay tucked away
+    expect(within(refCard).queryByTestId('section-details-panel')).not.toBeInTheDocument();
+    expect(within(refCard).queryByLabelText(/Upload chart screenshots/i)).not.toBeInTheDocument();
+    expect(within(refCard).queryByRole('button', { name: /Remove screenshot intro-chart\.png/i })).not.toBeInTheDocument();
+
+    const zoomBtn = within(refCard).getByRole('button', { name: /Zoom screenshot intro-chart\.png/i });
+    expect(zoomBtn).toBeInTheDocument();
+    await user.click(zoomBtn);
+    expect(screen.getByRole('dialog', { name: /intro-chart\.png/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Close screenshot lightbox/i }));
+
+    // Expand Details -> full upload/manage controls appear inside Details with ZERO duplicate thumbnails
+    await user.click(within(refCard).getByRole('button', { name: /Show Details/i }));
+    expect(within(refCard).getAllByRole('button', { name: /Zoom screenshot intro-chart\.png/i })).toHaveLength(1);
+    expect(within(refCard).getByLabelText(/Upload chart screenshots/i)).toBeInTheDocument();
+    expect(within(refCard).getByRole('button', { name: /Remove screenshot intro-chart\.png/i })).toBeInTheDocument();
   });
 });

@@ -89,8 +89,9 @@ describe('Guided Tab Import UI: New Song Onboarding & Song Studio Import', () =>
     expect(sectionsPane.getByText('Chorus Drive')).toBeInTheDocument();
     const savedSections = (await repo.getAllSections()).filter((s) => s.name === 'Intro Groove');
     expect(savedSections[0]?.startSec).toBe(5);
-    expect(screen.getByLabelText(/Start \(sec\)/i)).toHaveValue(5);
     expect(screen.getByTestId('drum-staff-svg')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Show Details/i }));
+    expect(screen.getByLabelText(/Start \(sec\)/i)).toHaveValue(5);
 
     await repo.close();
   });

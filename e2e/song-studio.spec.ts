@@ -125,12 +125,13 @@ test.describe('Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)
     await chaptersDialog.getByRole('button', { name: 'Import 5 Sections' }).tap();
     await expect(chaptersDialog).toBeHidden();
 
-    // Select Chorus, flag Hotspot, add custom technique tag, add note
+    // Select Chorus, flag Hotspot, expand Details, add custom technique tag, add note
     await page.getByRole('button', { name: /Chorus 1:08 – 1:45/i }).tap();
     const hotspotBtn = page.getByRole('button', { name: /Hotspot/i });
     await hotspotBtn.tap();
     await expect(hotspotBtn).toHaveAttribute('aria-pressed', 'true');
 
+    await page.getByRole('button', { name: /Show Details/i }).tap();
     await page.getByLabel('Add custom technique tag').fill('16th Hi-Hat Drive');
     await page.getByRole('button', { name: 'Add Tag' }).tap();
     await expect(
@@ -186,6 +187,7 @@ test.describe('Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)
 
     await page.getByRole('button', { name: /Chorus 1:08 – 1:45/i }).tap();
     await expect(page.getByRole('button', { name: /Hotspot/i })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: /Show Details/i }).tap();
     await expect(
       page.getByRole('button', { name: '16th Hi-Hat Drive', exact: true }),
     ).toHaveAttribute('aria-pressed', 'true');

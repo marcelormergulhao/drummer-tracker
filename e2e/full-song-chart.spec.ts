@@ -117,7 +117,8 @@ test.describe('Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 
     await expect(chorusBlock).toHaveAttribute('aria-current', 'true');
     await expect(page.getByLabel('Section name')).toHaveValue('Chorus & Crash-Ride Drive');
 
-    // 3. Edit Repeats (×) on Chorus (8 -> 12) and verify live chart update + reload persistence
+    // 3. Expand Details, edit Repeats (×) on Chorus (8 -> 12), and verify live chart update + reload persistence
+    await page.getByRole('button', { name: /Show Details/i }).tap();
     const repeatsInput = page.getByLabel('Repeats (×)');
     await expect(repeatsInput).toHaveValue('8');
     await repeatsInput.fill('12');

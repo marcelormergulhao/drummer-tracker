@@ -162,8 +162,9 @@ describe('Song Studio Full-Width Concatenated Song Drum Chart (#30)', () => {
     expect(within(blocks[4]).getByText('120 BPM')).toBeInTheDocument();
     expect(within(blocks[4]).getByText('6/8')).toBeInTheDocument();
 
-    // Select legacy Verse (repeatCount undefined -> draft "1"), focus & blur Repeats (×) without changing -> zero patchSection calls
+    // Select legacy Verse (repeatCount undefined -> draft "1"), expand Details, focus & blur Repeats (×) without changing -> zero patchSection calls
     await user.click(blocks[1]);
+    await user.click(screen.getByRole('button', { name: /Show Details/i }));
     patchSpy.mockClear();
     const repeatsInput = screen.getByLabelText(/Repeats \(×\)/i);
     expect(repeatsInput).toHaveValue(1);
@@ -181,6 +182,7 @@ describe('Song Studio Full-Width Concatenated Song Drum Chart (#30)', () => {
 
     const chart = screen.getByTestId('song-drum-chart');
     const introBlock = within(chart).getAllByTestId('song-chart-block')[0];
+    await user.click(screen.getByRole('button', { name: /Show Details/i }));
     const repeatsInput = screen.getByLabelText(/Repeats \(×\)/i);
     expect(repeatsInput).toHaveValue(8);
 
