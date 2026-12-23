@@ -225,10 +225,12 @@ test('runs weekday session', async () => {});`,
       previewUrl: 'https://example.github.io/repo/pr/42/',
     });
     expect(comment).toContain(STICKY_MARKER);
-    expect(comment).toContain('Level 1 · Affected User Flows');
+    expect(comment).toContain('Level 1 · Directly Affected User Flows');
     expect(comment).toContain('Level 2 · Changed View & Service Contracts');
     expect(comment).toContain('F3-today');
+    expect(comment).toContain('New: `F3-R1`');
     expect(comment).toContain('1 Core · 1 Edge · 1 Fault');
+    expect(comment).not.toMatch(/\d+→\d+br|\(\d+br\)|had \d+ branches/i);
 
     const html = renderArchitectureHtml({
       meta: { prNumber: '42', baseRef: 'main', headRef: 'feat/test', headSha: 'abcdef123456' },
@@ -256,5 +258,48 @@ test('runs weekday session', async () => {});`,
     expect(scriptMatch).toBeTruthy();
     const sf = ts.createSourceFile('inline.mjs', scriptMatch[1], ts.ScriptTarget.ES2022, true, ts.ScriptKind.JS);
     expect(sf.parseDiagnostics).toEqual([]);
+  });
+
+  it('separates shared-plumbing Regression Watch flows from Directly Affected flows and omits branch-count noise', () => {
+    const baseDir = createTempRepo({
+      'src/App.tsx': `import { db } from './storage/db'; export function App() { return db.getSongs(); }`,
+      'src/storage/db.ts': `/** Local DB. */\nexport interface Repo { getSongs(): number[]; }\nexport const db: Repo = { getSongs: () => [] };`,
+      'src/components/TodayView.tsx': `/** Today view. */\nexport function TodayView() { return 1; }`,
+      'src/components/SongsView.tsx': `/** Songs view. */\nexport function SongsView() { return 2; }`,
+      'e2e/today.spec.ts': `test('runs today', async () => {});`,
+      'e2e/songs.spec.ts': `test('runs songs', async () => {});`,
+    });
+
+    const headDir = createTempRepo({
+      'src/App.tsx': `import { db } from './storage/db'; export function App() { return db.replaceSections(); }`,
+      'src/storage/db.ts': `/** Local DB. */\nexport interface Repo { getSongs(): number[]; replaceSections(): number[]; }\nexport const db: Repo = { getSongs: () => [], replaceSections: () => [1] };`,
+      'src/components/TodayView.tsx': `/** Today view. */\nexport function TodayView() { return 1; }`,
+      'src/components/SongsView.tsx': `/** Songs view. */\nexport function SongsView() { return 3; }`,
+      'e2e/today.spec.ts': `test('runs today', async () => {});`,
+      'e2e/songs.spec.ts': `test('runs songs', async () => {});`,
+    });
+
+    const flows = [
+      { id: 'F3-today', title: 'Today', screen: 'today', summary: 'Daily plan', modules: ['src/App.tsx', 'src/storage/db.ts', 'src/components/TodayView.tsx'], mermaid: 'flowchart TD\nA-->B' },
+      { id: 'F4-songs', title: 'Songs', screen: 'songs', summary: 'Song intake', modules: ['src/App.tsx', 'src/storage/db.ts', 'src/components/SongsView.tsx'], mermaid: 'flowchart TD\nA-->B' },
+    ];
+
+    const baseModel = buildArchitectureModel(baseDir, { nodes: [], edges: [], godNodes: [], communities: [] });
+    const headModel = buildArchitectureModel(headDir, { nodes: [], edges: [], godNodes: [], communities: [] });
+    const diff = computeGraphDiff(baseModel, headModel, { baseFlows: flows, headFlows: flows });
+
+    const today = diff.flowDiffs.find((f) => f.id === 'F3-today');
+    const songs = diff.flowDiffs.find((f) => f.id === 'F4-songs');
+    expect(songs.impact).toBe('direct');
+    expect(today.impact).toBe('regression-watch');
+    expect(today.sharedPlumbingSummary).toContain('replaceSections');
+    expect(today.before).not.toMatch(/branch/i);
+    expect(today.after).not.toMatch(/branch/i);
+
+    const comment = renderPrComment({ meta: { prNumber: '25', baseRef: 'main' }, diff });
+    expect(comment).toContain('Level 1 · Directly Affected User Flows (1)');
+    expect(comment).toContain('Regression Watch (1 flow shares');
+    expect(comment).toContain('`F3-today`');
+    expect(comment).not.toMatch(/\d+→\d+br|\(\d+br\)|had \d+ branches/i);
   });
 });
