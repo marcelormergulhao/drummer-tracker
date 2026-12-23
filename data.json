@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generatedAt": "2026-12-23T20:46:46.111Z",
+    "generatedAt": "2026-12-23T20:51:58.530Z",
     "headRef": "main",
-    "headSha": "aa9a285300b27c985019d7f93280e14c5af02032",
+    "headSha": "db11d5c93db5edc5a86da7c33ae8ea81799e5a30",
     "baseRef": "",
     "prNumber": ""
   },
@@ -158,6 +158,11 @@
           "id": "F5-R2",
           "rule": "Chart screenshots attach per section, compress for offline IndexedDB storage, and zoom in a lightbox.",
           "guard": "Rejects SVG/non-raster MIME types, files >15 MB, and corrupt image bytes instead of falling back to raw bytes."
+        },
+        {
+          "id": "F5-R3",
+          "rule": "32 built-in Pad/Kit Feeders cover all 12 built-in technique tags with playable 4/4 staves, live search/count filtering, and daily warm-up rotation + Next Match cycling on Today.",
+          "guard": "Existing tablet installs receive new built-in feeders via a one-time versioned additive catalog sync without overwriting user edits or resurrecting later deletions."
         }
       ],
       "modules": [
@@ -209,8 +214,8 @@
         "layer": "shell",
         "purpose": "App Shell component (App) taking 1 input prop(s) and 0 callback(s).",
         "purposeSource": "derived",
-        "communityId": 8,
-        "communityLabel": "src/components cluster",
+        "communityId": 15,
+        "communityLabel": "src/storage cluster",
         "methods": [
           {
             "id": "src/App.tsx::App",
@@ -375,8 +380,8 @@
         "layer": "audio",
         "purpose": "Web Audio Engine exporting playSoftChime, resetChimeAudioContextForTests.",
         "purposeSource": "derived",
-        "communityId": 15,
-        "communityLabel": "src/audio cluster",
+        "communityId": 4,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/audio/chime.ts::getAudioContextCtor",
@@ -633,7 +638,7 @@
         "purpose": "Web Audio Engine providing MetronomeEngine (5 public operations).",
         "purposeSource": "derived",
         "communityId": 1,
-        "communityLabel": "src/components cluster",
+        "communityLabel": "src/audio cluster",
         "methods": [
           {
             "id": "src/audio/metronomeEngine.ts::getAudioContextCtor",
@@ -775,7 +780,7 @@
         "purpose": "Web Audio Engine exporting claimAudioSource, releaseAudioSource, stopAllAudioSources, getActiveAudioSource.",
         "purposeSource": "derived",
         "communityId": 1,
-        "communityLabel": "src/components cluster",
+        "communityLabel": "src/audio cluster",
         "methods": [
           {
             "id": "src/audio/playbackCoordinator.ts::claimAudioSource",
@@ -874,7 +879,7 @@
         "purpose": "UI Views & Components component (CompactMetronomeBar) taking 3 input prop(s) and 0 callback(s).",
         "purposeSource": "derived",
         "communityId": 1,
-        "communityLabel": "src/components cluster",
+        "communityLabel": "src/audio cluster",
         "methods": [
           {
             "id": "src/components/CompactMetronomeBar.tsx::CompactMetronomeBar",
@@ -1228,7 +1233,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (FeederFormModal) taking 3 input prop(s) and 2 callback(s).",
         "purposeSource": "derived",
-        "communityId": 11,
+        "communityId": 8,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -1334,7 +1339,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (FeedersView) taking 5 input prop(s) and 5 callback(s).",
         "purposeSource": "derived",
-        "communityId": 11,
+        "communityId": 8,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -1345,8 +1350,8 @@
             "signature": "FeedersView({\n  feeders,\n  sections,\n  initialFeederId = null,\n  onSaveFeeder,\n  onPatchFeeder,\n  onDeleteFeeder,\n}: ...",
             "doc": "",
             "line": 23,
-            "branches": 39,
-            "hash": "b43e5c6e0a92"
+            "branches": 42,
+            "hash": "c4d4fee3e646"
           },
           {
             "id": "src/components/FeedersView.tsx::DeleteFeederModal",
@@ -1355,7 +1360,7 @@
             "exported": false,
             "signature": "DeleteFeederModal({ feeder, busy, onClose, onConfirm }: DeleteFeederModalProps)",
             "doc": "",
-            "line": 397,
+            "line": 433,
             "branches": 3,
             "hash": "0d96f9962740"
           }
@@ -1368,8 +1373,8 @@
             "signature": "FeedersView({\n  feeders,\n  sections,\n  initialFeederId = null,\n  onSaveFeeder,\n  onPatchFeeder,\n  onDeleteFeeder,\n}: ...",
             "doc": "",
             "line": 23,
-            "branches": 39,
-            "hash": "b43e5c6e0a92"
+            "branches": 42,
+            "hash": "c4d4fee3e646"
           },
           {
             "key": "prop:feeders",
@@ -1437,7 +1442,7 @@
             "kind": "input-prop",
             "signature": "feeder: Feeder | null",
             "doc": "",
-            "line": 391,
+            "line": 427,
             "branches": 0,
             "hash": "22e2750ac6ca"
           },
@@ -1447,7 +1452,7 @@
             "kind": "input-prop",
             "signature": "busy: boolean",
             "doc": "",
-            "line": 392,
+            "line": 428,
             "branches": 0,
             "hash": "8e4470e12147"
           },
@@ -1457,7 +1462,7 @@
             "kind": "callback-prop",
             "signature": "onClose: () => void",
             "doc": "",
-            "line": 393,
+            "line": 429,
             "branches": 0,
             "hash": "537da5385a3e"
           },
@@ -1467,12 +1472,12 @@
             "kind": "callback-prop",
             "signature": "onConfirm: () => Promise<void> | void",
             "doc": "",
-            "line": 394,
+            "line": 430,
             "branches": 0,
             "hash": "b1e0089b5271"
           }
         ],
-        "totalBranches": 42,
+        "totalBranches": 45,
         "imports": [
           {
             "target": "src/domain/types.ts",
@@ -1562,8 +1567,8 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (MasteryGatesPanel) taking 2 input prop(s) and 1 callback(s).",
         "purposeSource": "derived",
-        "communityId": 12,
-        "communityLabel": "src/components cluster",
+        "communityId": 2,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/components/MasteryGatesPanel.tsx::MasteryGatesPanel",
@@ -1675,7 +1680,7 @@
         "purpose": "UI Views & Components component (MetronomeView) taking 1 input prop(s) and 0 callback(s).",
         "purposeSource": "derived",
         "communityId": 1,
-        "communityLabel": "src/components cluster",
+        "communityLabel": "src/audio cluster",
         "methods": [
           {
             "id": "src/components/MetronomeView.tsx::clampInt",
@@ -1775,7 +1780,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (RepertoireShelfCard) taking 3 input prop(s) and 1 callback(s).",
         "purposeSource": "derived",
-        "communityId": 9,
+        "communityId": 4,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -1875,7 +1880,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (SectionScreenshots) taking 2 input prop(s) and 3 callback(s).",
         "purposeSource": "derived",
-        "communityId": 11,
+        "communityId": 8,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -2001,8 +2006,8 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (SettingsModal) taking 3 input prop(s) and 3 callback(s).",
         "purposeSource": "derived",
-        "communityId": 8,
-        "communityLabel": "src/components cluster",
+        "communityId": 15,
+        "communityLabel": "src/storage cluster",
         "methods": [
           {
             "id": "src/components/SettingsModal.tsx::readFileAsText",
@@ -2162,8 +2167,8 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (Sm2RatingButtons) taking 1 input prop(s) and 1 callback(s).",
         "purposeSource": "derived",
-        "communityId": 20,
-        "communityLabel": "src/components cluster",
+        "communityId": 2,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/components/Sm2RatingButtons.tsx::Sm2RatingButtons",
@@ -2227,7 +2232,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (SongFormModal) taking 2 input prop(s) and 2 callback(s).",
         "purposeSource": "derived",
-        "communityId": 4,
+        "communityId": 16,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -2378,7 +2383,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (SongStudio) taking 6 input prop(s) and 13 callback(s).",
         "purposeSource": "derived",
-        "communityId": 12,
+        "communityId": 8,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -2766,7 +2771,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (SongsView) taking 7 input prop(s) and 12 callback(s).",
         "purposeSource": "derived",
-        "communityId": 12,
+        "communityId": 8,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -3095,8 +3100,8 @@
         "layer": "ui",
         "purpose": "Guided Guitar Pro / MusicXML import review panel and modal for Song Studio & New Song onboarding.",
         "purposeSource": "jsdoc",
-        "communityId": 11,
-        "communityLabel": "src/components cluster",
+        "communityId": 16,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/components/TabImportModal.tsx::TabReviewPanel",
@@ -3381,7 +3386,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (TempoLadderCard) taking 1 input prop(s) and 1 callback(s).",
         "purposeSource": "derived",
-        "communityId": 10,
+        "communityId": 2,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -3497,7 +3502,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (TodayView) taking 8 input prop(s) and 7 callback(s).",
         "purposeSource": "derived",
-        "communityId": 9,
+        "communityId": 4,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -3507,7 +3512,7 @@
             "exported": false,
             "signature": "BlockTimerControls({ blockLabel, defaultSeconds }: BlockTimerControlsProps)",
             "doc": "",
-            "line": 87,
+            "line": 89,
             "branches": 7,
             "hash": "023325843bf9"
           },
@@ -3518,9 +3523,9 @@
             "exported": true,
             "signature": "TodayView({\n  songs,\n  sections,\n  feeders,\n  practiceLogs,\n  dueReviewItems,\n  todayKey,\n  onOpenSong,\n  onOpenSongs...",
             "doc": "",
-            "line": 118,
-            "branches": 64,
-            "hash": "3252d212c8ea"
+            "line": 120,
+            "branches": 68,
+            "hash": "fac0e68452b7"
           }
         ],
         "contractParts": [
@@ -3530,9 +3535,9 @@
             "kind": "component",
             "signature": "TodayView({\n  songs,\n  sections,\n  feeders,\n  practiceLogs,\n  dueReviewItems,\n  todayKey,\n  onOpenSong,\n  onOpenSongs...",
             "doc": "",
-            "line": 118,
-            "branches": 64,
-            "hash": "3252d212c8ea"
+            "line": 120,
+            "branches": 68,
+            "hash": "fac0e68452b7"
           },
           {
             "key": "prop:songs",
@@ -3540,7 +3545,7 @@
             "kind": "input-prop",
             "signature": "songs: Song[]",
             "doc": "",
-            "line": 53,
+            "line": 55,
             "branches": 0,
             "hash": "21fa4b111557"
           },
@@ -3550,7 +3555,7 @@
             "kind": "input-prop",
             "signature": "sections: Section[]",
             "doc": "",
-            "line": 54,
+            "line": 56,
             "branches": 0,
             "hash": "2147a60dd5ef"
           },
@@ -3560,7 +3565,7 @@
             "kind": "input-prop",
             "signature": "feeders: Feeder[]",
             "doc": "",
-            "line": 55,
+            "line": 57,
             "branches": 0,
             "hash": "7a4721bdecb8"
           },
@@ -3570,7 +3575,7 @@
             "kind": "input-prop",
             "signature": "practiceLogs: PracticeLog[]",
             "doc": "",
-            "line": 56,
+            "line": 58,
             "branches": 0,
             "hash": "46f8034e3cbd"
           },
@@ -3580,7 +3585,7 @@
             "kind": "input-prop",
             "signature": "dueReviewItems: DueReviewItem[]",
             "doc": "",
-            "line": 57,
+            "line": 59,
             "branches": 0,
             "hash": "02487d4b966c"
           },
@@ -3590,7 +3595,7 @@
             "kind": "input-prop",
             "signature": "todayKey: string",
             "doc": "",
-            "line": 58,
+            "line": 60,
             "branches": 0,
             "hash": "86ad717b5712"
           },
@@ -3600,7 +3605,7 @@
             "kind": "callback-prop",
             "signature": "onOpenSong: (songId: string) => void",
             "doc": "",
-            "line": 59,
+            "line": 61,
             "branches": 0,
             "hash": "e633a96abf9b"
           },
@@ -3610,7 +3615,7 @@
             "kind": "callback-prop",
             "signature": "onOpenSongsTab: () => void",
             "doc": "",
-            "line": 60,
+            "line": 62,
             "branches": 0,
             "hash": "8bf418742f1c"
           },
@@ -3620,7 +3625,7 @@
             "kind": "callback-prop",
             "signature": "onOpenFeeder: (feederId: string) => void",
             "doc": "",
-            "line": 61,
+            "line": 63,
             "branches": 0,
             "hash": "518d9046e0cb"
           },
@@ -3630,7 +3635,7 @@
             "kind": "callback-prop",
             "signature": "onPatchSection: (sectionId: string, patch: SectionPatch) => Promise<boolean>",
             "doc": "",
-            "line": 62,
+            "line": 64,
             "branches": 0,
             "hash": "876813d1994e"
           },
@@ -3640,7 +3645,7 @@
             "kind": "callback-prop",
             "signature": "onRateDueReview: (item: DueReviewItem, rating: Sm2Rating) => Promise<boolean>",
             "doc": "",
-            "line": 63,
+            "line": 65,
             "branches": 0,
             "hash": "e5f132b6864b"
           },
@@ -3650,7 +3655,7 @@
             "kind": "callback-prop",
             "signature": "onSavePracticeLog: (log: PracticeLog) => Promise<boolean>",
             "doc": "",
-            "line": 64,
+            "line": 66,
             "branches": 0,
             "hash": "3f6b275e4247"
           },
@@ -3660,7 +3665,7 @@
             "kind": "callback-prop",
             "signature": "onDeletePracticeLog: (logId: string) => Promise<boolean>",
             "doc": "",
-            "line": 65,
+            "line": 67,
             "branches": 0,
             "hash": "df723cb862bd"
           },
@@ -3670,7 +3675,7 @@
             "kind": "input-prop",
             "signature": "blockLabel: string",
             "doc": "",
-            "line": 83,
+            "line": 85,
             "branches": 0,
             "hash": "b43cc63a0d08"
           },
@@ -3680,12 +3685,12 @@
             "kind": "input-prop",
             "signature": "defaultSeconds: number",
             "doc": "",
-            "line": 84,
+            "line": 86,
             "branches": 0,
             "hash": "9916c03163ef"
           }
         ],
-        "totalBranches": 71,
+        "totalBranches": 75,
         "imports": [
           {
             "target": "src/domain/types.ts",
@@ -3748,6 +3753,7 @@
               "computeRepertoireProgress",
               "groupSectionsBySong",
               "matchWarmUpFeeders",
+              "pickDailyDefaultFeeder",
               "selectPriorityHotspots"
             ],
             "runtimeSymbols": [
@@ -3758,6 +3764,7 @@
               "computeRepertoireProgress",
               "groupSectionsBySong",
               "matchWarmUpFeeders",
+              "pickDailyDefaultFeeder",
               "selectPriorityHotspots"
             ],
             "typeOnly": false
@@ -3822,7 +3829,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (YouTubePlayer) taking 3 input prop(s) and 5 callback(s).",
         "purposeSource": "derived",
-        "communityId": 21,
+        "communityId": 14,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -3987,7 +3994,7 @@
         "layer": "domain",
         "purpose": "Pure Domain exporting createBackupPayload, parseAndValidateBackup, enforceSingleActiveSong, mergeBackupSmart, +2 more.",
         "purposeSource": "derived",
-        "communityId": 5,
+        "communityId": 6,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -4590,7 +4597,7 @@
         "purpose": "Pure Domain exporting clampMetronomeBpm, getMetronomeStepsPerBeat, recordTapTempo, computeAutoLadderBpm, +1 more.",
         "purposeSource": "derived",
         "communityId": 1,
-        "communityLabel": "src/components cluster",
+        "communityLabel": "src/audio cluster",
         "methods": [
           {
             "id": "src/domain/metronome.ts::clampMetronomeBpm",
@@ -4709,7 +4716,7 @@
         "layer": "domain",
         "purpose": "Pure Domain exporting toLocalDateKey, addDaysToDateKey, clampBpm, isSectionDecoded, +12 more.",
         "purposeSource": "derived",
-        "communityId": 10,
+        "communityId": 2,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -5093,8 +5100,8 @@
         "layer": "domain",
         "purpose": "Pure Domain exporting parseYouTubeVideoId, sanitizeHttpUrl, normalizeYouTubeUrl, parseYouTubeChapters, +6 more.",
         "purposeSource": "derived",
-        "communityId": 3,
-        "communityLabel": "src/components cluster",
+        "communityId": 17,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/domain/songStudio.ts::parseYouTubeVideoId",
@@ -5352,7 +5359,7 @@
         "layer": "domain",
         "purpose": "Lazy-loaded Guitar Pro / MusicXML parser powered by @coderline/alphatab.",
         "purposeSource": "jsdoc",
-        "communityId": 4,
+        "communityId": 12,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -5457,7 +5464,7 @@
         "layer": "domain",
         "purpose": "Pure Guitar Pro / MusicXML drum-track analyzer: sections, 4/4 grooves, technique tags, hotspots, and YouTube offset math.",
         "purposeSource": "jsdoc",
-        "communityId": 4,
+        "communityId": 10,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -5776,9 +5783,9 @@
         "id": "src/domain/todaySession.ts",
         "name": "todaySession.ts",
         "layer": "domain",
-        "purpose": "Pure Domain exporting clampSessionMinutes, groupSectionsBySong, matchWarmUpFeeders, selectPriorityHotspots, +2 more.",
+        "purpose": "Pure Domain exporting clampSessionMinutes, groupSectionsBySong, matchWarmUpFeeders, pickDailyDefaultFeeder, +3 more.",
         "purposeSource": "derived",
-        "communityId": 9,
+        "communityId": 4,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -5833,8 +5840,19 @@
             "signature": "matchWarmUpFeeders(activeSongSections: Section[], feeders: Feeder[], padOnly: boolean): WarmUpMatchResult",
             "doc": "",
             "line": 72,
-            "branches": 11,
-            "hash": "af09dbe439c6"
+            "branches": 15,
+            "hash": "a7f151cfc20a"
+          },
+          {
+            "id": "src/domain/todaySession.ts::pickDailyDefaultFeeder",
+            "name": "pickDailyDefaultFeeder",
+            "kind": "function",
+            "exported": true,
+            "signature": "pickDailyDefaultFeeder(matchedFeeders: Feeder[], todayKey: string): Feeder | null",
+            "doc": "Deterministically rotates daily warm-up default across top-ranked matched feeders using YYYY-MM-DD.",
+            "line": 153,
+            "branches": 2,
+            "hash": "1527000c36c6"
           },
           {
             "id": "src/domain/todaySession.ts::selectPriorityHotspots",
@@ -5843,7 +5861,7 @@
             "exported": true,
             "signature": "selectPriorityHotspots(activeSongSections: Section[]): Section[]",
             "doc": "",
-            "line": 143,
+            "line": 163,
             "branches": 5,
             "hash": "58d5c48f6990"
           },
@@ -5854,7 +5872,7 @@
             "exported": true,
             "signature": "computePracticeStats(logs: PracticeLog[], todayKey: string): PracticeStats",
             "doc": "",
-            "line": 156,
+            "line": 176,
             "branches": 8,
             "hash": "29fcf82802bf"
           },
@@ -5865,7 +5883,7 @@
             "exported": false,
             "signature": "getRepertoireSortRank(song: Song, isMastered: boolean): number",
             "doc": "",
-            "line": 202,
+            "line": 222,
             "branches": 3,
             "hash": "a09ea771de84"
           },
@@ -5876,7 +5894,7 @@
             "exported": true,
             "signature": "computeRepertoireProgress(songs: Song[], sectionsBySong: Record<string, Section[]>, yearlyGoal: number): RepertoirePr...",
             "doc": "",
-            "line": 209,
+            "line": 229,
             "branches": 9,
             "hash": "700b4cc26645"
           }
@@ -5909,8 +5927,18 @@
             "signature": "matchWarmUpFeeders(activeSongSections: Section[], feeders: Feeder[], padOnly: boolean): WarmUpMatchResult",
             "doc": "",
             "line": 72,
-            "branches": 11,
-            "hash": "af09dbe439c6"
+            "branches": 15,
+            "hash": "a7f151cfc20a"
+          },
+          {
+            "key": "pickDailyDefaultFeeder",
+            "name": "pickDailyDefaultFeeder",
+            "kind": "export",
+            "signature": "pickDailyDefaultFeeder(matchedFeeders: Feeder[], todayKey: string): Feeder | null",
+            "doc": "Deterministically rotates daily warm-up default across top-ranked matched feeders using YYYY-MM-DD.",
+            "line": 153,
+            "branches": 2,
+            "hash": "1527000c36c6"
           },
           {
             "key": "selectPriorityHotspots",
@@ -5918,7 +5946,7 @@
             "kind": "export",
             "signature": "selectPriorityHotspots(activeSongSections: Section[]): Section[]",
             "doc": "",
-            "line": 143,
+            "line": 163,
             "branches": 5,
             "hash": "58d5c48f6990"
           },
@@ -5928,7 +5956,7 @@
             "kind": "export",
             "signature": "computePracticeStats(logs: PracticeLog[], todayKey: string): PracticeStats",
             "doc": "",
-            "line": 156,
+            "line": 176,
             "branches": 8,
             "hash": "29fcf82802bf"
           },
@@ -5938,12 +5966,12 @@
             "kind": "export",
             "signature": "computeRepertoireProgress(songs: Song[], sectionsBySong: Record<string, Section[]>, yearlyGoal: number): RepertoirePr...",
             "doc": "",
-            "line": 209,
+            "line": 229,
             "branches": 9,
             "hash": "700b4cc26645"
           }
         ],
-        "totalBranches": 40,
+        "totalBranches": 46,
         "imports": [
           {
             "target": "src/domain/types.ts",
@@ -5980,8 +6008,8 @@
         "layer": "domain",
         "purpose": "Pure Domain definitions and shared types.",
         "purposeSource": "derived",
-        "communityId": 0,
-        "communityLabel": "src/domain cluster",
+        "communityId": 8,
+        "communityLabel": "src/components cluster",
         "methods": [],
         "contractParts": [],
         "totalBranches": 0,
@@ -5993,8 +6021,8 @@
         "layer": "hooks",
         "purpose": "Browser Hooks exporting formatTimerSeconds, useBlockTimer.",
         "purposeSource": "derived",
-        "communityId": 15,
-        "communityLabel": "src/audio cluster",
+        "communityId": 4,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/hooks/useBlockTimer.ts::formatTimerSeconds",
@@ -6061,7 +6089,7 @@
         "layer": "hooks",
         "purpose": "Browser Hooks exporting useDialog.",
         "purposeSource": "derived",
-        "communityId": 11,
+        "communityId": 8,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -6157,8 +6185,8 @@
         "layer": "storage",
         "purpose": "Storage & Media providing DrummerRepository (24 public operations).",
         "purposeSource": "derived",
-        "communityId": 8,
-        "communityLabel": "src/components cluster",
+        "communityId": 15,
+        "communityLabel": "src/storage cluster",
         "methods": [
           {
             "id": "src/storage/db.ts::createRepository",
@@ -6167,9 +6195,9 @@
             "exported": true,
             "signature": "createRepository(dbName): DrummerRepository",
             "doc": "",
-            "line": 86,
-            "branches": 56,
-            "hash": "f51339e06cd1"
+            "line": 87,
+            "branches": 63,
+            "hash": "52d1de5367bf"
           }
         ],
         "contractParts": [
@@ -6179,9 +6207,9 @@
             "kind": "export",
             "signature": "createRepository(dbName): DrummerRepository",
             "doc": "",
-            "line": 86,
-            "branches": 56,
-            "hash": "f51339e06cd1"
+            "line": 87,
+            "branches": 63,
+            "hash": "52d1de5367bf"
           },
           {
             "key": "init",
@@ -6189,7 +6217,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.init(): Promise<void>",
             "doc": "",
-            "line": 60,
+            "line": 61,
             "branches": 0,
             "hash": "00c8529b74be"
           },
@@ -6199,7 +6227,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.getSnapshot(): Promise<StoreSnapshot>",
             "doc": "",
-            "line": 61,
+            "line": 62,
             "branches": 0,
             "hash": "327bfdfb7b46"
           },
@@ -6209,7 +6237,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.getAllSongs(): Promise<Song[]>",
             "doc": "",
-            "line": 62,
+            "line": 63,
             "branches": 0,
             "hash": "ba68aa640132"
           },
@@ -6219,7 +6247,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.putSong(song: Song): Promise<void>",
             "doc": "",
-            "line": 63,
+            "line": 64,
             "branches": 0,
             "hash": "f623dc3d1f40"
           },
@@ -6229,7 +6257,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.patchSong(songId: string, patch: SongPatch): Promise<Song | null>",
             "doc": "",
-            "line": 64,
+            "line": 65,
             "branches": 0,
             "hash": "9ada0aa9d92b"
           },
@@ -6239,7 +6267,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.setSongStatus(songId: string, nextStatus: SongStatus): Promise<Song[]>",
             "doc": "",
-            "line": 65,
+            "line": 66,
             "branches": 0,
             "hash": "5b52bff88f40"
           },
@@ -6249,7 +6277,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.deleteSong(songId: string): Promise<void>",
             "doc": "",
-            "line": 66,
+            "line": 67,
             "branches": 0,
             "hash": "04dc9c347d74"
           },
@@ -6259,7 +6287,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.getAllSections(): Promise<Section[]>",
             "doc": "",
-            "line": 67,
+            "line": 68,
             "branches": 0,
             "hash": "fac929cfe5b7"
           },
@@ -6269,7 +6297,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.getSectionsBySong(songId: string): Promise<Section[]>",
             "doc": "",
-            "line": 68,
+            "line": 69,
             "branches": 0,
             "hash": "737d9e4f7f52"
           },
@@ -6279,7 +6307,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.putSection(section: Section): Promise<void>",
             "doc": "",
-            "line": 69,
+            "line": 70,
             "branches": 0,
             "hash": "122b36521d81"
           },
@@ -6289,7 +6317,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.patchSection(sectionId: string, patch: SectionPatch): Promise<Section | null>",
             "doc": "",
-            "line": 70,
+            "line": 71,
             "branches": 0,
             "hash": "faa06cad92ee"
           },
@@ -6299,7 +6327,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.putSections(sections: Section[]): Promise<void>",
             "doc": "",
-            "line": 71,
+            "line": 72,
             "branches": 0,
             "hash": "bf77cb502fd2"
           },
@@ -6309,7 +6337,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.replaceSectionsForSong(songId: string, sections: Section[]): Promise<void>",
             "doc": "",
-            "line": 72,
+            "line": 73,
             "branches": 0,
             "hash": "ae9035351c36"
           },
@@ -6319,7 +6347,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.deleteSection(sectionId: string): Promise<void>",
             "doc": "",
-            "line": 73,
+            "line": 74,
             "branches": 0,
             "hash": "7de08a30d2ed"
           },
@@ -6329,7 +6357,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.getAllFeeders(): Promise<Feeder[]>",
             "doc": "",
-            "line": 74,
+            "line": 75,
             "branches": 0,
             "hash": "d3bd4db4f33f"
           },
@@ -6339,7 +6367,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.putFeeder(feeder: Feeder): Promise<void>",
             "doc": "",
-            "line": 75,
+            "line": 76,
             "branches": 0,
             "hash": "35347632029a"
           },
@@ -6349,7 +6377,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.patchFeeder(feederId: string, patch: FeederPatch): Promise<Feeder | null>",
             "doc": "",
-            "line": 76,
+            "line": 77,
             "branches": 0,
             "hash": "86cbd5b3ccaa"
           },
@@ -6359,7 +6387,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.deleteFeeder(feederId: string): Promise<void>",
             "doc": "",
-            "line": 77,
+            "line": 78,
             "branches": 0,
             "hash": "5050aa4e1d23"
           },
@@ -6369,7 +6397,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.getAllPracticeLogs(): Promise<PracticeLog[]>",
             "doc": "",
-            "line": 78,
+            "line": 79,
             "branches": 0,
             "hash": "49c8903596dc"
           },
@@ -6379,7 +6407,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.putPracticeLog(log: PracticeLog): Promise<void>",
             "doc": "",
-            "line": 79,
+            "line": 80,
             "branches": 0,
             "hash": "29d9caf44c56"
           },
@@ -6389,7 +6417,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.deletePracticeLog(logId: string): Promise<void>",
             "doc": "",
-            "line": 80,
+            "line": 81,
             "branches": 0,
             "hash": "9dcd4cd03c5c"
           },
@@ -6399,7 +6427,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.importBackup(payload: BackupPayload, mode: BackupImportMode): Promise<BackupMergeSummary>",
             "doc": "",
-            "line": 81,
+            "line": 82,
             "branches": 0,
             "hash": "12eca9ea3519"
           },
@@ -6409,7 +6437,7 @@
             "kind": "service-method",
             "signature": "DrummerRepository.reloadStarterSamples(): Promise<StarterRestoreSummary>",
             "doc": "",
-            "line": 82,
+            "line": 83,
             "branches": 0,
             "hash": "a060322b4eb0"
           },
@@ -6419,12 +6447,12 @@
             "kind": "service-method",
             "signature": "DrummerRepository.close(): Promise<void>",
             "doc": "",
-            "line": 83,
+            "line": 84,
             "branches": 0,
             "hash": "6807a8098390"
           }
         ],
-        "totalBranches": 56,
+        "totalBranches": 63,
         "imports": [
           {
             "target": "src/domain/types.ts",
@@ -6469,9 +6497,11 @@
           {
             "target": "src/storage/seedData.ts",
             "symbols": [
+              "FEEDER_CATALOG_VERSION",
               "createStarterSeed"
             ],
             "runtimeSymbols": [
+              "FEEDER_CATALOG_VERSION",
               "createStarterSeed"
             ],
             "typeOnly": false
@@ -6484,7 +6514,7 @@
         "layer": "storage",
         "purpose": "Storage & Media exporting compressImageFile.",
         "purposeSource": "derived",
-        "communityId": 14,
+        "communityId": 18,
         "communityLabel": "src/storage cluster",
         "methods": [
           {
@@ -6553,8 +6583,8 @@
         "layer": "storage",
         "purpose": "Storage & Media exporting createStarterSeed.",
         "purposeSource": "derived",
-        "communityId": 5,
-        "communityLabel": "src/domain cluster",
+        "communityId": 3,
+        "communityLabel": "src/storage cluster",
         "methods": [
           {
             "id": "src/storage/seedData.ts::makeRow",
@@ -6563,9 +6593,20 @@
             "exported": false,
             "signature": "makeRow(hits: Record<number, DrumHit>, length): (DrumHit | null)[]",
             "doc": "",
-            "line": 5,
+            "line": 6,
             "branches": 1,
             "hash": "4d3ff95faf87"
+          },
+          {
+            "id": "src/storage/seedData.ts::makeSticking",
+            "name": "makeSticking",
+            "kind": "function",
+            "exported": false,
+            "signature": "makeSticking(marks: Record<number, StickingMark>, length): (StickingMark | null)[]",
+            "doc": "",
+            "line": 10,
+            "branches": 1,
+            "hash": "d11e58b49442"
           },
           {
             "id": "src/storage/seedData.ts::createStarterSeed",
@@ -6574,9 +6615,9 @@
             "exported": true,
             "signature": "createStarterSeed(): SeedBundle",
             "doc": "",
-            "line": 66,
+            "line": 71,
             "branches": 0,
-            "hash": "900d18525e06"
+            "hash": "31f0523ae12b"
           }
         ],
         "contractParts": [
@@ -6586,12 +6627,12 @@
             "kind": "export",
             "signature": "createStarterSeed(): SeedBundle",
             "doc": "",
-            "line": 66,
+            "line": 71,
             "branches": 0,
-            "hash": "900d18525e06"
+            "hash": "31f0523ae12b"
           }
         ],
-        "totalBranches": 1,
+        "totalBranches": 2,
         "imports": [
           {
             "target": "src/domain/types.ts",
@@ -6600,7 +6641,8 @@
               "DrumPattern",
               "Feeder",
               "Section",
-              "Song"
+              "Song",
+              "StickingMark"
             ],
             "runtimeSymbols": [],
             "typeOnly": true
@@ -7898,6 +7940,7 @@
           "computeRepertoireProgress",
           "groupSectionsBySong",
           "matchWarmUpFeeders",
+          "pickDailyDefaultFeeder",
           "selectPriorityHotspots"
         ],
         "runtimeSymbols": [
@@ -7908,6 +7951,7 @@
           "computeRepertoireProgress",
           "groupSectionsBySong",
           "matchWarmUpFeeders",
+          "pickDailyDefaultFeeder",
           "selectPriorityHotspots"
         ],
         "typeOnly": false
@@ -8237,9 +8281,11 @@
         "target": "src/storage/seedData.ts",
         "relation": "imports",
         "symbols": [
+          "FEEDER_CATALOG_VERSION",
           "createStarterSeed"
         ],
         "runtimeSymbols": [
+          "FEEDER_CATALOG_VERSION",
           "createStarterSeed"
         ],
         "typeOnly": false
@@ -8253,7 +8299,8 @@
           "DrumPattern",
           "Feeder",
           "Section",
-          "Song"
+          "Song",
+          "StickingMark"
         ],
         "runtimeSymbols": [],
         "typeOnly": true
@@ -10501,6 +10548,14 @@
         "crossFile": true
       },
       {
+        "key": "src/components/TodayView.tsx::TodayView=>src/domain/todaySession.ts::pickDailyDefaultFeeder",
+        "sourceFile": "src/components/TodayView.tsx",
+        "sourceSymbol": "TodayView",
+        "targetFile": "src/domain/todaySession.ts",
+        "targetSymbol": "pickDailyDefaultFeeder",
+        "crossFile": true
+      },
+      {
         "key": "src/components/TodayView.tsx::TodayView=>src/domain/todaySession.ts::selectPriorityHotspots",
         "sourceFile": "src/components/TodayView.tsx",
         "sourceSymbol": "TodayView",
@@ -11683,6 +11738,14 @@
         "targetFile": "src/storage/seedData.ts",
         "targetSymbol": "makeRow",
         "crossFile": false
+      },
+      {
+        "key": "src/storage/seedData.ts::createStarterSeed=>src/storage/seedData.ts::makeSticking",
+        "sourceFile": "src/storage/seedData.ts",
+        "sourceSymbol": "createStarterSeed",
+        "targetFile": "src/storage/seedData.ts",
+        "targetSymbol": "makeSticking",
+        "crossFile": false
       }
     ],
     "screens": [
@@ -11867,7 +11930,7 @@
               "waitUntil",
               "toEqual"
             ],
-            "hash": "c7de1142e3e5"
+            "hash": "c10227625bea"
           },
           {
             "id": "e2e/app-shell.spec.ts::::boots cleanly, meets tablet ergonomics, captures screenshots, and reloads offline",
@@ -11925,7 +11988,7 @@
               "waitUntil",
               "toEqual"
             ],
-            "hash": "c4997ae47599"
+            "hash": "c4512b00e560"
           }
         ],
         "stringMentions": [
@@ -11960,7 +12023,7 @@
           "Settings",
           "dialog",
           "2 songs",
-          "6 feeders",
+          "32 feeders",
           "Offline PWA cache ready",
           "dialog button[aria-label=\"Close settings\"]",
           "settings-modal.png",
@@ -12278,8 +12341,9 @@
               "thumbBtn",
               "lightbox",
               "toBeHidden",
-              "feederDialog",
+              "toHaveText",
               "fill",
+              "feederDialog",
               "selectOption",
               "evaluate",
               "window",
@@ -12292,7 +12356,7 @@
               "reloadedStaff",
               "toEqual"
             ],
-            "hash": "cc87392e3a6e"
+            "hash": "c47d5fed0870"
           },
           {
             "id": "e2e/drum-notation.spec.ts::::edits drum grid live, attaches & zooms chart screenshot, creates custom Feeder, and persists across reload",
@@ -12306,6 +12370,10 @@
               },
               {
                 "ruleId": "F5-R2",
+                "role": "default"
+              },
+              {
+                "ruleId": "F5-R3",
                 "role": "default"
               }
             ],
@@ -12352,8 +12420,9 @@
               "thumbBtn",
               "lightbox",
               "toBeHidden",
-              "feederDialog",
+              "toHaveText",
               "fill",
+              "feederDialog",
               "selectOption",
               "evaluate",
               "window",
@@ -12366,7 +12435,7 @@
               "reloadedStaff",
               "toEqual"
             ],
-            "hash": "cde5ebecad70"
+            "hash": "58b66abcb53d"
           }
         ],
         "stringMentions": [
@@ -12419,6 +12488,12 @@
           "Close screenshot lightbox",
           "Feeders",
           "feeders-view",
+          "feeders-result-count",
+          "Showing 32 of 32",
+          "Search feeders",
+          "Purdie",
+          "Showing 2 of 32",
+          "Clear search",
           "New Feeder",
           "Paradiddle Groove Builder",
           "kit",
@@ -13202,13 +13277,18 @@
               "toBeVisible",
               "warmup",
               "getByTestId",
+              "initialWarmup",
+              "textContent",
+              "length",
+              "toBeGreaterThan",
+              "toContainText",
+              "click",
+              "not",
               "toHaveText",
               "getByLabel",
-              "click",
               "toBeChecked",
               "tap",
               "hotspot",
-              "toContainText",
               "cleanBtn",
               "getByText",
               "assertNoHorizontalOverflow",
@@ -13232,7 +13312,7 @@
               "reloadedStats",
               "toEqual"
             ],
-            "hash": "37246c7f03f2"
+            "hash": "b3adb3b3c6f7"
           },
           {
             "id": "e2e/today-runner.spec.ts::::runs weekday session, block timer, inline hotspot ladder, Pad-Only Day, session log, and persists across reload",
@@ -13271,13 +13351,18 @@
               "toBeVisible",
               "warmup",
               "getByTestId",
+              "initialWarmup",
+              "textContent",
+              "length",
+              "toBeGreaterThan",
+              "toContainText",
+              "click",
+              "not",
               "toHaveText",
               "getByLabel",
-              "click",
               "toBeChecked",
               "tap",
               "hotspot",
-              "toContainText",
               "cleanBtn",
               "getByText",
               "assertNoHorizontalOverflow",
@@ -13301,7 +13386,7 @@
               "reloadedStats",
               "toEqual"
             ],
-            "hash": "6c4c84b10458"
+            "hash": "7dc0ad31a477"
           }
         ],
         "stringMentions": [
@@ -13319,12 +13404,11 @@
           "Holiday",
           "today-block-warmup",
           "warmup-selected-name",
-          "Moeller 8th/16th Stamina",
           "drum-staff-svg",
           "compact-metronome-bpm",
-          "124 BPM",
-          "Mark Warm-Up done",
+          "BPM",
           "button",
+          "Mark Warm-Up done",
           "Start Warm-Up timer",
           "Pause Warm-Up timer",
           "today-block-hotspot",
@@ -13619,7 +13703,7 @@
               "queryByRole",
               "not"
             ],
-            "hash": "6791f8bd958d"
+            "hash": "fc3683523779"
           }
         ],
         "stringMentions": [
@@ -13853,6 +13937,7 @@
               "zoomBtn",
               "findByRole",
               "name",
+              "timeout",
               "expect",
               "toBeInTheDocument",
               "waitFor",
@@ -13872,7 +13957,7 @@
               "queryByRole",
               "not"
             ],
-            "hash": "7d19c05734ba"
+            "hash": "cc2e1a1b6eb4"
           },
           {
             "id": "src/components/DrumNotation.test.tsx::3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders::filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
@@ -13880,7 +13965,7 @@
             "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
             "category": "core",
             "ruleTags": [],
-            "line": 275,
+            "line": 277,
             "file": "src/components/DrumNotation.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -13900,15 +13985,18 @@
               "click",
               "within",
               "findByTestId",
-              "surfaceGroup",
               "expect",
+              "getByTestId",
+              "toHaveTextContent",
+              "searchInput",
+              "getByLabelText",
+              "type",
               "getByText",
               "toBeInTheDocument",
+              "surfaceGroup",
               "queryByText",
               "not",
               "dialog",
-              "type",
-              "getByLabelText",
               "selectOptions",
               "bpmInput",
               "clear",
@@ -13935,7 +14023,7 @@
               "delDialog",
               "some"
             ],
-            "hash": "94457ac5ace4"
+            "hash": "e3126135ce5a"
           }
         ],
         "stringMentions": [
@@ -13989,9 +14077,17 @@
           "feeders-crud",
           "Feeders",
           "feeders-view",
+          "feeders-result-count",
+          "Showing 32 of 32",
+          "Search feeders",
+          "Purdie",
+          "Showing 2 of 32",
+          "Half-Time Shuffle (Purdie Feel)",
+          "Clear search",
           "group",
           "Surface filter",
           "Pad",
+          "Showing 12 of 32",
           "Moeller 8th/16th Stamina",
           "Single-Pedal Kick Doubles",
           "All",
@@ -15476,16 +15572,22 @@
               "name",
               "warmupBlock",
               "getByTestId",
-              "expect",
+              "initialFeederName",
               "within",
-              "toHaveTextContent",
+              "textContent",
+              "expect",
+              "length",
+              "toBeGreaterThan",
               "toBeInTheDocument",
+              "toHaveTextContent",
+              "click",
+              "getByRole",
+              "not",
+              "toBe",
               "selectOptions",
               "getByLabelText",
-              "click",
               "reviewBlock",
               "getByText",
-              "getByRole",
               "waitFor",
               "hotspotBlock",
               "cleanBtn",
@@ -15495,7 +15597,6 @@
               "s",
               "id",
               "streak",
-              "toBe",
               "logger",
               "toHaveValue",
               "type",
@@ -15513,7 +15614,7 @@
               "statsStrip",
               "findByText"
             ],
-            "hash": "2cc38b97f08f"
+            "hash": "035af4564059"
           },
           {
             "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
@@ -15526,7 +15627,7 @@
                 "role": "default"
               }
             ],
-            "line": 107,
+            "line": 111,
             "file": "src/components/TodayView.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -15576,7 +15677,7 @@
                 "role": "guard"
               }
             ],
-            "line": 158,
+            "line": 162,
             "file": "src/components/TodayView.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -15621,15 +15722,13 @@
           "heading",
           "today-block-warmup",
           "warmup-selected-name",
-          "Moeller 8th/16th Stamina",
           "drum-staff-svg",
           "compact-metronome-bpm",
-          "124 BPM",
+          "button",
           "Select warm-up feeder",
           "feeder-crash-ride-drive",
           "132 BPM",
           "today-spaced-review",
-          "button",
           "Good",
           "today-block-hotspot",
           "108 BPM",
@@ -18171,12 +18270,14 @@
               "computePracticeStats",
               "computeRepertoireProgress",
               "matchWarmUpFeeders",
+              "pickDailyDefaultFeeder",
               "selectPriorityHotspots"
             ],
             "runtimeSymbols": [
               "computePracticeStats",
               "computeRepertoireProgress",
               "matchWarmUpFeeders",
+              "pickDailyDefaultFeeder",
               "selectPriorityHotspots"
             ],
             "typeOnly": false
@@ -18189,7 +18290,7 @@
             "title": "matches feeders sharing >= 1 hotspot tag case-insensitively and sorts pad feeders first",
             "category": "core",
             "ruleTags": [],
-            "line": 72,
+            "line": 73,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18218,7 +18319,7 @@
             "title": "falls back to all section tags when hotspots have no tags",
             "category": "core",
             "ruleTags": [],
-            "line": 84,
+            "line": 85,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18247,7 +18348,7 @@
             "title": "prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
             "category": "core",
             "ruleTags": [],
-            "line": 95,
+            "line": 96,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18273,6 +18374,50 @@
             "hash": "77081ba480d1"
           },
           {
+            "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+            "suite": "todaySession domain logic > matchWarmUpFeeders",
+            "title": "ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+            "category": "edge",
+            "ruleTags": [
+              {
+                "ruleId": "F3-R1",
+                "role": "guard"
+              }
+            ],
+            "line": 112,
+            "file": "src/domain/todaySession.test.ts",
+            "layer": "test-unit",
+            "calledIdentifiers": [
+              "richFeeders",
+              "Feeder",
+              "feeders",
+              "makeFeeder",
+              "id",
+              "name",
+              "surface",
+              "tags",
+              "sections",
+              "Section",
+              "makeSection",
+              "isHotspot",
+              "normal",
+              "matchWarmUpFeeders",
+              "expect",
+              "toBe",
+              "padDay",
+              "pickA1",
+              "pickDailyDefaultFeeder",
+              "pickA2",
+              "distinctIds",
+              "Set",
+              "map",
+              "d",
+              "size",
+              "toBeGreaterThan"
+            ],
+            "hash": "6fe96d40f436"
+          },
+          {
             "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::sets isFallback=true and returns all feeders pad-first when zero tags match",
             "suite": "todaySession domain logic > matchWarmUpFeeders",
             "title": "sets isFallback=true and returns all feeders pad-first when zero tags match",
@@ -18283,7 +18428,7 @@
                 "role": "guard"
               }
             ],
-            "line": 111,
+            "line": 148,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18312,7 +18457,7 @@
             "title": "selects hotspots sorted by lowest bestCleanBpm/targetBpm ratio first with order tie-break",
             "category": "edge",
             "ruleTags": [],
-            "line": 128,
+            "line": 165,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18340,7 +18485,7 @@
             "title": "falls back to all sections sorted by lowest ratio when no sections are flagged as hotspots",
             "category": "core",
             "ruleTags": [],
-            "line": 140,
+            "line": 177,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18373,7 +18518,7 @@
                 "role": "guard"
               }
             ],
-            "line": 153,
+            "line": 190,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18408,7 +18553,7 @@
                 "role": "guard"
               }
             ],
-            "line": 170,
+            "line": 207,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18433,7 +18578,7 @@
             "title": "breaks streak on a missing day and counts only logs within last 7 days",
             "category": "fault",
             "ruleTags": [],
-            "line": 180,
+            "line": 217,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18465,7 +18610,7 @@
                 "role": "guard"
               }
             ],
-            "line": 194,
+            "line": 231,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18490,7 +18635,7 @@
             "title": "counts mastered (status=mastered or L5), status buckets, goal percent, and ordered summaries",
             "category": "core",
             "ruleTags": [],
-            "line": 206,
+            "line": 243,
             "file": "src/domain/todaySession.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18566,6 +18711,12 @@
           "Intro",
           "prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
           "Breakdown",
+          "f-kit-double-match",
+          "Heavy Breakdown",
+          "2026-04-01",
+          "2026-04-02",
+          "2026-04-03",
+          "2026-04-04",
           "sets isFallback=true and returns all feeders pad-first when zero tags match",
           "Solo",
           "Double Bass",
@@ -18774,9 +18925,9 @@
         ],
         "tests": [
           {
-            "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+            "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
             "suite": "IndexedDB Persistence & Starter Seed",
-            "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+            "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
             "category": "core",
             "ruleTags": [],
             "line": 21,
@@ -18823,7 +18974,7 @@
               "f",
               "surface"
             ],
-            "hash": "5ca0d2a76030"
+            "hash": "c0381267c161"
           },
           {
             "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::does not duplicate seeded records when initialized more than once",
@@ -18903,7 +19054,69 @@
               "songId",
               "f"
             ],
-            "hash": "a37ec605dfc1"
+            "hash": "d80a3caa02ae"
+          },
+          {
+            "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+            "suite": "IndexedDB Persistence & Starter Seed",
+            "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+            "category": "edge",
+            "ruleTags": [
+              {
+                "ruleId": "F5-R3",
+                "role": "guard"
+              }
+            ],
+            "line": 101,
+            "file": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "calledIdentifiers": [
+              "dbName",
+              "Math",
+              "random",
+              "toString",
+              "slice",
+              "openDB",
+              "legacyDb",
+              "upgrade",
+              "db",
+              "createObjectStore",
+              "keyPath",
+              "sec",
+              "createIndex",
+              "logs",
+              "put",
+              "key",
+              "value",
+              "id",
+              "name",
+              "surface",
+              "tags",
+              "defaultBpm",
+              "notes",
+              "updatedAt",
+              "close",
+              "first",
+              "createRepository",
+              "openRepos",
+              "push",
+              "init",
+              "synced",
+              "getSnapshot",
+              "expect",
+              "feeders",
+              "toHaveLength",
+              "songs",
+              "edited",
+              "find",
+              "f",
+              "toBe",
+              "deleteFeeder",
+              "second",
+              "afterDelete",
+              "some"
+            ],
+            "hash": "90fdbdafebb0"
           },
           {
             "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
@@ -18911,7 +19124,7 @@
             "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
             "category": "core",
             "ruleTags": [],
-            "line": 100,
+            "line": 151,
             "file": "src/storage/db.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -18948,7 +19161,7 @@
             "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
             "category": "core",
             "ruleTags": [],
-            "line": 128,
+            "line": 179,
             "file": "src/storage/db.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -19006,7 +19219,7 @@
             "title": "merges concurrent patchSection writes transactionally without lost updates",
             "category": "edge",
             "ruleTags": [],
-            "line": 196,
+            "line": 247,
             "file": "src/storage/db.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -19038,7 +19251,7 @@
             "title": "merges concurrent patchFeeder writes transactionally without lost updates",
             "category": "edge",
             "ruleTags": [],
-            "line": 219,
+            "line": 270,
             "file": "src/storage/db.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -19068,7 +19281,7 @@
             "title": "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
             "category": "edge",
             "ruleTags": [],
-            "line": 237,
+            "line": 288,
             "file": "src/storage/db.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -19118,7 +19331,7 @@
                 "role": "guard"
               }
             ],
-            "line": 277,
+            "line": 328,
             "file": "src/storage/db.test.ts",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -19167,14 +19380,14 @@
               "reloadStarterSamples",
               "feedersAdded"
             ],
-            "hash": "b9ca079e5107"
+            "hash": "a269e15191cb"
           }
         ],
         "stringMentions": [
           "vitest",
           "../domain/backup",
           "./db",
-          "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+          "seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
           "first-launch",
           "Holiday",
           "Green Day",
@@ -19186,6 +19399,24 @@
           "kit",
           "does not duplicate seeded records when initialized more than once",
           "preserves user deletions across reloads without re-seeding starter items",
+          "idb",
+          "songs",
+          "sections",
+          "by-songId",
+          "songId",
+          "feeders",
+          "practiceLogs",
+          "by-date",
+          "date",
+          "meta",
+          "key",
+          "starterSeeded",
+          "feeder-moeller-stamina",
+          "My Edited Moeller Drill",
+          "16th Stamina",
+          "Custom edited note",
+          "2026-06-01T00:00:00.000Z",
+          "feeder-pad-paradiddle-flow",
           "song-locked-out-of-heaven",
           "song-holiday",
           "review",
@@ -19197,7 +19428,6 @@
           "2026-03-01T00:00:00.000Z",
           "sec-e2",
           "Chorus",
-          "16th Stamina",
           "sec-e1",
           "Intro",
           "merges concurrent patchSection writes transactionally without lost updates",
@@ -19207,7 +19437,6 @@
           "Ghost Notes",
           "merges concurrent patchFeeder writes transactionally without lost updates",
           "patch-feeder-concurrent",
-          "feeder-moeller-stamina",
           "Moeller Stamina Pro",
           "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
           "patch-song-concurrent",
@@ -19436,6 +19665,143 @@
         ]
       },
       {
+        "file": "src/storage/seedData.test.ts",
+        "layer": "test-unit",
+        "name": "seedData.test.ts",
+        "imports": [
+          {
+            "target": "src/storage/seedData.ts",
+            "symbols": [
+              "createStarterSeed"
+            ],
+            "runtimeSymbols": [
+              "createStarterSeed"
+            ],
+            "typeOnly": false
+          },
+          {
+            "target": "src/domain/songStudio.ts",
+            "symbols": [
+              "BUILT_IN_TECHNIQUE_TAGS"
+            ],
+            "runtimeSymbols": [
+              "BUILT_IN_TECHNIQUE_TAGS"
+            ],
+            "typeOnly": false
+          },
+          {
+            "target": "src/domain/drumNotation.ts",
+            "symbols": [
+              "buildDrumStaffLayout",
+              "getTotalSteps"
+            ],
+            "runtimeSymbols": [
+              "buildDrumStaffLayout",
+              "getTotalSteps"
+            ],
+            "typeOnly": false
+          },
+          {
+            "target": "src/domain/backup.ts",
+            "symbols": [
+              "createBackupPayload",
+              "parseAndValidateBackup"
+            ],
+            "runtimeSymbols": [
+              "createBackupPayload",
+              "parseAndValidateBackup"
+            ],
+            "typeOnly": false
+          }
+        ],
+        "tests": [
+          {
+            "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+            "suite": "Starter Feeder Catalog (#23)",
+            "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+            "category": "core",
+            "ruleTags": [
+              {
+                "ruleId": "F5-R3",
+                "role": "default"
+              }
+            ],
+            "line": 9,
+            "file": "src/storage/seedData.test.ts",
+            "layer": "test-unit",
+            "calledIdentifiers": [
+              "seed",
+              "createStarterSeed",
+              "expect",
+              "feeders",
+              "toHaveLength",
+              "padCount",
+              "filter",
+              "f",
+              "surface",
+              "length",
+              "kitCount",
+              "toBe",
+              "ids",
+              "Set",
+              "map",
+              "id",
+              "size",
+              "builtInSet",
+              "BUILT_IN_TECHNIQUE_TAGS",
+              "feeder",
+              "name",
+              "trim",
+              "toBeGreaterThan",
+              "defaultBpm",
+              "toBeGreaterThanOrEqual",
+              "toBeLessThanOrEqual",
+              "tags",
+              "tag",
+              "has",
+              "pattern",
+              "toBeDefined",
+              "expectedSteps",
+              "getTotalSteps",
+              "bars",
+              "subdivision",
+              "voice",
+              "row",
+              "Object",
+              "entries",
+              "rows",
+              "sticking",
+              "layout",
+              "buildDrumStaffLayout",
+              "noteheads",
+              "matching",
+              "includes",
+              "payload",
+              "createBackupPayload",
+              "songs",
+              "sections",
+              "practiceLogs",
+              "validated",
+              "parseAndValidateBackup",
+              "JSON",
+              "stringify",
+              "ok"
+            ],
+            "hash": "9f53fe602671"
+          }
+        ],
+        "stringMentions": [
+          "vitest",
+          "./seedData",
+          "../domain/songStudio",
+          "../domain/drumNotation",
+          "../domain/backup",
+          "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "pad",
+          "kit"
+        ]
+      },
+      {
         "file": "src/test/setup.ts",
         "layer": "test-unit",
         "name": "setup.ts",
@@ -19537,7 +19903,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -19729,14 +20095,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -19891,14 +20257,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         }
@@ -19988,7 +20354,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -20175,7 +20541,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -20316,14 +20682,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -20538,7 +20904,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -20635,14 +21001,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -20755,7 +21121,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -20852,14 +21218,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -20972,7 +21338,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -21159,7 +21525,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -21256,14 +21622,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -21376,7 +21742,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         }
@@ -21466,7 +21832,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -21579,7 +21945,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -21886,7 +22252,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -21983,14 +22349,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -22103,7 +22469,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -22405,7 +22771,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -22502,14 +22868,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -22622,7 +22988,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -22786,7 +23152,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -22973,7 +23339,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -23160,7 +23526,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -23347,7 +23713,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -23520,14 +23886,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -23640,7 +24006,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -23821,12 +24187,12 @@
           "symbols": [
             "createBackupPayload"
           ],
-          "testCount": 9,
+          "testCount": 10,
           "tests": [
             {
-              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "suite": "IndexedDB Persistence & Starter Seed",
-              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "category": "core",
               "line": 21
             },
@@ -23845,46 +24211,72 @@
               "line": 74
             },
             {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "category": "edge",
+              "line": 101
+            },
+            {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "category": "core",
-              "line": 100
+              "line": 151
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::supports batch putSections for chapter import/reordering and cascades deleteSong",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
               "category": "core",
-              "line": 128
+              "line": 179
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSection writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSection writes transactionally without lost updates",
               "category": "edge",
-              "line": 196
+              "line": 247
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchFeeder writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchFeeder writes transactionally without lost updates",
               "category": "edge",
-              "line": 219
+              "line": 270
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "category": "edge",
-              "line": 237
+              "line": 288
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "category": "core",
-              "line": 277
+              "line": 328
+            }
+          ]
+        },
+        {
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "symbols": [
+            "createBackupPayload",
+            "parseAndValidateBackup"
+          ],
+          "testCount": 1,
+          "tests": [
+            {
+              "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "suite": "Starter Feeder Catalog (#23)",
+              "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "category": "core",
+              "line": 9
             }
           ]
         },
@@ -23972,7 +24364,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -24069,14 +24461,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -24227,6 +24619,25 @@
           ]
         },
         {
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "symbols": [
+            "buildDrumStaffLayout",
+            "getTotalSteps"
+          ],
+          "testCount": 1,
+          "tests": [
+            {
+              "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "suite": "Starter Feeder Catalog (#23)",
+              "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "category": "core",
+              "line": 9
+            }
+          ]
+        },
+        {
           "testFile": "src/App.test.tsx",
           "layer": "test-unit",
           "relation": "behavioral-ui",
@@ -24310,7 +24721,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -24407,14 +24818,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -24648,7 +25059,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -24789,14 +25200,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -24887,14 +25298,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -25133,7 +25544,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -25218,84 +25629,91 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 11,
+          "testCount": 12,
           "tests": [
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::matches feeders sharing >= 1 hotspot tag case-insensitively and sorts pad feeders first",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "matches feeders sharing >= 1 hotspot tag case-insensitively and sorts pad feeders first",
               "category": "core",
-              "line": 72
+              "line": 73
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::falls back to all section tags when hotspots have no tags",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "falls back to all section tags when hotspots have no tags",
               "category": "core",
-              "line": 84
+              "line": 85
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
               "category": "core",
-              "line": 95
+              "line": 96
+            },
+            {
+              "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+              "suite": "todaySession domain logic > matchWarmUpFeeders",
+              "title": "ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+              "category": "edge",
+              "line": 112
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::sets isFallback=true and returns all feeders pad-first when zero tags match",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "sets isFallback=true and returns all feeders pad-first when zero tags match",
               "category": "edge",
-              "line": 111
+              "line": 148
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > selectPriorityHotspots::selects hotspots sorted by lowest bestCleanBpm/targetBpm ratio first with order tie-break",
               "suite": "todaySession domain logic > selectPriorityHotspots",
               "title": "selects hotspots sorted by lowest bestCleanBpm/targetBpm ratio first with order tie-break",
               "category": "edge",
-              "line": 128
+              "line": 165
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > selectPriorityHotspots::falls back to all sections sorted by lowest ratio when no sections are flagged as hotspots",
               "suite": "todaySession domain logic > selectPriorityHotspots",
               "title": "falls back to all sections sorted by lowest ratio when no sections are flagged as hotspots",
               "category": "core",
-              "line": 140
+              "line": 177
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::computes consecutive streak ending today, collapsing multiple logs on the same date",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "computes consecutive streak ending today, collapsing multiple logs on the same date",
               "category": "core",
-              "line": 153
+              "line": 190
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::keeps streak alive when yesterday is logged even if today is not yet logged",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "keeps streak alive when yesterday is logged even if today is not yet logged",
               "category": "core",
-              "line": 170
+              "line": 207
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::breaks streak on a missing day and counts only logs within last 7 days",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "breaks streak on a missing day and counts only logs within last 7 days",
               "category": "fault",
-              "line": 180
+              "line": 217
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::handles DST/month boundaries safely via addDaysToDateKey",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "handles DST/month boundaries safely via addDaysToDateKey",
               "category": "edge",
-              "line": 194
+              "line": 231
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computeRepertoireProgress::counts mastered (status=mastered or L5), status buckets, goal percent, and ordered summaries",
               "suite": "todaySession domain logic > computeRepertoireProgress",
               "title": "counts mastered (status=mastered or L5), status buckets, goal percent, and ordered summaries",
               "category": "core",
-              "line": 206
+              "line": 243
             }
           ]
         }
@@ -25496,6 +25914,24 @@
           ]
         },
         {
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "symbols": [
+            "BUILT_IN_TECHNIQUE_TAGS"
+          ],
+          "testCount": 1,
+          "tests": [
+            {
+              "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "suite": "Starter Feeder Catalog (#23)",
+              "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "category": "core",
+              "line": 9
+            }
+          ]
+        },
+        {
           "testFile": "src/App.test.tsx",
           "layer": "test-unit",
           "relation": "behavioral-ui",
@@ -25579,7 +26015,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -25692,14 +26128,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -25842,12 +26278,12 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 9,
+          "testCount": 10,
           "tests": [
             {
-              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "suite": "IndexedDB Persistence & Starter Seed",
-              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "category": "core",
               "line": 21
             },
@@ -25866,46 +26302,53 @@
               "line": 74
             },
             {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "category": "edge",
+              "line": 101
+            },
+            {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "category": "core",
-              "line": 100
+              "line": 151
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::supports batch putSections for chapter import/reordering and cascades deleteSong",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
               "category": "core",
-              "line": 128
+              "line": 179
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSection writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSection writes transactionally without lost updates",
               "category": "edge",
-              "line": 196
+              "line": 247
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchFeeder writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchFeeder writes transactionally without lost updates",
               "category": "edge",
-              "line": 219
+              "line": 270
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "category": "edge",
-              "line": 237
+              "line": 288
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "category": "core",
-              "line": 277
+              "line": 328
             }
           ]
         }
@@ -26062,7 +26505,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -26302,7 +26745,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -26413,86 +26856,94 @@
             "computePracticeStats",
             "computeRepertoireProgress",
             "matchWarmUpFeeders",
+            "pickDailyDefaultFeeder",
             "selectPriorityHotspots"
           ],
-          "testCount": 11,
+          "testCount": 12,
           "tests": [
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::matches feeders sharing >= 1 hotspot tag case-insensitively and sorts pad feeders first",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "matches feeders sharing >= 1 hotspot tag case-insensitively and sorts pad feeders first",
               "category": "core",
-              "line": 72
+              "line": 73
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::falls back to all section tags when hotspots have no tags",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "falls back to all section tags when hotspots have no tags",
               "category": "core",
-              "line": 84
+              "line": 85
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
               "category": "core",
-              "line": 95
+              "line": 96
+            },
+            {
+              "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+              "suite": "todaySession domain logic > matchWarmUpFeeders",
+              "title": "ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+              "category": "edge",
+              "line": 112
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::sets isFallback=true and returns all feeders pad-first when zero tags match",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "sets isFallback=true and returns all feeders pad-first when zero tags match",
               "category": "edge",
-              "line": 111
+              "line": 148
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > selectPriorityHotspots::selects hotspots sorted by lowest bestCleanBpm/targetBpm ratio first with order tie-break",
               "suite": "todaySession domain logic > selectPriorityHotspots",
               "title": "selects hotspots sorted by lowest bestCleanBpm/targetBpm ratio first with order tie-break",
               "category": "edge",
-              "line": 128
+              "line": 165
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > selectPriorityHotspots::falls back to all sections sorted by lowest ratio when no sections are flagged as hotspots",
               "suite": "todaySession domain logic > selectPriorityHotspots",
               "title": "falls back to all sections sorted by lowest ratio when no sections are flagged as hotspots",
               "category": "core",
-              "line": 140
+              "line": 177
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::computes consecutive streak ending today, collapsing multiple logs on the same date",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "computes consecutive streak ending today, collapsing multiple logs on the same date",
               "category": "core",
-              "line": 153
+              "line": 190
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::keeps streak alive when yesterday is logged even if today is not yet logged",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "keeps streak alive when yesterday is logged even if today is not yet logged",
               "category": "core",
-              "line": 170
+              "line": 207
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::breaks streak on a missing day and counts only logs within last 7 days",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "breaks streak on a missing day and counts only logs within last 7 days",
               "category": "fault",
-              "line": 180
+              "line": 217
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::handles DST/month boundaries safely via addDaysToDateKey",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "handles DST/month boundaries safely via addDaysToDateKey",
               "category": "edge",
-              "line": 194
+              "line": 231
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computeRepertoireProgress::counts mastered (status=mastered or L5), status buckets, goal percent, and ordered summaries",
               "suite": "todaySession domain logic > computeRepertoireProgress",
               "title": "counts mastered (status=mastered or L5), status buckets, goal percent, and ordered summaries",
               "category": "core",
-              "line": 206
+              "line": 243
             }
           ]
         },
@@ -26580,7 +27031,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -26677,14 +27128,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -27075,84 +27526,91 @@
             "Section",
             "Song"
           ],
-          "testCount": 11,
+          "testCount": 12,
           "tests": [
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::matches feeders sharing >= 1 hotspot tag case-insensitively and sorts pad feeders first",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "matches feeders sharing >= 1 hotspot tag case-insensitively and sorts pad feeders first",
               "category": "core",
-              "line": 72
+              "line": 73
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::falls back to all section tags when hotspots have no tags",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "falls back to all section tags when hotspots have no tags",
               "category": "core",
-              "line": 84
+              "line": 85
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
               "category": "core",
-              "line": 95
+              "line": 96
+            },
+            {
+              "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+              "suite": "todaySession domain logic > matchWarmUpFeeders",
+              "title": "ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+              "category": "edge",
+              "line": 112
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::sets isFallback=true and returns all feeders pad-first when zero tags match",
               "suite": "todaySession domain logic > matchWarmUpFeeders",
               "title": "sets isFallback=true and returns all feeders pad-first when zero tags match",
               "category": "edge",
-              "line": 111
+              "line": 148
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > selectPriorityHotspots::selects hotspots sorted by lowest bestCleanBpm/targetBpm ratio first with order tie-break",
               "suite": "todaySession domain logic > selectPriorityHotspots",
               "title": "selects hotspots sorted by lowest bestCleanBpm/targetBpm ratio first with order tie-break",
               "category": "edge",
-              "line": 128
+              "line": 165
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > selectPriorityHotspots::falls back to all sections sorted by lowest ratio when no sections are flagged as hotspots",
               "suite": "todaySession domain logic > selectPriorityHotspots",
               "title": "falls back to all sections sorted by lowest ratio when no sections are flagged as hotspots",
               "category": "core",
-              "line": 140
+              "line": 177
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::computes consecutive streak ending today, collapsing multiple logs on the same date",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "computes consecutive streak ending today, collapsing multiple logs on the same date",
               "category": "core",
-              "line": 153
+              "line": 190
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::keeps streak alive when yesterday is logged even if today is not yet logged",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "keeps streak alive when yesterday is logged even if today is not yet logged",
               "category": "core",
-              "line": 170
+              "line": 207
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::breaks streak on a missing day and counts only logs within last 7 days",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "breaks streak on a missing day and counts only logs within last 7 days",
               "category": "fault",
-              "line": 180
+              "line": 217
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::handles DST/month boundaries safely via addDaysToDateKey",
               "suite": "todaySession domain logic > computePracticeStats",
               "title": "handles DST/month boundaries safely via addDaysToDateKey",
               "category": "edge",
-              "line": 194
+              "line": 231
             },
             {
               "id": "src/domain/todaySession.test.ts::todaySession domain logic > computeRepertoireProgress::counts mastered (status=mastered or L5), status buckets, goal percent, and ordered summaries",
               "suite": "todaySession domain logic > computeRepertoireProgress",
               "title": "counts mastered (status=mastered or L5), status buckets, goal percent, and ordered summaries",
               "category": "core",
-              "line": 206
+              "line": 243
             }
           ]
         },
@@ -27240,7 +27698,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -27353,14 +27811,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -27501,12 +27959,12 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 9,
+          "testCount": 10,
           "tests": [
             {
-              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "suite": "IndexedDB Persistence & Starter Seed",
-              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "category": "core",
               "line": 21
             },
@@ -27525,46 +27983,69 @@
               "line": 74
             },
             {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "category": "edge",
+              "line": 101
+            },
+            {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "category": "core",
-              "line": 100
+              "line": 151
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::supports batch putSections for chapter import/reordering and cascades deleteSong",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
               "category": "core",
-              "line": 128
+              "line": 179
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSection writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSection writes transactionally without lost updates",
               "category": "edge",
-              "line": 196
+              "line": 247
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchFeeder writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchFeeder writes transactionally without lost updates",
               "category": "edge",
-              "line": 219
+              "line": 270
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "category": "edge",
-              "line": 237
+              "line": 288
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "category": "core",
-              "line": 277
+              "line": 328
+            }
+          ]
+        },
+        {
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "transitive",
+          "symbols": [],
+          "testCount": 1,
+          "tests": [
+            {
+              "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "suite": "Starter Feeder Catalog (#23)",
+              "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "category": "core",
+              "line": 9
             }
           ]
         }
@@ -27673,14 +28154,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -27793,7 +28274,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -28005,7 +28486,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -28202,14 +28683,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -28221,12 +28702,12 @@
             "createRepository",
             "DrummerRepository"
           ],
-          "testCount": 9,
+          "testCount": 10,
           "tests": [
             {
-              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "suite": "IndexedDB Persistence & Starter Seed",
-              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "category": "core",
               "line": 21
             },
@@ -28245,46 +28726,53 @@
               "line": 74
             },
             {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "category": "edge",
+              "line": 101
+            },
+            {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "category": "core",
-              "line": 100
+              "line": 151
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::supports batch putSections for chapter import/reordering and cascades deleteSong",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
               "category": "core",
-              "line": 128
+              "line": 179
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSection writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSection writes transactionally without lost updates",
               "category": "edge",
-              "line": 196
+              "line": 247
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchFeeder writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchFeeder writes transactionally without lost updates",
               "category": "edge",
-              "line": 219
+              "line": 270
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "category": "edge",
-              "line": 237
+              "line": 288
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "category": "core",
-              "line": 277
+              "line": 328
             }
           ]
         },
@@ -28461,7 +28949,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -28611,6 +29099,24 @@
           ]
         },
         {
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "symbols": [
+            "createStarterSeed"
+          ],
+          "testCount": 1,
+          "tests": [
+            {
+              "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "suite": "Starter Feeder Catalog (#23)",
+              "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+              "category": "core",
+              "line": 9
+            }
+          ]
+        },
+        {
           "testFile": "src/App.test.tsx",
           "layer": "test-unit",
           "relation": "behavioral-ui",
@@ -28694,7 +29200,7 @@
               "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
               "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
               "category": "core",
-              "line": 275
+              "line": 277
             }
           ]
         },
@@ -28807,14 +29313,14 @@
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
               "category": "edge",
-              "line": 107
+              "line": 111
             },
             {
               "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
               "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
               "category": "edge",
-              "line": 158
+              "line": 162
             }
           ]
         },
@@ -28913,12 +29419,12 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 9,
+          "testCount": 10,
           "tests": [
             {
-              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "suite": "IndexedDB Persistence & Starter Seed",
-              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+              "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
               "category": "core",
               "line": 21
             },
@@ -28937,46 +29443,53 @@
               "line": 74
             },
             {
+              "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "suite": "IndexedDB Persistence & Starter Seed",
+              "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+              "category": "edge",
+              "line": 101
+            },
+            {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
               "category": "core",
-              "line": 100
+              "line": 151
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::supports batch putSections for chapter import/reordering and cascades deleteSong",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
               "category": "core",
-              "line": 128
+              "line": 179
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSection writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSection writes transactionally without lost updates",
               "category": "edge",
-              "line": 196
+              "line": 247
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchFeeder writes transactionally without lost updates",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchFeeder writes transactionally without lost updates",
               "category": "edge",
-              "line": 219
+              "line": 270
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
               "category": "edge",
-              "line": 237
+              "line": 288
             },
             {
               "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "suite": "IndexedDB Persistence & Starter Seed",
               "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
               "category": "core",
-              "line": 277
+              "line": 328
             }
           ]
         }
@@ -29082,7 +29595,7 @@
           "category": "core",
           "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
           "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
-          "line": 275
+          "line": 277
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI::starts and stops Web Audio lookahead metronome with beat flasher, subdivisions, Tap Tempo, and clean master-gain stop",
@@ -29262,7 +29775,7 @@
           "category": "edge",
           "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
           "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
-          "line": 107
+          "line": 111
         },
         {
           "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
@@ -29272,7 +29785,7 @@
           "category": "edge",
           "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
           "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
-          "line": 158
+          "line": 162
         }
       ],
       "src/App.tsx::repository": [
@@ -29374,7 +29887,7 @@
           "category": "core",
           "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
           "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
-          "line": 275
+          "line": 277
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI::starts and stops Web Audio lookahead metronome with beat flasher, subdivisions, Tap Tempo, and clean master-gain stop",
@@ -29554,7 +30067,7 @@
           "category": "edge",
           "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
           "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
-          "line": 107
+          "line": 111
         },
         {
           "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
@@ -29564,7 +30077,7 @@
           "category": "edge",
           "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
           "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
-          "line": 158
+          "line": 162
         }
       ],
       "src/storage/db.ts::getSectionsBySong": [
@@ -29656,7 +30169,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
-          "line": 128
+          "line": 179
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSection writes transactionally without lost updates",
@@ -29666,7 +30179,7 @@
           "category": "edge",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "merges concurrent patchSection writes transactionally without lost updates",
-          "line": 196
+          "line": 247
         }
       ],
       "src/storage/db.ts::getAllFeeders": [
@@ -29678,7 +30191,7 @@
           "category": "core",
           "suite": "3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders",
           "title": "filters Feeders by surface/tag, creates a custom Feeder with a custom tag & groove, edits it, and deletes it",
-          "line": 275
+          "line": 277
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchFeeder writes transactionally without lost updates",
@@ -29688,7 +30201,7 @@
           "category": "edge",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "merges concurrent patchFeeder writes transactionally without lost updates",
-          "line": 219
+          "line": 270
         }
       ],
       "src/storage/db.ts::init": [
@@ -29750,16 +30263,16 @@
           "category": "edge",
           "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
           "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
-          "line": 158
+          "line": 162
         },
         {
-          "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+          "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
           "testFile": "src/storage/db.test.ts",
           "layer": "test-unit",
           "relation": "direct",
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
-          "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+          "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
           "line": 21
         },
         {
@@ -29783,6 +30296,16 @@
           "line": 74
         },
         {
+          "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "testFile": "src/storage/db.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "edge",
+          "suite": "IndexedDB Persistence & Starter Seed",
+          "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "line": 101
+        },
+        {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
           "testFile": "src/storage/db.test.ts",
           "layer": "test-unit",
@@ -29790,7 +30313,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
-          "line": 100
+          "line": 151
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::supports batch putSections for chapter import/reordering and cascades deleteSong",
@@ -29800,7 +30323,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
-          "line": 128
+          "line": 179
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSection writes transactionally without lost updates",
@@ -29810,7 +30333,7 @@
           "category": "edge",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "merges concurrent patchSection writes transactionally without lost updates",
-          "line": 196
+          "line": 247
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchFeeder writes transactionally without lost updates",
@@ -29820,7 +30343,7 @@
           "category": "edge",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "merges concurrent patchFeeder writes transactionally without lost updates",
-          "line": 219
+          "line": 270
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
@@ -29830,7 +30353,7 @@
           "category": "edge",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
-          "line": 237
+          "line": 288
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
@@ -29840,7 +30363,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
-          "line": 277
+          "line": 328
         }
       ],
       "src/storage/db.ts::patchSong": [
@@ -29862,7 +30385,7 @@
           "category": "edge",
           "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
           "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
-          "line": 158
+          "line": 162
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
@@ -29872,7 +30395,7 @@
           "category": "edge",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
-          "line": 237
+          "line": 288
         }
       ],
       "src/domain/backup.ts::createBackupPayload": [
@@ -29934,7 +30457,17 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
-          "line": 277
+          "line": 328
+        },
+        {
+          "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Starter Feeder Catalog (#23)",
+          "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "line": 9
         }
       ],
       "src/storage/db.ts::getSnapshot": [
@@ -29979,13 +30512,13 @@
           "line": 155
         },
         {
-          "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+          "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
           "testFile": "src/storage/db.test.ts",
           "layer": "test-unit",
           "relation": "direct",
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
-          "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 6 Pad/Kit feeders on first launch",
+          "title": "seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch",
           "line": 21
         },
         {
@@ -30009,6 +30542,16 @@
           "line": 74
         },
         {
+          "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "testFile": "src/storage/db.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "edge",
+          "suite": "IndexedDB Persistence & Starter Seed",
+          "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "line": 101
+        },
+        {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
           "testFile": "src/storage/db.test.ts",
           "layer": "test-unit",
@@ -30016,7 +30559,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
-          "line": 100
+          "line": 151
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::supports batch putSections for chapter import/reordering and cascades deleteSong",
@@ -30026,7 +30569,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
-          "line": 128
+          "line": 179
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
@@ -30036,7 +30579,7 @@
           "category": "edge",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement",
-          "line": 237
+          "line": 288
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
@@ -30046,7 +30589,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
-          "line": 277
+          "line": 328
         }
       ],
       "src/storage/db.ts::getAllSongs": [
@@ -30078,7 +30621,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
-          "line": 277
+          "line": 328
         }
       ],
       "src/storage/db.ts::putSong": [
@@ -30100,7 +30643,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
-          "line": 128
+          "line": 179
         }
       ],
       "src/storage/db.ts::getAllSections": [
@@ -30157,6 +30700,16 @@
           "line": 74
         },
         {
+          "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "testFile": "src/storage/db.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "edge",
+          "suite": "IndexedDB Persistence & Starter Seed",
+          "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "line": 101
+        },
+        {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
           "testFile": "src/storage/db.test.ts",
           "layer": "test-unit",
@@ -30164,7 +30717,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
-          "line": 100
+          "line": 151
         }
       ],
       "src/storage/db.ts::patchSection": [
@@ -30196,7 +30749,7 @@
           "category": "edge",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "merges concurrent patchSection writes transactionally without lost updates",
-          "line": 196
+          "line": 247
         }
       ],
       "src/domain/practiceEngine.ts::toLocalDateKey": [
@@ -30322,7 +30875,7 @@
           "category": "edge",
           "suite": "Today Session Runner & Repertoire Progress Behavioral UI",
           "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
-          "line": 107
+          "line": 111
         }
       ],
       "src/domain/backup.ts::parseAndValidateBackup": [
@@ -30345,6 +30898,16 @@
           "suite": "Pure Domain: Backup Validation, Smart Merge & Starter Restore",
           "title": "rejects malformed JSON, unsupported schemaVersion, missing arrays, and unsafe SVG data URLs",
           "line": 95
+        },
+        {
+          "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Starter Feeder Catalog (#23)",
+          "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "line": 9
         }
       ],
       "src/domain/backup.ts::mergeBackupSmart": [
@@ -30405,6 +30968,16 @@
           "suite": "Pure Domain: Backup Validation, Smart Merge & Starter Restore",
           "title": "computeMissingStarterSamples restores only missing starters and keeps existing active song untouched",
           "line": 197
+        },
+        {
+          "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Starter Feeder Catalog (#23)",
+          "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "line": 9
         }
       ],
       "src/domain/drumNotation.ts::cycleVoiceStep": [
@@ -30511,6 +31084,16 @@
           "suite": "drumNotation pure domain engine",
           "title": "adds triplet brackets without colliding with stacked open hi-hat and snare accent, and adds lower 16th stub beams for syncopated kicks",
           "line": 168
+        },
+        {
+          "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Starter Feeder Catalog (#23)",
+          "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "line": 9
         }
       ],
       "src/domain/metronome.ts::getMetronomeStepsPerBeat": [
@@ -31160,7 +31743,7 @@
           "category": "core",
           "suite": "todaySession domain logic > matchWarmUpFeeders",
           "title": "matches feeders sharing >= 1 hotspot tag case-insensitively and sorts pad feeders first",
-          "line": 72
+          "line": 73
         },
         {
           "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::falls back to all section tags when hotspots have no tags",
@@ -31170,7 +31753,7 @@
           "category": "core",
           "suite": "todaySession domain logic > matchWarmUpFeeders",
           "title": "falls back to all section tags when hotspots have no tags",
-          "line": 84
+          "line": 85
         },
         {
           "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
@@ -31180,7 +31763,17 @@
           "category": "core",
           "suite": "todaySession domain logic > matchWarmUpFeeders",
           "title": "prefers pad feeders first in padOnly mode even when only kit feeders match hotspot tags",
-          "line": 95
+          "line": 96
+        },
+        {
+          "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+          "testFile": "src/domain/todaySession.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "edge",
+          "suite": "todaySession domain logic > matchWarmUpFeeders",
+          "title": "ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+          "line": 112
         },
         {
           "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::sets isFallback=true and returns all feeders pad-first when zero tags match",
@@ -31190,7 +31783,19 @@
           "category": "edge",
           "suite": "todaySession domain logic > matchWarmUpFeeders",
           "title": "sets isFallback=true and returns all feeders pad-first when zero tags match",
-          "line": 111
+          "line": 148
+        }
+      ],
+      "src/domain/todaySession.ts::pickDailyDefaultFeeder": [
+        {
+          "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+          "testFile": "src/domain/todaySession.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "edge",
+          "suite": "todaySession domain logic > matchWarmUpFeeders",
+          "title": "ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+          "line": 112
         }
       ],
       "src/domain/todaySession.ts::selectPriorityHotspots": [
@@ -31202,7 +31807,7 @@
           "category": "edge",
           "suite": "todaySession domain logic > selectPriorityHotspots",
           "title": "selects hotspots sorted by lowest bestCleanBpm/targetBpm ratio first with order tie-break",
-          "line": 128
+          "line": 165
         },
         {
           "id": "src/domain/todaySession.test.ts::todaySession domain logic > selectPriorityHotspots::falls back to all sections sorted by lowest ratio when no sections are flagged as hotspots",
@@ -31212,7 +31817,7 @@
           "category": "core",
           "suite": "todaySession domain logic > selectPriorityHotspots",
           "title": "falls back to all sections sorted by lowest ratio when no sections are flagged as hotspots",
-          "line": 140
+          "line": 177
         }
       ],
       "src/domain/todaySession.ts::computePracticeStats": [
@@ -31224,7 +31829,7 @@
           "category": "core",
           "suite": "todaySession domain logic > computePracticeStats",
           "title": "computes consecutive streak ending today, collapsing multiple logs on the same date",
-          "line": 153
+          "line": 190
         },
         {
           "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::keeps streak alive when yesterday is logged even if today is not yet logged",
@@ -31234,7 +31839,7 @@
           "category": "core",
           "suite": "todaySession domain logic > computePracticeStats",
           "title": "keeps streak alive when yesterday is logged even if today is not yet logged",
-          "line": 170
+          "line": 207
         },
         {
           "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::breaks streak on a missing day and counts only logs within last 7 days",
@@ -31244,7 +31849,7 @@
           "category": "fault",
           "suite": "todaySession domain logic > computePracticeStats",
           "title": "breaks streak on a missing day and counts only logs within last 7 days",
-          "line": 180
+          "line": 217
         },
         {
           "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::handles DST/month boundaries safely via addDaysToDateKey",
@@ -31254,7 +31859,7 @@
           "category": "edge",
           "suite": "todaySession domain logic > computePracticeStats",
           "title": "handles DST/month boundaries safely via addDaysToDateKey",
-          "line": 194
+          "line": 231
         }
       ],
       "src/domain/todaySession.ts::computeRepertoireProgress": [
@@ -31266,7 +31871,7 @@
           "category": "core",
           "suite": "todaySession domain logic > computeRepertoireProgress",
           "title": "counts mastered (status=mastered or L5), status buckets, goal percent, and ordered summaries",
-          "line": 206
+          "line": 243
         }
       ],
       "src/audio/chime.ts::playSoftChime": [
@@ -31327,6 +31932,16 @@
           "line": 74
         },
         {
+          "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "testFile": "src/storage/db.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "edge",
+          "suite": "IndexedDB Persistence & Starter Seed",
+          "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "line": 101
+        },
+        {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
           "testFile": "src/storage/db.test.ts",
           "layer": "test-unit",
@@ -31334,7 +31949,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
-          "line": 100
+          "line": 151
         }
       ],
       "src/storage/db.ts::deleteSong": [
@@ -31356,7 +31971,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
-          "line": 128
+          "line": 179
         }
       ],
       "src/storage/db.ts::deleteFeeder": [
@@ -31369,6 +31984,16 @@
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "preserves user deletions across reloads without re-seeding starter items",
           "line": 74
+        },
+        {
+          "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "testFile": "src/storage/db.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "edge",
+          "suite": "IndexedDB Persistence & Starter Seed",
+          "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+          "line": 101
         }
       ],
       "src/storage/db.ts::setSongStatus": [
@@ -31380,7 +32005,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "enforces single-Active song invariant transactionally via setSongStatus (demoting practiced to review and unstarted to backlog)",
-          "line": 100
+          "line": 151
         }
       ],
       "src/storage/db.ts::putSections": [
@@ -31392,7 +32017,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "supports batch putSections for chapter import/reordering and cascades deleteSong",
-          "line": 128
+          "line": 179
         }
       ],
       "src/storage/db.ts::patchFeeder": [
@@ -31404,7 +32029,7 @@
           "category": "edge",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "merges concurrent patchFeeder writes transactionally without lost updates",
-          "line": 219
+          "line": 270
         }
       ],
       "src/storage/db.ts::importBackup": [
@@ -31416,7 +32041,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
-          "line": 277
+          "line": 328
         }
       ],
       "src/storage/db.ts::reloadStarterSamples": [
@@ -31428,7 +32053,7 @@
           "category": "core",
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
-          "line": 277
+          "line": 328
         }
       ],
       "src/storage/imageCompression.ts::compressImageFile": [
@@ -31471,6 +32096,18 @@
           "suite": "imageCompression trust-boundary validation",
           "title": "scales down tall images using the longest edge and clears canvas dimensions after encoding",
           "line": 52
+        }
+      ],
+      "src/domain/drumNotation.ts::getTotalSteps": [
+        {
+          "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "testFile": "src/storage/seedData.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Starter Feeder Catalog (#23)",
+          "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+          "line": 9
         }
       ]
     },
@@ -31762,7 +32399,7 @@
             "level": "Unit / Boundary",
             "category": "core",
             "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
-            "line": 277
+            "line": 328
           }
         ]
       },
@@ -31804,7 +32441,7 @@
             "level": "Unit / Boundary",
             "category": "core",
             "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
-            "line": 277
+            "line": 328
           }
         ]
       },
@@ -32188,7 +32825,16 @@
             "level": "Behavioral UI",
             "category": "edge",
             "title": "shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
-            "line": 158
+            "line": 162
+          },
+          {
+            "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+            "testFile": "src/domain/todaySession.test.ts",
+            "layer": "test-unit",
+            "level": "Unit / Boundary",
+            "category": "edge",
+            "title": "ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically",
+            "line": 112
           },
           {
             "id": "src/domain/todaySession.test.ts::todaySession domain logic > matchWarmUpFeeders::sets isFallback=true and returns all feeders pad-first when zero tags match",
@@ -32197,7 +32843,7 @@
             "level": "Unit / Boundary",
             "category": "edge",
             "title": "sets isFallback=true and returns all feeders pad-first when zero tags match",
-            "line": 111
+            "line": 148
           }
         ]
       },
@@ -32219,7 +32865,7 @@
             "level": "Behavioral UI",
             "category": "edge",
             "title": "toggles Pad-Only Day to adapt Blocks 2-4 and session logger defaults, and supports Weekend logging + deletion",
-            "line": 107
+            "line": 111
           },
           {
             "id": "e2e/today-runner.spec.ts::::runs weekday session, block timer, inline hotspot ladder, Pad-Only Day, session log, and persists across reload",
@@ -32239,7 +32885,7 @@
             "level": "Unit / Boundary",
             "category": "core",
             "title": "computes consecutive streak ending today, collapsing multiple logs on the same date",
-            "line": 153
+            "line": 190
           },
           {
             "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::keeps streak alive when yesterday is logged even if today is not yet logged",
@@ -32248,7 +32894,7 @@
             "level": "Unit / Boundary",
             "category": "core",
             "title": "keeps streak alive when yesterday is logged even if today is not yet logged",
-            "line": 170
+            "line": 207
           },
           {
             "id": "src/domain/todaySession.test.ts::todaySession domain logic > computePracticeStats::handles DST/month boundaries safely via addDaysToDateKey",
@@ -32257,7 +32903,7 @@
             "level": "Unit / Boundary",
             "category": "edge",
             "title": "handles DST/month boundaries safely via addDaysToDateKey",
-            "line": 194
+            "line": 231
           },
           {
             "id": "src/hooks/useBlockTimer.test.ts::useBlockTimer & playSoftChime::counts down using wall-clock time, supports pause/reset, and chimes once on completion",
@@ -32269,11 +32915,44 @@
             "line": 37
           }
         ]
+      },
+      "F5-R3": {
+        "uiE2e": [
+          {
+            "id": "e2e/drum-notation.spec.ts::::edits drum grid live, attaches & zooms chart screenshot, creates custom Feeder, and persists across reload",
+            "testFile": "e2e/drum-notation.spec.ts",
+            "layer": "test-e2e",
+            "level": "Playwright E2E",
+            "category": "e2e",
+            "title": "edits drum grid live, attaches & zooms chart screenshot, creates custom Feeder, and persists across reload",
+            "line": 112
+          }
+        ],
+        "guard": [
+          {
+            "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+            "testFile": "src/storage/db.test.ts",
+            "layer": "test-unit",
+            "level": "Unit / Boundary",
+            "category": "edge",
+            "title": "syncs expanded feeder catalog once on existing v1 installs without overwriting user edits or resurrecting later deletions",
+            "line": 101
+          },
+          {
+            "id": "src/storage/seedData.test.ts::Starter Feeder Catalog (#23)::provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+            "testFile": "src/storage/seedData.test.ts",
+            "layer": "test-unit",
+            "level": "Unit / Boundary",
+            "category": "core",
+            "title": "provides 32 unique, playable built-in feeders covering all 12 built-in technique tags",
+            "line": 9
+          }
+        ]
       }
     },
     "graphifyMeta": {
-      "nodeCount": 700,
-      "edgeCount": 1883,
+      "nodeCount": 706,
+      "edgeCount": 1906,
       "godNodes": [
         {
           "id": "src_storage_db_createrepository",
@@ -32340,37 +33019,37 @@
         {
           "id": 0,
           "label": "src/domain cluster",
-          "size": 80
+          "size": 83
         },
         {
           "id": 1,
-          "label": "src/components cluster",
-          "size": 79
+          "label": "src/audio cluster",
+          "size": 78
         },
         {
           "id": 2,
-          "label": "src/components cluster",
-          "size": 64
+          "label": "src/domain cluster",
+          "size": 60
         },
         {
           "id": 3,
-          "label": "src/components cluster",
-          "size": 64
+          "label": "src/storage cluster",
+          "size": 57
         },
         {
           "id": 4,
           "label": "src/domain cluster",
-          "size": 61
+          "size": 50
         },
         {
           "id": 5,
-          "label": "src/domain cluster",
-          "size": 44
+          "label": "e2e/backup-and-tablet-qa.spec.ts cluster",
+          "size": 41
         },
         {
           "id": 6,
-          "label": "e2e/backup-and-tablet-qa.spec.ts cluster",
-          "size": 41
+          "label": "src/domain cluster",
+          "size": 36
         },
         {
           "id": 7,
@@ -32380,75 +33059,85 @@
         {
           "id": 8,
           "label": "src/components cluster",
-          "size": 28
+          "size": 27
         },
         {
           "id": 9,
-          "label": "src/domain cluster",
-          "size": 28
+          "label": "src/storage cluster",
+          "size": 26
         },
         {
           "id": 10,
           "label": "src/domain cluster",
-          "size": 28
+          "size": 24
         },
         {
           "id": 11,
           "label": "src/components cluster",
-          "size": 23
+          "size": 22
         },
         {
           "id": 12,
+          "label": "src/domain cluster",
+          "size": 21
+        },
+        {
+          "id": 13,
           "label": "src/components cluster",
           "size": 19
         },
         {
-          "id": 13,
-          "label": "src/storage cluster",
+          "id": 14,
+          "label": "src/components cluster",
           "size": 18
         },
         {
-          "id": 14,
+          "id": 15,
           "label": "src/storage cluster",
           "size": 16
         },
         {
-          "id": 15,
-          "label": "src/audio cluster",
-          "size": 13
-        },
-        {
           "id": 16,
-          "label": "src/storage cluster",
-          "size": 13
+          "label": "src/domain cluster",
+          "size": 16
         },
         {
           "id": 17,
-          "label": "src/components cluster",
-          "size": 11
+          "label": "src/domain cluster",
+          "size": 16
         },
         {
           "id": 18,
-          "label": "src/components cluster",
-          "size": 11
+          "label": "src/storage cluster",
+          "size": 15
         },
         {
           "id": 19,
-          "label": "src/domain cluster",
-          "size": 10
+          "label": "src/components cluster",
+          "size": 12
         },
         {
           "id": 20,
           "label": "src/components cluster",
-          "size": 6
+          "size": 10
         },
         {
           "id": 21,
           "label": "src/components cluster",
-          "size": 5
+          "size": 7
         },
         {
           "id": 22,
+          "label": "src/components cluster",
+          "size": 7
+        },
+        {
+          "id": 23,
+          "label": "src/components cluster",
+          "size": 7
+        },
+        {
+          "id": 24,
           "label": "src/test cluster",
           "size": 3
         }
