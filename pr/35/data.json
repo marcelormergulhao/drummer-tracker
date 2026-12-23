@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generatedAt": "2026-12-23T22:25:58.596Z",
+    "generatedAt": "2026-12-23T22:33:54.693Z",
     "headRef": "HEAD",
-    "headSha": "9b4dab16bd54a429784777569e27fd722a33351f",
+    "headSha": "ab46a2dc877083819aac111b41e42fee3cacbf65",
     "baseRef": "origin/feat/30-full-song-chart",
     "prNumber": "35"
   },
@@ -110,7 +110,7 @@
       "screen": "songs",
       "summary": "Enforces the single-Active focus song invariant transactionally in IndexedDB, imports chapters or Guitar Pro/MusicXML drum tabs, and renders a full-width concatenated Song Drum Chart with repeats and bidirectional tap-to-select navigation.",
       "userNeed": "Juggling too many half-learned songs stalls progress, slicing a track into sections by hand is tedious, and drummers need a single full-width lead sheet showing all parts and repeat counts across the song—even when label YouTube videos block embedding or the tablet is offline.",
-      "implementationOverview": "Users add songs (with optional YouTube URL, external handoff links, or Guitar Pro/MusicXML import) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, a full-width collapsible Concatenated Song Drum Chart sits above the split-pane workspace, wrapping each section's 5-line drum staff with musical repeat barlines (|: / :|) + ×N badges, inline placeholders for pattern-less sections, Hotspot cues, and bidirectional tap-to-select sync with the Sections list, Tempo Ladder, and YouTube A-B loop.",
+      "implementationOverview": "Users add songs (with optional YouTube URL, external handoff links, or Guitar Pro/MusicXML import) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, a consolidated full-width top SongMetadataTile (with compact L1-L5 mastery pills and conditional Cold Recall SM-2 strip) sits directly above the collapsible Concatenated Song Drum Chart and split-pane workspace, wrapping each section's 5-line drum staff with musical repeat barlines (|: / :|) + ×N badges, inline placeholders for pattern-less sections, Hotspot cues, and bidirectional tap-to-select sync with the Sections list, Tempo Ladder, and YouTube A-B loop.",
       "rules": [
         {
           "id": "F4-R1",
@@ -2485,7 +2485,7 @@
             "doc": "",
             "line": 60,
             "branches": 13,
-            "hash": "9bc59667a0af"
+            "hash": "698e2d21b350"
           }
         ],
         "contractParts": [
@@ -2497,7 +2497,7 @@
             "doc": "",
             "line": 60,
             "branches": 13,
-            "hash": "9bc59667a0af"
+            "hash": "698e2d21b350"
           },
           {
             "key": "prop:song",
@@ -16814,8 +16814,8 @@
               "toHaveValue",
               "l1Pill",
               "l2Pill",
-              "toHaveTextContent",
               "toHaveAttribute",
+              "toHaveTextContent",
               "toHaveClass",
               "stringMatching",
               "l3Btn",
@@ -16847,7 +16847,7 @@
               "expectedGoodDue",
               "expectedHardDue"
             ],
-            "hash": "d233c5dfe856"
+            "hash": "b6e60ed9e21c"
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
@@ -16860,7 +16860,7 @@
                 "role": "guard"
               }
             ],
-            "line": 245,
+            "line": 248,
             "file": "src/components/TempoLadder.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -16925,7 +16925,7 @@
                 "role": "guard"
               }
             ],
-            "line": 298,
+            "line": 301,
             "file": "src/components/TempoLadder.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -16980,7 +16980,7 @@
                 "role": "default"
               }
             ],
-            "line": 342,
+            "line": 345,
             "file": "src/components/TempoLadder.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -17069,6 +17069,8 @@
           "Delete Holiday",
           "mastery-pill-l1",
           "mastery-pill-l2",
+          "role",
+          "img",
           "3/3",
           "data-reached",
           "is-reached",
@@ -22037,21 +22039,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -22409,21 +22411,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -22661,21 +22663,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -23008,21 +23010,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -23239,21 +23241,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -23470,21 +23472,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -23671,21 +23673,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -24255,21 +24257,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -24486,21 +24488,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -24802,21 +24804,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -25033,21 +25035,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -25234,21 +25236,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         }
@@ -25289,21 +25291,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -25615,21 +25617,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -25839,21 +25841,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -26040,21 +26042,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -26241,21 +26243,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -26548,21 +26550,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -26927,21 +26929,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -27373,21 +27375,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -27949,21 +27951,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -28058,21 +28060,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -28912,21 +28914,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -29458,21 +29460,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         }
@@ -29719,21 +29721,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -30019,21 +30021,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -30737,21 +30739,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -31378,21 +31380,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         }
@@ -31732,21 +31734,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -32112,21 +32114,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -32400,21 +32402,21 @@
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "category": "fault",
-              "line": 245
+              "line": 248
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "category": "edge",
-              "line": 298
+              "line": 301
             },
             {
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
-              "line": 342
+              "line": 345
             }
           ]
         },
@@ -32973,7 +32975,7 @@
           "category": "fault",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-          "line": 245
+          "line": 248
         },
         {
           "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
@@ -32983,7 +32985,7 @@
           "category": "core",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-          "line": 342
+          "line": 345
         },
         {
           "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::runs a full weekday session: matched warm-up staff & metronome, SM-2 review, inline hotspot Clean Rep, and session logging",
@@ -33325,7 +33327,7 @@
           "category": "fault",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-          "line": 245
+          "line": 248
         },
         {
           "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
@@ -33335,7 +33337,7 @@
           "category": "core",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-          "line": 342
+          "line": 345
         },
         {
           "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::runs a full weekday session: matched warm-up staff & metronome, SM-2 review, inline hotspot Clean Rep, and session logging",
@@ -33551,7 +33553,7 @@
           "category": "fault",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-          "line": 245
+          "line": 248
         },
         {
           "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
@@ -33561,7 +33563,7 @@
           "category": "core",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-          "line": 342
+          "line": 345
         },
         {
           "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::runs a full weekday session: matched warm-up staff & metronome, SM-2 review, inline hotspot Clean Rep, and session logging",
@@ -33983,7 +33985,7 @@
           "category": "fault",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-          "line": 245
+          "line": 248
         },
         {
           "id": "src/storage/db.test.ts::IndexedDB Persistence & Starter Seed::supports batch putSections for chapter import/reordering and cascades deleteSong",
@@ -34109,7 +34111,7 @@
           "category": "edge",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-          "line": 298
+          "line": 301
         }
       ],
       "src/components/SongMetadataTile.tsx::SongMetadataTile": [
@@ -34121,7 +34123,7 @@
           "category": "edge",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-          "line": 298
+          "line": 301
         }
       ],
       "src/components/SongMetadataTile.tsx::song": [
@@ -34133,7 +34135,7 @@
           "category": "edge",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-          "line": 298
+          "line": 301
         }
       ],
       "src/components/SongMetadataTile.tsx::onBack": [
@@ -34145,7 +34147,7 @@
           "category": "edge",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-          "line": 298
+          "line": 301
         }
       ],
       "src/components/SongMetadataTile.tsx::onEditSong": [
@@ -34157,7 +34159,7 @@
           "category": "edge",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-          "line": 298
+          "line": 301
         }
       ],
       "src/components/SongMetadataTile.tsx::onDeleteSong": [
@@ -34169,7 +34171,7 @@
           "category": "edge",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-          "line": 298
+          "line": 301
         }
       ],
       "src/components/SongMetadataTile.tsx::onChangeStatus": [
@@ -34181,7 +34183,7 @@
           "category": "edge",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-          "line": 298
+          "line": 301
         }
       ],
       "src/components/SongMetadataTile.tsx::onPatchSong": [
@@ -34193,7 +34195,7 @@
           "category": "edge",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-          "line": 298
+          "line": 301
         }
       ],
       "src/storage/db.ts::patchSection": [
@@ -34205,7 +34207,7 @@
           "category": "core",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-          "line": 342
+          "line": 345
         },
         {
           "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::runs a full weekday session: matched warm-up staff & metronome, SM-2 review, inline hotspot Clean Rep, and session logging",
@@ -34257,7 +34259,7 @@
           "category": "core",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-          "line": 342
+          "line": 345
         },
         {
           "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::runs a full weekday session: matched warm-up staff & metronome, SM-2 review, inline hotspot Clean Rep, and session logging",
@@ -34309,7 +34311,7 @@
           "category": "core",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-          "line": 342
+          "line": 345
         },
         {
           "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::runs a full weekday session: matched warm-up staff & metronome, SM-2 review, inline hotspot Clean Rep, and session logging",
@@ -36460,7 +36462,7 @@
             "level": "Behavioral UI",
             "category": "core",
             "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-            "line": 342
+            "line": 345
           },
           {
             "id": "e2e/tempo-ladder.spec.ts::::completes 5-rep streak, preserves bestCleanBpm on miss, advances mastery gates to Mastered + Cold Recall, and persists across reload",
@@ -36480,7 +36482,7 @@
             "level": "Behavioral UI",
             "category": "fault",
             "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-            "line": 245
+            "line": 248
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
@@ -36489,7 +36491,7 @@
             "level": "Behavioral UI",
             "category": "edge",
             "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-            "line": 298
+            "line": 301
           },
           {
             "id": "src/domain/practiceEngine.test.ts::Mastery Gates (L0-L5)::stays at L0 with l0Mapped=false when zero sections exist",
@@ -37231,14 +37233,14 @@
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
           "category": "fault",
-          "line": 245
+          "line": 248
         },
         {
           "file": "src/components/TempoLadder.test.tsx",
           "suite": "Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI",
           "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
           "category": "edge",
-          "line": 298
+          "line": 301
         }
       ],
       "modified": [
@@ -37295,7 +37297,7 @@
             "relation": "direct",
             "category": "fault",
             "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-            "line": 245
+            "line": 248
           },
           {
             "testFile": "src/components/TempoLadder.test.tsx",
@@ -37303,7 +37305,7 @@
             "relation": "direct",
             "category": "edge",
             "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-            "line": 298
+            "line": 301
           },
           {
             "testFile": "e2e/tempo-ladder.spec.ts",
@@ -37345,7 +37347,7 @@
             "relation": "direct",
             "category": "core",
             "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-            "line": 342
+            "line": 345
           },
           {
             "testFile": "src/App.test.tsx",
@@ -37492,7 +37494,7 @@
             "relation": "behavioral-ui",
             "category": "fault",
             "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-            "line": 245
+            "line": 248
           },
           {
             "testFile": "src/components/TempoLadder.test.tsx",
@@ -37500,7 +37502,7 @@
             "relation": "behavioral-ui",
             "category": "edge",
             "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-            "line": 298
+            "line": 301
           }
         ],
         "existingTests": [
@@ -37638,7 +37640,7 @@
             "relation": "behavioral-ui",
             "category": "core",
             "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-            "line": 342
+            "line": 345
           },
           {
             "testFile": "e2e/full-song-chart.spec.ts",
@@ -37930,7 +37932,7 @@
                 "level": "Behavioral UI",
                 "category": "core",
                 "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                "line": 342,
+                "line": 345,
                 "isPrTest": false
               },
               {
@@ -37952,7 +37954,7 @@
                 "level": "Behavioral UI",
                 "category": "fault",
                 "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                "line": 245,
+                "line": 248,
                 "isPrTest": true
               },
               {
@@ -37962,7 +37964,7 @@
                 "level": "Behavioral UI",
                 "category": "edge",
                 "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                "line": 298,
+                "line": 301,
                 "isPrTest": true
               },
               {
@@ -38167,21 +38169,21 @@
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-            "line": 245,
+            "line": 248,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-            "line": 298,
+            "line": 301,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-            "line": 342,
+            "line": 345,
             "isPrTest": false
           },
           {
@@ -39156,21 +39158,21 @@
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-            "line": 245,
+            "line": 248,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-            "line": 298,
+            "line": 301,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-            "line": 342,
+            "line": 345,
             "isPrTest": false
           },
           {
@@ -39790,21 +39792,21 @@
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-            "line": 245,
+            "line": 248,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-            "line": 298,
+            "line": 301,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-            "line": 342,
+            "line": 345,
             "isPrTest": false
           },
           {
@@ -40268,21 +40270,21 @@
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-            "line": 245,
+            "line": 248,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-            "line": 298,
+            "line": 301,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-            "line": 342,
+            "line": 345,
             "isPrTest": false
           },
           {
@@ -40839,21 +40841,21 @@
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-            "line": 245,
+            "line": 248,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-            "line": 298,
+            "line": 301,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-            "line": 342,
+            "line": 345,
             "isPrTest": false
           },
           {
@@ -41309,21 +41311,21 @@
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-            "line": 245,
+            "line": 248,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-            "line": 298,
+            "line": 301,
             "isPrTest": true
           },
           {
             "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
             "testFile": "src/components/TempoLadder.test.tsx",
             "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-            "line": 342,
+            "line": 345,
             "isPrTest": false
           },
           {
@@ -41467,7 +41469,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "direct",
                   "isPrTest": true
                 }
@@ -41537,7 +41539,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "direct",
                   "isPrTest": true
                 }
@@ -41583,7 +41585,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "direct",
                   "isPrTest": true
                 }
@@ -41629,7 +41631,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "direct",
                   "isPrTest": true
                 }
@@ -41675,7 +41677,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "direct",
                   "isPrTest": true
                 }
@@ -41721,7 +41723,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "direct",
                   "isPrTest": true
                 }
@@ -41767,7 +41769,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "direct",
                   "isPrTest": true
                 }
@@ -41813,7 +41815,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "direct",
                   "isPrTest": true
                 }
@@ -41895,7 +41897,7 @@
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "testFile": "src/components/TempoLadder.test.tsx",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-              "line": 342,
+              "line": 345,
               "relation": "direct",
               "isPrTest": false
             },
@@ -41985,7 +41987,7 @@
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "testFile": "src/components/TempoLadder.test.tsx",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-              "line": 298,
+              "line": 301,
               "relation": "direct",
               "isPrTest": true
             },
@@ -42019,7 +42021,7 @@
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "testFile": "src/components/TempoLadder.test.tsx",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-              "line": 245,
+              "line": 248,
               "relation": "direct",
               "isPrTest": true
             },
@@ -42162,7 +42164,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -42220,7 +42222,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -42262,7 +42264,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -42378,7 +42380,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -42436,7 +42438,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -42478,7 +42480,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -42594,7 +42596,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -42652,7 +42654,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -42694,7 +42696,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -42810,7 +42812,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -42868,7 +42870,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -42910,7 +42912,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43026,7 +43028,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -43084,7 +43086,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43126,7 +43128,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43242,7 +43244,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -43300,7 +43302,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43342,7 +43344,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43458,7 +43460,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -43516,7 +43518,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43558,7 +43560,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43674,7 +43676,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -43732,7 +43734,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43774,7 +43776,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43890,7 +43892,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -43948,7 +43950,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -43990,7 +43992,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -44106,7 +44108,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -44164,7 +44166,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -44206,7 +44208,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -44322,7 +44324,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -44380,7 +44382,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -44422,7 +44424,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -44538,7 +44540,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -44596,7 +44598,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -44638,7 +44640,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -44754,7 +44756,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -44812,7 +44814,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -44854,7 +44856,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -44970,7 +44972,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -45028,7 +45030,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -45070,7 +45072,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -45186,7 +45188,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -45244,7 +45246,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -45286,7 +45288,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -45402,7 +45404,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -45460,7 +45462,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -45502,7 +45504,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -45618,7 +45620,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -45676,7 +45678,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -45718,7 +45720,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -45834,7 +45836,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -45892,7 +45894,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -45934,7 +45936,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -46050,7 +46052,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -46108,7 +46110,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -46150,7 +46152,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -46266,7 +46268,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-                  "line": 342,
+                  "line": 345,
                   "relation": "behavioral-ui",
                   "isPrTest": false
                 }
@@ -46324,7 +46326,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-                  "line": 298,
+                  "line": 301,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -46366,7 +46368,7 @@
                   "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
                   "testFile": "src/components/TempoLadder.test.tsx",
                   "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-                  "line": 245,
+                  "line": 248,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -46620,7 +46622,7 @@
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "testFile": "src/components/TempoLadder.test.tsx",
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
-              "line": 342,
+              "line": 345,
               "relation": "behavioral-ui",
               "isPrTest": false
             }
@@ -46678,7 +46680,7 @@
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
               "testFile": "src/components/TempoLadder.test.tsx",
               "title": "guards L3-L5 mastery pill toggles against concurrent double-taps while pending",
-              "line": 298,
+              "line": 301,
               "relation": "behavioral-ui",
               "isPrTest": true
             }
@@ -46720,7 +46722,7 @@
               "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
               "testFile": "src/components/TempoLadder.test.tsx",
               "title": "shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged",
-              "line": 245,
+              "line": 248,
               "relation": "behavioral-ui",
               "isPrTest": true
             }
