@@ -439,10 +439,11 @@ export function buildDrumStaffLayout(
       : pattern.bars;
   const totalSteps = effectiveBars * stepsPerBar;
   const labels = getStepLabels(effectiveBars, pattern.subdivision);
-  const effectiveRepeatCount =
-    options?.repeatCount !== undefined && Number.isFinite(options.repeatCount) && options.repeatCount > 1
+  const clampedRepeat =
+    options?.repeatCount !== undefined && Number.isFinite(options.repeatCount)
       ? clampRepeatCount(options.repeatCount)
-      : undefined;
+      : MIN_REPEAT_COUNT;
+  const effectiveRepeatCount = clampedRepeat > 1 ? clampedRepeat : undefined;
   const hasRepeat = effectiveRepeatCount !== undefined;
 
   const stepSpacing =

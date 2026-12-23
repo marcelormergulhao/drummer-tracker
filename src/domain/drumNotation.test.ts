@@ -256,10 +256,11 @@ describe('drumNotation pure domain engine', () => {
       },
     };
 
-    // Omitted or 1 -> zero repeat marks
+    // Omitted, 1, or fractional 1.4 (rounds to 1) -> zero repeat marks
     expect(buildDrumStaffLayout(tripletPattern).repeat).toBeUndefined();
     expect(buildDrumStaffLayout(tripletPattern, { repeatCount: 1 }).repeat).toBeUndefined();
-    expect(buildDrumStaffLayout(tripletPattern, { repeatCount: 1 }).barlines.map((b) => b.kind)).toEqual([
+    expect(buildDrumStaffLayout(tripletPattern, { repeatCount: 1.4 }).repeat).toBeUndefined();
+    expect(buildDrumStaffLayout(tripletPattern, { repeatCount: 1.4 }).barlines.map((b) => b.kind)).toEqual([
       'start',
       'end',
     ]);
@@ -285,7 +286,27 @@ describe('drumNotation pure domain engine', () => {
     expect(repeated.repeat!.badge.y + repeated.repeat!.badge.height).toBeLessThan(repeated.staffLines[0]);
     expect(repeated.repeat!.badge.x + repeated.repeat!.badge.width).toBeLessThanOrEqual(repeated.width);
 
-    // Clamps repeatCount above 64 cleanly
-    expect(buildDrumStaffLayout(tripletPattern, { repeatCount: 120 }).repeat?.count).toBe(64);
+    // Clamps repeatCount above 64 cleanly and keeps 2-bar 16th ×64 badge inside layout bounds & clear of last crash
+    const twoBar16th: DrumPattern = {
+      bars: 2,
+      subdivision: '16th',
+      rows: {
+        crash: Array.from({ length: 32 }, (_, i) => (i === 31 ? 'hit' : null)),
+      },
+    };
+    const maxRepeated = buildDrumStaffLayout(twoBar16th, { repeatCount: 120 });
+    expect(maxRepeated.repeat?.count).toBe(64);
+    expect(maxRepeated.repeat?.badge.label).toBe('×64');
+    expect(maxRepeated.barlines.map((b) => b.kind)).toEqual([
+      'start',
+      'repeat-start',
+      'measure',
+      'repeat-end',
+    ]);
+    const twoBarCrash = maxRepeated.noteheads.find((n) => n.voice === 'crash')!;
+    expect(maxRepeated.repeat!.badge.x).toBeGreaterThan(twoBarCrash.x + 10);
+    expect(maxRepeated.repeat!.badge.x + maxRepeated.repeat!.badge.width).toBeLessThanOrEqual(
+      maxRepeated.width,
+    );
   });
 });

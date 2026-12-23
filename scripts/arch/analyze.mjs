@@ -708,6 +708,7 @@ export function buildArchitectureModel(rootDir, graphifyData) {
 const E2E_FILE_HINTS = {
   'e2e/app-shell.spec.ts': ['src/App.tsx', 'src/components/SettingsModal.tsx', 'src/hooks/useWakeLock.ts', 'src/storage/db.ts'],
   'e2e/song-studio.spec.ts': ['src/components/SongsView.tsx', 'src/components/SongStudio.tsx', 'src/components/YouTubePlayer.tsx', 'src/domain/songStudio.ts'],
+  'e2e/full-song-chart.spec.ts': ['src/components/SongDrumChart.tsx', 'src/components/SongStudio.tsx', 'src/components/DrumStaffSvg.tsx', 'src/domain/drumNotation.ts'],
   'e2e/drum-notation.spec.ts': ['src/components/DrumNotationEditor.tsx', 'src/components/DrumStaffSvg.tsx', 'src/components/SectionScreenshots.tsx', 'src/components/FeedersView.tsx', 'src/domain/drumNotation.ts', 'src/audio/drumSynth.ts', 'src/storage/imageCompression.ts'],
   'e2e/tempo-ladder.spec.ts': ['src/components/TempoLadderCard.tsx', 'src/components/MasteryGatesPanel.tsx', 'src/components/Sm2RatingButtons.tsx', 'src/domain/practiceEngine.ts'],
   'e2e/metronome.spec.ts': ['src/components/MetronomeView.tsx', 'src/components/CompactMetronomeBar.tsx', 'src/audio/metronomeEngine.ts', 'src/audio/playbackCoordinator.ts', 'src/domain/metronome.ts'],

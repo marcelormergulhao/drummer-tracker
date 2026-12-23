@@ -1,5 +1,5 @@
 /** Full-width lead-sheet concatenated song drum chart with musical repeats, inline placeholders, and bidirectional section selection. */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Flame, Music2, Plus } from 'lucide-react';
 import type { Section } from '../domain/types';
 import { clampRepeatCount } from '../domain/drumNotation';
@@ -14,12 +14,12 @@ export interface SongDrumChartProps {
   onRequestAddPattern?: (sectionId: string) => void;
 }
 
-const METER_NOTE_RE = /\b\d+\/\d+\b/;
+const METER_NOTE_RE = /\b([1-9]\d?\/(?:2|4|8|16|32))\b/;
 
 function extractMeterBadge(note?: string): string | null {
   if (!note) return null;
   const match = METER_NOTE_RE.exec(note);
-  return match ? match[0] : null;
+  return match ? match[1] : null;
 }
 
 export function SongDrumChart({
@@ -31,6 +31,7 @@ export function SongDrumChart({
   onRequestAddPattern,
 }: SongDrumChartProps) {
   const [expanded, setExpanded] = useState(true);
+  const chartBodyId = useId();
   const blockRefs = useRef(new Map<string, HTMLButtonElement | null>());
   const prevSelectedIdRef = useRef<string | null>(selectedSectionId);
 
@@ -38,7 +39,7 @@ export function SongDrumChart({
     () =>
       sections.reduce((sum, sec) => {
         const patternBars = sec.pattern?.bars ?? 1;
-        const repeats = sec.repeatCount !== undefined ? clampRepeatCount(sec.repeatCount) : 1;
+        const repeats = clampRepeatCount(sec.repeatCount ?? 1);
         return sum + patternBars * repeats;
       }, 0),
     [sections],
@@ -90,6 +91,7 @@ export function SongDrumChart({
           type="button"
           className="btn-secondary song-chart-toggle"
           aria-expanded={expanded}
+          aria-controls={chartBodyId}
           onClick={() => setExpanded((prev) => !prev)}
         >
           <span>{expanded ? 'Hide Chart' : 'Show Chart'}</span>
@@ -101,88 +103,92 @@ export function SongDrumChart({
         </button>
       </div>
 
-      {expanded &&
-        (sections.length === 0 ? (
-          <div className="song-chart-empty">
-            <p className="muted-text">
-              Add sections below to map the full-song drum chart and repeat structure.
-            </p>
-          </div>
-        ) : (
-          <div className="song-chart-flow" data-testid="song-chart-flow">
-            {sections.map((sec, idx) => {
-              const isSelected = sec.id === selectedSectionId;
-              const effectiveRepeats =
-                sec.repeatCount !== undefined ? clampRepeatCount(sec.repeatCount) : 1;
-              const hasPattern = Boolean(sec.pattern);
-              const isTwoBar = sec.pattern?.bars === 2;
-              const meterBadge = !hasPattern ? extractMeterBadge(sec.note) : null;
-              const hasLocalTempo = sec.targetBpm !== songBpm;
+      {expanded && (
+        <div id={chartBodyId}>
+          {sections.length === 0 ? (
+            <div className="song-chart-empty">
+              <p className="muted-text">
+                Add sections below to map the full-song drum chart and repeat structure.
+              </p>
+            </div>
+          ) : (
+            <div className="song-chart-flow" data-testid="song-chart-flow">
+              {sections.map((sec, idx) => {
+                const isSelected = sec.id === selectedSectionId;
+                const effectiveRepeats = clampRepeatCount(sec.repeatCount ?? 1);
+                const hasPattern = Boolean(sec.pattern);
+                const isTwoBar = sec.pattern?.bars === 2;
+                const meterBadge = !hasPattern ? extractMeterBadge(sec.note) : null;
+                const hasLocalTempo = sec.targetBpm !== songBpm;
 
-              return (
-                <button
-                  key={sec.id}
-                  ref={(node) => {
-                    if (node) blockRefs.current.set(sec.id, node);
-                    else blockRefs.current.delete(sec.id);
-                  }}
-                  type="button"
-                  className={`song-chart-block ${isSelected ? 'is-selected' : ''} ${
-                    hasPattern ? (isTwoBar ? 'is-two-bar' : 'is-one-bar') : 'is-placeholder'
-                  }`}
-                  aria-label={`Chart part ${idx + 1}: ${sec.name}${effectiveRepeats > 1 ? ` (×${effectiveRepeats})` : ''}`}
-                  aria-current={isSelected ? 'true' : undefined}
-                  data-testid="song-chart-block"
-                  data-section-id={sec.id}
-                  onClick={() => handleBlockClick(sec)}
-                >
-                  <div className="song-chart-block-head">
-                    <span className="section-index">{idx + 1}</span>
-                    {sec.isHotspot && (
-                      <span
-                        className="chart-hotspot-badge"
-                        data-testid="chart-hotspot-badge"
-                        title="Hotspot section"
-                      >
-                        <Flame size={13} aria-hidden="true" />
-                      </span>
-                    )}
-                    <span className="song-chart-block-name">{sec.name}</span>
-
-                    <span className="song-chart-block-meta">
-                      {hasLocalTempo && <span className="chart-meta-chip">{sec.targetBpm} BPM</span>}
-                      {meterBadge && <span className="chart-meta-chip is-meter">{meterBadge}</span>}
-                      {!hasPattern && effectiveRepeats > 1 && (
+                return (
+                  <button
+                    key={sec.id}
+                    ref={(node) => {
+                      if (node) blockRefs.current.set(sec.id, node);
+                      else blockRefs.current.delete(sec.id);
+                    }}
+                    type="button"
+                    className={`song-chart-block ${isSelected ? 'is-selected' : ''} ${
+                      hasPattern ? (isTwoBar ? 'is-two-bar' : 'is-one-bar') : 'is-placeholder'
+                    }`}
+                    aria-label={`Chart part ${idx + 1}: ${sec.name}${effectiveRepeats > 1 ? ` (×${effectiveRepeats})` : ''}`}
+                    aria-current={isSelected ? 'true' : undefined}
+                    data-testid="song-chart-block"
+                    data-section-id={sec.id}
+                    onClick={() => handleBlockClick(sec)}
+                  >
+                    <div className="song-chart-block-head">
+                      <span className="section-index">{idx + 1}</span>
+                      {sec.isHotspot && (
                         <span
-                          className="chart-repeat-chip"
-                          data-testid="chart-placeholder-repeat"
+                          className="chart-hotspot-badge"
+                          data-testid="chart-hotspot-badge"
+                          title="Hotspot section"
                         >
-                          ×{effectiveRepeats}
+                          <Flame size={13} aria-hidden="true" />
                         </span>
                       )}
-                    </span>
-                  </div>
+                      <span className="song-chart-block-name">{sec.name}</span>
 
-                  {sec.pattern ? (
-                    <div className="song-chart-staff-wrap">
-                      <DrumStaffSvg
-                        pattern={sec.pattern}
-                        repeatCount={effectiveRepeats}
-                        title={`${sec.name} drum notation`}
-                        testId="chart-drum-staff-svg"
-                      />
+                      <span className="song-chart-block-meta">
+                        {hasLocalTempo && <span className="chart-meta-chip">{sec.targetBpm} BPM</span>}
+                        {meterBadge && <span className="chart-meta-chip is-meter">{meterBadge}</span>}
+                        {!hasPattern && effectiveRepeats > 1 && (
+                          <span
+                            className="chart-repeat-chip"
+                            data-testid="chart-placeholder-repeat"
+                          >
+                            ×{effectiveRepeats}
+                          </span>
+                        )}
+                      </span>
                     </div>
-                  ) : (
-                    <div className="song-chart-placeholder-body">
-                      <Plus size={15} aria-hidden="true" />
-                      <span>No groove yet — tap to add</span>
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        ))}
+
+                    {sec.pattern ? (
+                      <div className="song-chart-staff-wrap">
+                        <DrumStaffSvg
+                          pattern={sec.pattern}
+                          repeatCount={effectiveRepeats}
+                          title={`${sec.name} drum notation`}
+                          testId="chart-drum-staff-svg"
+                        />
+                      </div>
+                    ) : (
+                      <div className="song-chart-placeholder-body">
+                        <Plus size={15} aria-hidden="true" />
+                        <span>
+                          {isSelected ? 'No groove yet — tap again to add' : 'No groove yet — tap to add'}
+                        </span>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

@@ -4270,12 +4270,6 @@ h3 {
   .accent-beats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .song-chart-block.is-one-bar,
-  .song-chart-block.is-two-bar,
-  .song-chart-block.is-placeholder {
-    max-width: 100%;
-  }
 }
 
 /* Full-Width Concatenated Song Drum Chart (#30) */
@@ -4385,6 +4379,11 @@ h3 {
   }
 }
 
+.song-chart-block:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+}
+
 .song-chart-block.is-selected {
   border-color: var(--accent-amber);
   border-style: solid;
@@ -4490,4 +4489,12 @@ h3 {
   font-size: 0.82rem;
   font-weight: 500;
   text-align: center;
+}
+
+@media (max-width: 960px) {
+  .song-chart-block.is-one-bar,
+  .song-chart-block.is-two-bar,
+  .song-chart-block.is-placeholder {
+    max-width: 100%;
+  }
 }

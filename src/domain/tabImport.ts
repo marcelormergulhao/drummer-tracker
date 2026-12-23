@@ -817,7 +817,7 @@ export function buildSectionsFromTabDrafts(params: {
 
       const barLabel = `Bars ${draft.barStart}–${draft.barEnd}`;
       const note = draft.meterNote ? `${draft.meterNote} (${barLabel})` : barLabel;
-      const repeatCount = clampRepeatCount(draft.repeatCount ?? 1);
+      const repeatCount = clampRepeatCount(draft.repeatCount);
 
       return {
         ...base,

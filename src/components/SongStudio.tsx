@@ -121,20 +121,23 @@ export function SongStudio({
     selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '',
   );
   const [draftRepeats, setDraftRepeats] = useState(() =>
-    String(selectedSection?.repeatCount ?? MIN_REPEAT_COUNT),
+    String(clampRepeatCount(selectedSection?.repeatCount ?? MIN_REPEAT_COUNT)),
   );
   const [draftNote, setDraftNote] = useState(() => selectedSection?.note ?? '');
   const [draftLink, setDraftLink] = useState(() => selectedSection?.link ?? '');
   const notationSectionRef = useRef<HTMLDivElement | null>(null);
+  const repeatsInputRef = useRef<HTMLInputElement | null>(null);
+  const selectedSectionIdRef = useRef<string | null>(selectedSection?.id ?? null);
+  selectedSectionIdRef.current = selectedSection?.id ?? null;
 
   // Sync all text/number drafts only when switching the selected section
   useEffect(() => {
     setDraftName(selectedSection?.name ?? '');
     setDraftStart(selectedSection?.startSec !== undefined ? String(selectedSection.startSec) : '');
     setDraftEnd(selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '');
-    setDraftRepeats(String(selectedSection?.repeatCount ?? MIN_REPEAT_COUNT));
     setDraftNote(selectedSection?.note ?? '');
     setDraftLink(selectedSection?.link ?? '');
+    setAutoOpenGridSectionId((prev) => (prev && prev !== selectedSection?.id ? null : prev));
     // Intentionally keyed only on selectedSection?.id so live timing updates never wipe unsaved text drafts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSection?.id]);
@@ -145,8 +148,18 @@ export function SongStudio({
     setDraftEnd(selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '');
   }, [selectedSection?.startSec, selectedSection?.endSec]);
 
+  // Sync repeats draft on section switch, or on external updates when input isn't actively focused
+  const prevRepeatsSectionIdRef = useRef<string | null>(selectedSection?.id ?? null);
   useEffect(() => {
-    setDraftRepeats(String(selectedSection?.repeatCount ?? MIN_REPEAT_COUNT));
+    const switchedSection = prevRepeatsSectionIdRef.current !== (selectedSection?.id ?? null);
+    prevRepeatsSectionIdRef.current = selectedSection?.id ?? null;
+    const isFocused =
+      typeof document !== 'undefined' &&
+      repeatsInputRef.current !== null &&
+      document.activeElement === repeatsInputRef.current;
+    if (switchedSection || !isFocused) {
+      setDraftRepeats(String(clampRepeatCount(selectedSection?.repeatCount ?? MIN_REPEAT_COUNT)));
+    }
   }, [selectedSection?.id, selectedSection?.repeatCount]);
 
   function commitSectionPatch(patch: SectionPatch): Promise<boolean> {
@@ -190,10 +203,11 @@ export function SongStudio({
     }
   }
 
-  function commitRepeats(raw: string) {
+  async function commitRepeats(raw: string) {
     if (!selectedSection) return;
+    const targetId = selectedSection.id;
     const trimmed = raw.trim();
-    const fallback = selectedSection.repeatCount ?? MIN_REPEAT_COUNT;
+    const fallback = clampRepeatCount(selectedSection.repeatCount ?? MIN_REPEAT_COUNT);
     const parsed = trimmed === '' ? NaN : Number(trimmed);
     if (!Number.isFinite(parsed)) {
       setDraftRepeats(String(fallback));
@@ -201,15 +215,18 @@ export function SongStudio({
     }
     const clamped = clampRepeatCount(parsed);
     setDraftRepeats(String(clamped));
-    if (clamped !== selectedSection.repeatCount) {
-      void commitSectionPatch({ repeatCount: clamped });
+    if (clamped !== fallback) {
+      const ok = await commitSectionPatch({ repeatCount: clamped });
+      if (!ok && selectedSectionIdRef.current === targetId) {
+        setDraftRepeats(String(fallback));
+      }
     }
   }
 
   function handleRepeatsKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Enter') {
       event.preventDefault();
-      commitRepeats(draftRepeats);
+      void commitRepeats(draftRepeats);
     }
   }
 
@@ -219,7 +236,9 @@ export function SongStudio({
     setSelectedSectionId(sectionId);
     if (!target.pattern) {
       setAutoOpenGridSectionId(sectionId);
-      void onPatchSection(sectionId, { pattern: createEmptyPattern(1, '16th') });
+      void onPatchSection(sectionId, (cur) =>
+        cur.pattern ? cur : { ...cur, pattern: createEmptyPattern(1, '16th') },
+      );
     }
     const el = notationSectionRef.current;
     if (el && typeof el.scrollIntoView === 'function') {
@@ -489,13 +508,14 @@ export function SongStudio({
                 <label className="form-field">
                   <span>Repeats (×)</span>
                   <input
+                    ref={repeatsInputRef}
                     type="number"
                     min={MIN_REPEAT_COUNT}
                     max={MAX_REPEAT_COUNT}
                     className="text-input"
                     value={draftRepeats}
                     onChange={(e) => setDraftRepeats(e.target.value)}
-                    onBlur={() => commitRepeats(draftRepeats)}
+                    onBlur={() => void commitRepeats(draftRepeats)}
                     onKeyDown={handleRepeatsKeyDown}
                     placeholder="1"
                   />

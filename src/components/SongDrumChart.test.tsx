@@ -112,10 +112,11 @@ describe('Song Studio Full-Width Concatenated Song Drum Chart (#30)', () => {
     const ladder = screen.getByTestId('tempo-ladder-card');
     expect(within(ladder).getByLabelText('Working BPM')).toHaveValue(108);
 
-    // Tap pattern-less Verse placeholder once -> selects Verse without creating pattern yet
+    // Tap pattern-less Verse placeholder once -> selects Verse without creating pattern yet, updates prompt copy
     await user.click(blocks[1]);
     expect(screen.getByLabelText('Section name')).toHaveValue('Verse 1 Driving Groove');
     expect(within(blocks[1]).queryByTestId('chart-drum-staff-svg')).not.toBeInTheDocument();
+    expect(within(blocks[1]).getByText(/No groove yet — tap again to add/i)).toBeInTheDocument();
 
     // Tap already-selected pattern-less placeholder again -> adds empty pattern and opens notation grid
     await user.click(blocks[1]);
@@ -123,6 +124,52 @@ describe('Song Studio Full-Width Concatenated Song Drum Chart (#30)', () => {
       expect(within(blocks[1]).getByTestId('chart-drum-staff-svg')).toBeInTheDocument(),
     );
     expect(screen.getByTestId('drum-grid-panel')).toBeInTheDocument();
+  });
+
+  // @rule F4-R4 (guard)
+  it('renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur', async () => {
+    const user = userEvent.setup();
+    const repo = makeRepo('meter-and-legacy');
+    await repo.init();
+    const snap = await repo.getSnapshot();
+    const verse = snap.sections.find((s) => s.id === 'sec-holiday-verse')!;
+    const outro = snap.sections.find((s) => s.id === 'sec-holiday-outro')!;
+    // Legacy section (repeatCount omitted) with non-meter fraction "5/5 clean"
+    const { repeatCount: _omitted, ...legacyVerse } = verse;
+    await repo.putSection({
+      ...legacyVerse,
+      note: 'Hit 5/5 clean takes before bumping BPM.',
+    });
+    // Odd-meter placeholder with local tempo shift
+    await repo.putSection({
+      ...outro,
+      targetBpm: 120,
+      note: '6/8 — staff editor is 4/4 only (Bars 33–40)',
+    });
+
+    const patchSpy = vi.spyOn(repo, 'patchSection');
+
+    render(<App repository={repo} />);
+    await openHolidayStudio(user);
+
+    const chart = screen.getByTestId('song-drum-chart');
+    const blocks = within(chart).getAllByTestId('song-chart-block');
+
+    // Verse has "5/5 clean" -> MUST NOT render a bogus "5/5" meter chip
+    expect(within(blocks[1]).queryByText('5/5')).not.toBeInTheDocument();
+
+    // Outro has 6/8 meter and local 120 BPM (vs Holiday 148 BPM) -> renders both chips
+    expect(within(blocks[4]).getByText('120 BPM')).toBeInTheDocument();
+    expect(within(blocks[4]).getByText('6/8')).toBeInTheDocument();
+
+    // Select legacy Verse (repeatCount undefined -> draft "1"), focus & blur Repeats (×) without changing -> zero patchSection calls
+    await user.click(blocks[1]);
+    patchSpy.mockClear();
+    const repeatsInput = screen.getByLabelText(/Repeats \(×\)/i);
+    expect(repeatsInput).toHaveValue(1);
+    await user.click(repeatsInput);
+    await user.tab();
+    expect(patchSpy).not.toHaveBeenCalled();
   });
 
   // @rule F4-R4 (guard)
