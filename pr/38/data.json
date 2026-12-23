@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generatedAt": "2026-12-23T23:09:32.472Z",
+    "generatedAt": "2026-12-23T23:20:14.710Z",
     "headRef": "HEAD",
-    "headSha": "c19a6b3e40a5cc6491cec7c3db6b70b4309999a7",
+    "headSha": "736432b2276d279650908552ef064c0121c5353b",
     "baseRef": "origin/feat/32-collapsible-section-details",
     "prNumber": "38"
   },
@@ -229,7 +229,7 @@
         "layer": "shell",
         "purpose": "Root application shell managing navigation, sticky nav-bar metronome, IndexedDB hydration, Wake Lock, and cross-tab views.",
         "purposeSource": "jsdoc",
-        "communityId": 10,
+        "communityId": 13,
         "communityLabel": "src/storage cluster",
         "methods": [
           {
@@ -240,8 +240,8 @@
             "signature": "App({ repository = drummerRepository }: AppProps)",
             "doc": "",
             "line": 60,
-            "branches": 39,
-            "hash": "20f3482e62fb"
+            "branches": 40,
+            "hash": "7ec45652dbd0"
           }
         ],
         "contractParts": [
@@ -252,8 +252,8 @@
             "signature": "App({ repository = drummerRepository }: AppProps)",
             "doc": "",
             "line": 60,
-            "branches": 39,
-            "hash": "20f3482e62fb"
+            "branches": 40,
+            "hash": "7ec45652dbd0"
           },
           {
             "key": "prop:repository",
@@ -266,7 +266,7 @@
             "hash": "8f28b83764e8"
           }
         ],
-        "totalBranches": 39,
+        "totalBranches": 40,
         "imports": [
           {
             "target": "src/domain/types.ts",
@@ -415,8 +415,8 @@
         "layer": "audio",
         "purpose": "Web Audio Engine exporting playSoftChime, resetChimeAudioContextForTests.",
         "purposeSource": "derived",
-        "communityId": 18,
-        "communityLabel": "src/audio cluster",
+        "communityId": 3,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/audio/chime.ts::getAudioContextCtor",
@@ -494,8 +494,8 @@
         "layer": "audio",
         "purpose": "Web Audio Engine providing DrumSynthController (5 public operations).",
         "purposeSource": "derived",
-        "communityId": 23,
-        "communityLabel": "src/domain cluster",
+        "communityId": 4,
+        "communityLabel": "src/audio cluster",
         "methods": [
           {
             "id": "src/audio/drumSynth.ts::getAudioContextCtor",
@@ -672,7 +672,7 @@
         "layer": "audio",
         "purpose": "Web Audio Engine providing MetronomeEngine (5 public operations).",
         "purposeSource": "derived",
-        "communityId": 1,
+        "communityId": 2,
         "communityLabel": "src/audio cluster",
         "methods": [
           {
@@ -817,7 +817,7 @@
         "layer": "audio",
         "purpose": "Web Audio Engine exporting claimAudioSource, releaseAudioSource, stopAllAudioSources, getActiveAudioSource.",
         "purposeSource": "derived",
-        "communityId": 1,
+        "communityId": 2,
         "communityLabel": "src/audio cluster",
         "methods": [
           {
@@ -916,7 +916,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (DrumNotationEditor) taking 5 input prop(s) and 1 callback(s).",
         "purposeSource": "derived",
-        "communityId": 13,
+        "communityId": 15,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -1221,7 +1221,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (FeederFormModal) taking 3 input prop(s) and 2 callback(s).",
         "purposeSource": "derived",
-        "communityId": 8,
+        "communityId": 9,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -1327,7 +1327,7 @@
         "layer": "ui",
         "purpose": "Technique Feeders library with surface/tag/search filters, live drum notation studio, and automatic nav-bar metronome BPM sync.",
         "purposeSource": "jsdoc",
-        "communityId": 8,
+        "communityId": 9,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -1555,7 +1555,7 @@
         "layer": "ui",
         "purpose": "Full-screen precision metronome configuration view synced with the shared Web Audio metronome controller.",
         "purposeSource": "jsdoc",
-        "communityId": 1,
+        "communityId": 2,
         "communityLabel": "src/audio cluster",
         "methods": [
           {
@@ -1565,7 +1565,7 @@
             "exported": false,
             "signature": "clampInt(raw: string, fallback: number, min: number, max: number): number",
             "doc": "",
-            "line": 25,
+            "line": 28,
             "branches": 2,
             "hash": "b13a55e4d93f"
           },
@@ -1576,7 +1576,7 @@
             "exported": false,
             "signature": "parseInRangeInt(raw: string, min: number, max: number): number | null",
             "doc": "",
-            "line": 33,
+            "line": 36,
             "branches": 4,
             "hash": "87a98cd2083f"
           },
@@ -1587,9 +1587,9 @@
             "exported": true,
             "signature": "MetronomeView({ metronome }: MetronomeViewProps)",
             "doc": "",
-            "line": 45,
-            "branches": 51,
-            "hash": "3d2274d05073"
+            "line": 48,
+            "branches": 54,
+            "hash": "79158be8ddfd"
           }
         ],
         "contractParts": [
@@ -1599,9 +1599,9 @@
             "kind": "component",
             "signature": "MetronomeView({ metronome }: MetronomeViewProps)",
             "doc": "",
-            "line": 45,
-            "branches": 51,
-            "hash": "3d2274d05073"
+            "line": 48,
+            "branches": 54,
+            "hash": "79158be8ddfd"
           },
           {
             "key": "prop:metronome",
@@ -1609,12 +1609,12 @@
             "kind": "input-prop",
             "signature": "metronome: SharedMetronomeController",
             "doc": "",
-            "line": 42,
+            "line": 45,
             "branches": 0,
             "hash": "4a3b9355f39d"
           }
         ],
-        "totalBranches": 57,
+        "totalBranches": 60,
         "imports": [
           {
             "target": "src/domain/metronome.ts",
@@ -1636,20 +1636,16 @@
             "typeOnly": false
           },
           {
-            "target": "src/audio/metronomeEngine.ts",
-            "symbols": [
-              "MetronomeConfig"
-            ],
-            "runtimeSymbols": [],
-            "typeOnly": true
-          },
-          {
             "target": "src/hooks/useSharedMetronome.ts",
             "symbols": [
+              "useMetronomeTick",
+              "MetronomeStartOverrides",
               "SharedMetronomeController"
             ],
-            "runtimeSymbols": [],
-            "typeOnly": true
+            "runtimeSymbols": [
+              "useMetronomeTick"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -1659,7 +1655,7 @@
         "layer": "ui",
         "purpose": "Persistent sticky navigation bar metronome control strip synced to the shared Web Audio metronome controller.",
         "purposeSource": "jsdoc",
-        "communityId": 1,
+        "communityId": 2,
         "communityLabel": "src/audio cluster",
         "methods": [
           {
@@ -1670,8 +1666,8 @@
             "signature": "NavMetronomeBar({ metronome }: NavMetronomeBarProps)",
             "doc": "",
             "line": 12,
-            "branches": 19,
-            "hash": "bbb2cc2ff238"
+            "branches": 20,
+            "hash": "199854345f9a"
           }
         ],
         "contractParts": [
@@ -1682,8 +1678,8 @@
             "signature": "NavMetronomeBar({ metronome }: NavMetronomeBarProps)",
             "doc": "",
             "line": 12,
-            "branches": 19,
-            "hash": "bbb2cc2ff238"
+            "branches": 20,
+            "hash": "199854345f9a"
           },
           {
             "key": "prop:metronome",
@@ -1696,7 +1692,7 @@
             "hash": "4a3b9355f39d"
           }
         ],
-        "totalBranches": 19,
+        "totalBranches": 20,
         "imports": [
           {
             "target": "src/domain/metronome.ts",
@@ -1711,10 +1707,13 @@
           {
             "target": "src/hooks/useSharedMetronome.ts",
             "symbols": [
+              "useMetronomeTick",
               "SharedMetronomeController"
             ],
-            "runtimeSymbols": [],
-            "typeOnly": true
+            "runtimeSymbols": [
+              "useMetronomeTick"
+            ],
+            "typeOnly": false
           }
         ]
       },
@@ -1724,7 +1723,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (RepertoireShelfCard) taking 3 input prop(s) and 1 callback(s).",
         "purposeSource": "derived",
-        "communityId": 7,
+        "communityId": 3,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -1824,8 +1823,8 @@
         "layer": "ui",
         "purpose": "Per-section chart screenshot uploader, thumbnail strip, and fullscreen tap-to-zoom lightbox backed by compressed IndexedDB images.",
         "purposeSource": "jsdoc",
-        "communityId": 8,
-        "communityLabel": "src/components cluster",
+        "communityId": 10,
+        "communityLabel": "src/storage cluster",
         "methods": [
           {
             "id": "src/components/SectionScreenshots.tsx::SectionScreenshots",
@@ -1920,8 +1919,8 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (SettingsModal) taking 3 input prop(s) and 3 callback(s).",
         "purposeSource": "derived",
-        "communityId": 10,
-        "communityLabel": "src/storage cluster",
+        "communityId": 1,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/components/SettingsModal.tsx::readFileAsText",
@@ -2081,8 +2080,8 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (Sm2RatingButtons) taking 1 input prop(s) and 1 callback(s).",
         "purposeSource": "derived",
-        "communityId": 19,
-        "communityLabel": "src/components cluster",
+        "communityId": 0,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/components/Sm2RatingButtons.tsx::Sm2RatingButtons",
@@ -2282,7 +2281,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (SongFormModal) taking 2 input prop(s) and 2 callback(s).",
         "purposeSource": "derived",
-        "communityId": 11,
+        "communityId": 19,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -2433,8 +2432,8 @@
         "layer": "ui",
         "purpose": "Consolidated full-width Song Studio header tile combining song metadata, actions, compact L1–L5 mastery pills, and conditional Cold Recall SM-2 strip.",
         "purposeSource": "jsdoc",
-        "communityId": 11,
-        "communityLabel": "src/components cluster",
+        "communityId": 0,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/components/SongMetadataTile.tsx::SongMetadataTile",
@@ -2587,7 +2586,7 @@
         "purpose": "Split-pane Song Studio workspace combining the top Song Metadata tile, Full-Song Drum Chart, YouTube A-B loop deck, Tempo Ladder, notation editor, and sections manager.",
         "purposeSource": "jsdoc",
         "communityId": 0,
-        "communityLabel": "src/components cluster",
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/components/SongStudio.tsx::SongStudio",
@@ -2991,8 +2990,8 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (SongsView) taking 7 input prop(s) and 13 callback(s).",
         "purposeSource": "derived",
-        "communityId": 11,
-        "communityLabel": "src/components cluster",
+        "communityId": 0,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/components/SongsView.tsx::SongsView",
@@ -3330,8 +3329,8 @@
         "layer": "ui",
         "purpose": "Guided Guitar Pro / MusicXML import review panel and modal for Song Studio & New Song onboarding.",
         "purposeSource": "jsdoc",
-        "communityId": 2,
-        "communityLabel": "src/domain cluster",
+        "communityId": 19,
+        "communityLabel": "src/components cluster",
         "methods": [
           {
             "id": "src/components/TabImportModal.tsx::TabReviewPanel",
@@ -3616,7 +3615,7 @@
         "layer": "ui",
         "purpose": "UI Views & Components component (TempoLadderCard) taking 1 input prop(s) and 1 callback(s).",
         "purposeSource": "derived",
-        "communityId": 3,
+        "communityId": 0,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -3732,8 +3731,8 @@
         "layer": "ui",
         "purpose": "Today 4-block weekday session runner with Warm-Up/Hotspot 1-tap BPM sync, SM-2 spaced review, Pad-Only mode, and session logger.",
         "purposeSource": "jsdoc",
-        "communityId": 19,
-        "communityLabel": "src/components cluster",
+        "communityId": 3,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/components/TodayView.tsx::BlockTimerControls",
@@ -4059,8 +4058,8 @@
         "layer": "ui",
         "purpose": "Embedded YouTube video deck with speed presets, A-B looping, Mark Start/End, 1-tap section Listen handle, and offline/blocked fallback.",
         "purposeSource": "jsdoc",
-        "communityId": 0,
-        "communityLabel": "src/components cluster",
+        "communityId": 4,
+        "communityLabel": "src/audio cluster",
         "methods": [
           {
             "id": "src/components/YouTubePlayer.tsx::loadYouTubeIframeApi",
@@ -4244,7 +4243,7 @@
         "layer": "domain",
         "purpose": "Pure Domain exporting createBackupPayload, parseAndValidateBackup, enforceSingleActiveSong, mergeBackupSmart, +2 more.",
         "purposeSource": "derived",
-        "communityId": 4,
+        "communityId": 1,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -4919,7 +4918,7 @@
         "layer": "domain",
         "purpose": "Pure Domain exporting clampMetronomeBpm, getMetronomeStepsPerBeat, getMetronomeStepLabels, createDefaultAccentPattern, +7 more.",
         "purposeSource": "derived",
-        "communityId": 1,
+        "communityId": 2,
         "communityLabel": "src/audio cluster",
         "methods": [
           {
@@ -5165,7 +5164,7 @@
         "layer": "domain",
         "purpose": "Pure Domain exporting toLocalDateKey, addDaysToDateKey, clampBpm, isSectionDecoded, +12 more.",
         "purposeSource": "derived",
-        "communityId": 3,
+        "communityId": 0,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -5549,8 +5548,8 @@
         "layer": "domain",
         "purpose": "Pure Domain exporting parseYouTubeVideoId, sanitizeHttpUrl, normalizeYouTubeUrl, parseYouTubeChapters, +6 more.",
         "purposeSource": "derived",
-        "communityId": 0,
-        "communityLabel": "src/components cluster",
+        "communityId": 8,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/domain/songStudio.ts::parseYouTubeVideoId",
@@ -5808,7 +5807,7 @@
         "layer": "domain",
         "purpose": "Lazy-loaded Guitar Pro / MusicXML parser powered by @coderline/alphatab.",
         "purposeSource": "jsdoc",
-        "communityId": 2,
+        "communityId": 17,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -5913,7 +5912,7 @@
         "layer": "domain",
         "purpose": "Pure Guitar Pro / MusicXML drum-track analyzer: sections, 4/4 grooves, technique tags, hotspots, and YouTube offset math.",
         "purposeSource": "jsdoc",
-        "communityId": 2,
+        "communityId": 7,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -6236,7 +6235,7 @@
         "layer": "domain",
         "purpose": "Pure Domain exporting clampSessionMinutes, groupSectionsBySong, matchWarmUpFeeders, pickDailyDefaultFeeder, +3 more.",
         "purposeSource": "derived",
-        "communityId": 7,
+        "communityId": 3,
         "communityLabel": "src/domain cluster",
         "methods": [
           {
@@ -6459,7 +6458,7 @@
         "layer": "domain",
         "purpose": "Pure Domain definitions and shared types.",
         "purposeSource": "derived",
-        "communityId": 8,
+        "communityId": 9,
         "communityLabel": "src/components cluster",
         "methods": [],
         "contractParts": [],
@@ -6472,8 +6471,8 @@
         "layer": "hooks",
         "purpose": "Browser Hooks exporting formatTimerSeconds, useBlockTimer.",
         "purposeSource": "derived",
-        "communityId": 18,
-        "communityLabel": "src/audio cluster",
+        "communityId": 3,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/hooks/useBlockTimer.ts::formatTimerSeconds",
@@ -6540,7 +6539,7 @@
         "layer": "hooks",
         "purpose": "Browser Hooks exporting useDialog.",
         "purposeSource": "derived",
-        "communityId": 8,
+        "communityId": 9,
         "communityLabel": "src/components cluster",
         "methods": [
           {
@@ -6574,9 +6573,9 @@
         "id": "src/hooks/useSharedMetronome.ts",
         "name": "useSharedMetronome.ts",
         "layer": "hooks",
-        "purpose": "Shared Web Audio metronome controller hook owning live engine, tempo, accents, subdivision, Auto-Ladder, and Gap Click state across all tabs.",
+        "purpose": "Shared Web Audio metronome controller hook owning live engine, tempo, accents, subdivision, Auto-Ladder, Gap Click, and tick subscription across all tabs.",
         "purposeSource": "jsdoc",
-        "communityId": 1,
+        "communityId": 2,
         "communityLabel": "src/audio cluster",
         "methods": [
           {
@@ -6586,9 +6585,20 @@
             "exported": false,
             "signature": "defaultLadderCap(bpm: number): number",
             "doc": "",
-            "line": 49,
+            "line": 55,
             "branches": 0,
             "hash": "34e615845477"
+          },
+          {
+            "id": "src/hooks/useSharedMetronome.ts::useMetronomeTick",
+            "name": "useMetronomeTick",
+            "kind": "function",
+            "exported": true,
+            "signature": "useMetronomeTick(metronome: Pick<SharedMetronomeController, 'subscribeTick' | 'getTick'>): MetronomeTick | null",
+            "doc": "",
+            "line": 59,
+            "branches": 0,
+            "hash": "798b9ecdb360"
           },
           {
             "id": "src/hooks/useSharedMetronome.ts::useSharedMetronome",
@@ -6597,21 +6607,31 @@
             "exported": true,
             "signature": "useSharedMetronome(initialBpm?: number): SharedMetronomeController",
             "doc": "",
-            "line": 53,
+            "line": 65,
             "branches": 30,
-            "hash": "514826fee961"
+            "hash": "d62106f38946"
           }
         ],
         "contractParts": [
+          {
+            "key": "useMetronomeTick",
+            "name": "useMetronomeTick",
+            "kind": "export",
+            "signature": "useMetronomeTick(metronome: Pick<SharedMetronomeController, 'subscribeTick' | 'getTick'>): MetronomeTick | null",
+            "doc": "",
+            "line": 59,
+            "branches": 0,
+            "hash": "798b9ecdb360"
+          },
           {
             "key": "useSharedMetronome",
             "name": "useSharedMetronome",
             "kind": "export",
             "signature": "useSharedMetronome(initialBpm?: number): SharedMetronomeController",
             "doc": "",
-            "line": 53,
+            "line": 65,
             "branches": 30,
-            "hash": "514826fee961"
+            "hash": "d62106f38946"
           }
         ],
         "totalBranches": 30,
@@ -6723,7 +6743,7 @@
         "layer": "storage",
         "purpose": "Storage & Media providing DrummerRepository (24 public operations).",
         "purposeSource": "derived",
-        "communityId": 10,
+        "communityId": 26,
         "communityLabel": "src/storage cluster",
         "methods": [
           {
@@ -7052,7 +7072,7 @@
         "layer": "storage",
         "purpose": "Storage & Media exporting compressImageFile.",
         "purposeSource": "derived",
-        "communityId": 16,
+        "communityId": 10,
         "communityLabel": "src/storage cluster",
         "methods": [
           {
@@ -7121,8 +7141,8 @@
         "layer": "storage",
         "purpose": "Storage & Media exporting createStarterSeed.",
         "purposeSource": "derived",
-        "communityId": 22,
-        "communityLabel": "src/storage cluster",
+        "communityId": 1,
+        "communityLabel": "src/domain cluster",
         "methods": [
           {
             "id": "src/storage/seedData.ts::makeRow",
@@ -7633,16 +7653,6 @@
       },
       {
         "source": "src/components/MetronomeView.tsx",
-        "target": "src/audio/metronomeEngine.ts",
-        "relation": "imports",
-        "symbols": [
-          "MetronomeConfig"
-        ],
-        "runtimeSymbols": [],
-        "typeOnly": true
-      },
-      {
-        "source": "src/components/MetronomeView.tsx",
         "target": "src/domain/metronome.ts",
         "relation": "imports",
         "symbols": [
@@ -7667,10 +7677,14 @@
         "target": "src/hooks/useSharedMetronome.ts",
         "relation": "imports",
         "symbols": [
+          "useMetronomeTick",
+          "MetronomeStartOverrides",
           "SharedMetronomeController"
         ],
-        "runtimeSymbols": [],
-        "typeOnly": true
+        "runtimeSymbols": [
+          "useMetronomeTick"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/NavMetronomeBar.tsx",
@@ -7689,10 +7703,13 @@
         "target": "src/hooks/useSharedMetronome.ts",
         "relation": "imports",
         "symbols": [
+          "useMetronomeTick",
           "SharedMetronomeController"
         ],
-        "runtimeSymbols": [],
-        "typeOnly": true
+        "runtimeSymbols": [
+          "useMetronomeTick"
+        ],
+        "typeOnly": false
       },
       {
         "source": "src/components/RepertoireShelfCard.tsx",
@@ -9996,6 +10013,14 @@
         "crossFile": true
       },
       {
+        "key": "src/components/MetronomeView.tsx::MetronomeView=>src/hooks/useSharedMetronome.ts::useMetronomeTick",
+        "sourceFile": "src/components/MetronomeView.tsx",
+        "sourceSymbol": "MetronomeView",
+        "targetFile": "src/hooks/useSharedMetronome.ts",
+        "targetSymbol": "useMetronomeTick",
+        "crossFile": true
+      },
+      {
         "key": "src/components/MetronomeView.tsx::resolveAllDrafts=>src/components/MetronomeView.tsx::clampInt",
         "sourceFile": "src/components/MetronomeView.tsx",
         "sourceSymbol": "resolveAllDrafts",
@@ -10009,6 +10034,14 @@
         "sourceSymbol": "NavMetronomeBar",
         "targetFile": "src/domain/metronome.ts",
         "targetSymbol": "getMetronomeStepsPerBeat",
+        "crossFile": true
+      },
+      {
+        "key": "src/components/NavMetronomeBar.tsx::NavMetronomeBar=>src/hooks/useSharedMetronome.ts::useMetronomeTick",
+        "sourceFile": "src/components/NavMetronomeBar.tsx",
+        "sourceSymbol": "NavMetronomeBar",
+        "targetFile": "src/hooks/useSharedMetronome.ts",
+        "targetSymbol": "useMetronomeTick",
         "crossFile": true
       },
       {
@@ -13578,7 +13611,7 @@
               "setOffline",
               "toEqual"
             ],
-            "hash": "d14aa10bb150"
+            "hash": "930ece113adc"
           },
           {
             "id": "e2e/metronome.spec.ts::::renders sticky nav-bar metronome across tabs with shared state, 1-tap Today sync, Song Studio/Feeders auto-sync, Gap pulse, and offline playback",
@@ -13662,7 +13695,7 @@
               "setOffline",
               "toEqual"
             ],
-            "hash": "7333bef98f93"
+            "hash": "9bfd5c8376e8"
           }
         ],
         "stringMentions": [
@@ -15570,10 +15603,12 @@
               "r",
               "setTimeout",
               "waitFor",
+              "tab",
+              "toHaveValue",
               "length",
               "toBe"
             ],
-            "hash": "b3fd3bb8bb20"
+            "hash": "014abd6f6356"
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
@@ -15581,7 +15616,7 @@
             "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
             "category": "edge",
             "ruleTags": [],
-            "line": 284,
+            "line": 288,
             "file": "src/components/Metronome.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -15620,7 +15655,7 @@
                 "role": "guard"
               }
             ],
-            "line": 307,
+            "line": 311,
             "file": "src/components/Metronome.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -15635,15 +15670,14 @@
               "render",
               "App",
               "repository",
-              "openMetronomeTab",
+              "screen",
+              "findByRole",
+              "name",
               "click",
               "within",
-              "screen",
               "getByTestId",
               "getByRole",
-              "name",
               "expect",
-              "findByRole",
               "toHaveTextContent",
               "queryByRole",
               "not",
@@ -15651,9 +15685,10 @@
               "installFakeAudioContext",
               "state",
               "rejectResume",
+              "openMetronomeTab",
               "toHaveAttribute"
             ],
-            "hash": "c10e3fca6149"
+            "hash": "24c31c8efe80"
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
@@ -15670,7 +15705,7 @@
                 "role": "default"
               }
             ],
-            "line": 332,
+            "line": 336,
             "file": "src/components/Metronome.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -15750,7 +15785,7 @@
                 "role": "default"
               }
             ],
-            "line": 437,
+            "line": 441,
             "file": "src/components/Metronome.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -15801,7 +15836,7 @@
               "setTimeout",
               "toBeInTheDocument"
             ],
-            "hash": "6541292a93de"
+            "hash": "0bb03e9c5361"
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
@@ -15814,7 +15849,7 @@
                 "role": "default"
               }
             ],
-            "line": 521,
+            "line": 526,
             "file": "src/components/Metronome.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -21477,9 +21512,11 @@
           {
             "target": "src/hooks/useSharedMetronome.ts",
             "symbols": [
+              "useMetronomeTick",
               "useSharedMetronome"
             ],
             "runtimeSymbols": [
+              "useMetronomeTick",
               "useSharedMetronome"
             ],
             "typeOnly": false
@@ -21593,6 +21630,7 @@
               "window",
               "AudioContext",
               "result",
+              "unmount",
               "renderHook",
               "useSharedMetronome",
               "act",
@@ -21604,9 +21642,58 @@
               "audioError",
               "toMatch",
               "clearAudioError",
-              "toBeNull"
+              "toBeNull",
+              "installFakeAudioContext",
+              "state",
+              "rejectResume",
+              "rejected",
+              "waitFor"
             ],
-            "hash": "cde8d06b0416"
+            "hash": "056c38282e1d"
+          },
+          {
+            "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+            "suite": "useSharedMetronome",
+            "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+            "category": "core",
+            "ruleTags": [
+              {
+                "ruleId": "F2-R2",
+                "role": "guard"
+              }
+            ],
+            "line": 207,
+            "file": "src/hooks/useSharedMetronome.test.ts",
+            "layer": "test-unit",
+            "calledIdentifiers": [
+              "contexts",
+              "installFakeAudioContext",
+              "hostRenders",
+              "result",
+              "rerender",
+              "renderHook",
+              "initialBpm",
+              "useSharedMetronome",
+              "initialProps",
+              "undefined",
+              "expect",
+              "current",
+              "bpm",
+              "toBe",
+              "autoLadder",
+              "maxBpm",
+              "tickHook",
+              "useMetronomeTick",
+              "act",
+              "togglePlay",
+              "rendersAfterStart",
+              "currentTime",
+              "waitFor",
+              "not",
+              "toBeNull",
+              "unmount"
+            ],
+            "hash": "51e2850f4f6d"
           }
         ],
         "stringMentions": [
@@ -21627,7 +21714,9 @@
           "dedupes syncContextBpm on identical syncKey so manual nudges are preserved, and snaps when syncKey or bpm changes",
           "sec-1",
           "sec-2",
-          "surfaces and clears audio errors when AudioContext is unavailable or resume rejects"
+          "surfaces and clears audio errors when AudioContext is unavailable or resume rejects",
+          "suspended",
+          "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick"
         ]
       },
       {
@@ -22669,35 +22758,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -23391,35 +23480,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -23451,7 +23540,7 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::manages shared BPM, nudges, subdivisions, accents, Gap Click, Auto-Ladder, Tap Tempo, and clean unmount disposal",
@@ -23473,6 +23562,13 @@
               "title": "surfaces and clears audio errors when AudioContext is unavailable or resume rejects",
               "category": "fault",
               "line": 178
+            },
+            {
+              "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "suite": "useSharedMetronome",
+              "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "category": "core",
+              "line": 207
             }
           ]
         }
@@ -23506,35 +23602,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -23669,7 +23765,7 @@
           "symbols": [
             "stopAllAudioSources"
           ],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::manages shared BPM, nudges, subdivisions, accents, Gap Click, Auto-Ladder, Tap Tempo, and clean unmount disposal",
@@ -23691,6 +23787,13 @@
               "title": "surfaces and clears audio errors when AudioContext is unavailable or resume rejects",
               "category": "fault",
               "line": 178
+            },
+            {
+              "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "suite": "useSharedMetronome",
+              "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "category": "core",
+              "line": 207
             }
           ]
         },
@@ -24658,35 +24761,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -27988,35 +28091,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -28809,35 +28912,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -28869,7 +28972,7 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::manages shared BPM, nudges, subdivisions, accents, Gap Click, Auto-Ladder, Tap Tempo, and clean unmount disposal",
@@ -28891,6 +28994,13 @@
               "title": "surfaces and clears audio errors when AudioContext is unavailable or resume rejects",
               "category": "fault",
               "line": 178
+            },
+            {
+              "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "suite": "useSharedMetronome",
+              "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "category": "core",
+              "line": 207
             }
           ]
         }
@@ -29925,35 +30035,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -31818,35 +31928,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -32438,9 +32548,10 @@
           "layer": "test-unit",
           "relation": "direct",
           "symbols": [
+            "useMetronomeTick",
             "useSharedMetronome"
           ],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::manages shared BPM, nudges, subdivisions, accents, Gap Click, Auto-Ladder, Tap Tempo, and clean unmount disposal",
@@ -32462,6 +32573,13 @@
               "title": "surfaces and clears audio errors when AudioContext is unavailable or resume rejects",
               "category": "fault",
               "line": 178
+            },
+            {
+              "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "suite": "useSharedMetronome",
+              "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "category": "core",
+              "line": 207
             }
           ]
         },
@@ -32542,35 +32660,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -32748,35 +32866,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -33768,35 +33886,35 @@
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "category": "edge",
-              "line": 284
+              "line": 288
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
               "category": "fault",
-              "line": 307
+              "line": 311
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "category": "core",
-              "line": 332
+              "line": 336
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "category": "edge",
-              "line": 437
+              "line": 441
             },
             {
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "category": "core",
-              "line": 521
+              "line": 526
             }
           ]
         },
@@ -34071,7 +34189,7 @@
           "category": "edge",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-          "line": 284
+          "line": 288
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
@@ -34081,7 +34199,7 @@
           "category": "fault",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-          "line": 307
+          "line": 311
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
@@ -34091,7 +34209,7 @@
           "category": "core",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-          "line": 332
+          "line": 336
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
@@ -34101,7 +34219,7 @@
           "category": "edge",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-          "line": 437
+          "line": 441
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
@@ -34111,7 +34229,7 @@
           "category": "core",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-          "line": 521
+          "line": 526
         },
         {
           "id": "src/components/SettingsBackup.test.tsx::Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Restore::exports a JSON backup file, rejects malformed imports without mutating data, and completes Smart Merge & Full Replace",
@@ -34463,7 +34581,7 @@
           "category": "edge",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-          "line": 284
+          "line": 288
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
@@ -34473,7 +34591,7 @@
           "category": "fault",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-          "line": 307
+          "line": 311
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
@@ -34483,7 +34601,7 @@
           "category": "core",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-          "line": 332
+          "line": 336
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
@@ -34493,7 +34611,7 @@
           "category": "edge",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-          "line": 437
+          "line": 441
         },
         {
           "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
@@ -34503,7 +34621,7 @@
           "category": "core",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-          "line": 521
+          "line": 526
         },
         {
           "id": "src/components/SettingsBackup.test.tsx::Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Restore::exports a JSON backup file, rejects malformed imports without mutating data, and completes Smart Merge & Full Replace",
@@ -34869,7 +34987,7 @@
           "category": "core",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-          "line": 332
+          "line": 336
         },
         {
           "id": "src/components/SettingsBackup.test.tsx::Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Restore::exports a JSON backup file, rejects malformed imports without mutating data, and completes Smart Merge & Full Replace",
@@ -35071,7 +35189,7 @@
           "category": "core",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-          "line": 332
+          "line": 336
         },
         {
           "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::shows a clean empty state when no active song exists and jumps to Songs or Song Studio from Repertoire Shelf",
@@ -36998,6 +37116,28 @@
           "suite": "useSharedMetronome",
           "title": "surfaces and clears audio errors when AudioContext is unavailable or resume rejects",
           "line": 178
+        },
+        {
+          "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+          "testFile": "src/hooks/useSharedMetronome.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "useSharedMetronome",
+          "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+          "line": 207
+        }
+      ],
+      "src/hooks/useSharedMetronome.ts::useMetronomeTick": [
+        {
+          "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+          "testFile": "src/hooks/useSharedMetronome.test.ts",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "useSharedMetronome",
+          "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+          "line": 207
         }
       ],
       "src/storage/db.ts::createRepository": [
@@ -37340,7 +37480,7 @@
             "level": "Behavioral UI",
             "category": "core",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332
+            "line": 336
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
@@ -37349,7 +37489,7 @@
             "level": "Behavioral UI",
             "category": "edge",
             "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-            "line": 437
+            "line": 441
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
@@ -37358,7 +37498,7 @@
             "level": "Behavioral UI",
             "category": "core",
             "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-            "line": 521
+            "line": 526
           },
           {
             "id": "e2e/metronome.spec.ts::::renders sticky nav-bar metronome across tabs with shared state, 1-tap Today sync, Song Studio/Feeders auto-sync, Gap pulse, and offline playback",
@@ -37378,7 +37518,7 @@
             "level": "Behavioral UI",
             "category": "fault",
             "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-            "line": 307
+            "line": 311
           },
           {
             "id": "src/domain/metronome.test.ts::Pure Domain: Metronome Math::computes Tap Tempo from averaged intervals, clamps to [30, 300], and resets after idle pause > 2.5s",
@@ -37442,6 +37582,15 @@
             "category": "fault",
             "title": "surfaces and clears audio errors when AudioContext is unavailable or resume rejects",
             "line": 178
+          },
+          {
+            "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+            "testFile": "src/hooks/useSharedMetronome.test.ts",
+            "layer": "test-unit",
+            "level": "Unit / Boundary",
+            "category": "core",
+            "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+            "line": 207
           }
         ]
       },
@@ -37454,7 +37603,7 @@
             "level": "Behavioral UI",
             "category": "core",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332
+            "line": 336
           },
           {
             "id": "src/components/SongStudio.test.tsx::Songs Shelf & Song Studio Behavioral UI::supports 1-tap Listen to seek/play/A-B loop YouTube with mutual audio hand-off, and disables gracefully when offline, unlinked, or startSec is unset",
@@ -38260,8 +38409,8 @@
       }
     },
     "graphifyMeta": {
-      "nodeCount": 753,
-      "edgeCount": 2037,
+      "nodeCount": 755,
+      "edgeCount": 2042,
       "godNodes": [
         {
           "id": "src_app_app",
@@ -38327,77 +38476,77 @@
       "communities": [
         {
           "id": 0,
-          "label": "src/components cluster",
-          "size": 69
+          "label": "src/domain cluster",
+          "size": 82
         },
         {
           "id": 1,
-          "label": "src/audio cluster",
-          "size": 68
+          "label": "src/domain cluster",
+          "size": 71
         },
         {
           "id": 2,
-          "label": "src/domain cluster",
-          "size": 65
+          "label": "src/audio cluster",
+          "size": 67
         },
         {
           "id": 3,
           "label": "src/domain cluster",
-          "size": 53
+          "size": 59
         },
         {
           "id": 4,
-          "label": "src/domain cluster",
-          "size": 40
+          "label": "src/audio cluster",
+          "size": 43
         },
         {
           "id": 5,
           "label": "src/App.tsx cluster",
-          "size": 35
+          "size": 36
         },
         {
           "id": 6,
           "label": "src/storage cluster",
-          "size": 27
+          "size": 26
         },
         {
           "id": 7,
           "label": "src/domain cluster",
-          "size": 24
+          "size": 23
         },
         {
           "id": 8,
-          "label": "src/components cluster",
+          "label": "src/domain cluster",
           "size": 22
         },
         {
           "id": 9,
           "label": "src/components cluster",
-          "size": 22
+          "size": 21
         },
         {
           "id": 10,
           "label": "src/storage cluster",
-          "size": 18
+          "size": 21
         },
         {
           "id": 11,
           "label": "src/components cluster",
-          "size": 18
+          "size": 21
         },
         {
           "id": 12,
           "label": "src/domain cluster",
-          "size": 18
+          "size": 21
         },
         {
           "id": 13,
-          "label": "src/components cluster",
-          "size": 17
+          "label": "src/storage cluster",
+          "size": 20
         },
         {
           "id": 14,
-          "label": "src/storage cluster",
+          "label": "src/components cluster",
           "size": 17
         },
         {
@@ -38407,18 +38556,18 @@
         },
         {
           "id": 16,
-          "label": "src/storage cluster",
-          "size": 16
+          "label": "src/components cluster",
+          "size": 17
         },
         {
           "id": 17,
-          "label": "src/audio cluster",
-          "size": 15
+          "label": "src/domain cluster",
+          "size": 16
         },
         {
           "id": 18,
-          "label": "src/audio cluster",
-          "size": 13
+          "label": "src/components cluster",
+          "size": 16
         },
         {
           "id": 19,
@@ -38427,106 +38576,96 @@
         },
         {
           "id": 20,
-          "label": "src/storage cluster",
-          "size": 13
+          "label": "src/components cluster",
+          "size": 12
         },
         {
           "id": 21,
           "label": "src/components cluster",
-          "size": 12
+          "size": 10
         },
         {
           "id": 22,
-          "label": "src/storage cluster",
-          "size": 12
-        },
-        {
-          "id": 23,
-          "label": "src/domain cluster",
-          "size": 11
-        },
-        {
-          "id": 24,
-          "label": "src/components cluster",
-          "size": 10
-        },
-        {
-          "id": 25,
-          "label": "src/components cluster",
-          "size": 10
-        },
-        {
-          "id": 26,
-          "label": "src/components cluster",
-          "size": 10
-        },
-        {
-          "id": 27,
-          "label": "src/components cluster",
-          "size": 10
-        },
-        {
-          "id": 28,
           "label": "src/audio cluster",
           "size": 9
         },
         {
-          "id": 29,
+          "id": 23,
           "label": "e2e/metronome.spec.ts cluster",
           "size": 8
         },
         {
-          "id": 30,
+          "id": 24,
           "label": "src/components cluster",
           "size": 8
         },
         {
-          "id": 31,
+          "id": 25,
           "label": "e2e/backup-and-tablet-qa.spec.ts cluster",
           "size": 7
         },
         {
-          "id": 32,
+          "id": 26,
+          "label": "src/storage cluster",
+          "size": 7
+        },
+        {
+          "id": 27,
           "label": "src/components cluster",
           "size": 7
         },
         {
-          "id": 33,
+          "id": 28,
+          "label": "src/components cluster",
+          "size": 7
+        },
+        {
+          "id": 29,
+          "label": "src/components cluster",
+          "size": 7
+        },
+        {
+          "id": 30,
           "label": "e2e/drum-notation.spec.ts cluster",
           "size": 6
         },
         {
-          "id": 34,
+          "id": 31,
           "label": "e2e/app-shell.spec.ts cluster",
           "size": 5
         },
         {
-          "id": 35,
+          "id": 32,
           "label": "e2e/full-song-chart.spec.ts cluster",
           "size": 5
         },
         {
-          "id": 36,
+          "id": 33,
           "label": "e2e/section-details.spec.ts cluster",
           "size": 5
         },
         {
-          "id": 37,
+          "id": 34,
           "label": "e2e/song-studio.spec.ts cluster",
           "size": 5
         },
         {
-          "id": 38,
+          "id": 35,
           "label": "e2e/tempo-ladder.spec.ts cluster",
           "size": 5
         },
         {
-          "id": 39,
+          "id": 36,
           "label": "e2e/today-runner.spec.ts cluster",
           "size": 5
         },
         {
-          "id": 40,
+          "id": 37,
+          "label": "src/domain cluster",
+          "size": 5
+        },
+        {
+          "id": 38,
           "label": "src/test cluster",
           "size": 3
         }
@@ -38540,7 +38679,7 @@
           "id": "src/components/NavMetronomeBar.tsx",
           "name": "NavMetronomeBar.tsx",
           "layer": "ui",
-          "totalBranches": 19
+          "totalBranches": 20
         },
         {
           "id": "src/hooks/useSharedMetronome.ts",
@@ -38555,7 +38694,7 @@
           "name": "App.tsx",
           "layer": "shell",
           "branchesBefore": 38,
-          "branchesAfter": 39
+          "branchesAfter": 40
         },
         {
           "id": "src/components/FeedersView.tsx",
@@ -38569,7 +38708,7 @@
           "name": "MetronomeView.tsx",
           "layer": "ui",
           "branchesBefore": 68,
-          "branchesAfter": 57
+          "branchesAfter": 60
         },
         {
           "id": "src/components/SongStudio.tsx",
@@ -38607,18 +38746,24 @@
           "file": "src/components/NavMetronomeBar.tsx",
           "name": "NavMetronomeBar",
           "line": 12,
-          "branches": 19
+          "branches": 20
         },
         {
           "file": "src/hooks/useSharedMetronome.ts",
           "name": "defaultLadderCap",
-          "line": 49,
+          "line": 55,
+          "branches": 0
+        },
+        {
+          "file": "src/hooks/useSharedMetronome.ts",
+          "name": "useMetronomeTick",
+          "line": 59,
           "branches": 0
         },
         {
           "file": "src/hooks/useSharedMetronome.ts",
           "name": "useSharedMetronome",
-          "line": 53,
+          "line": 65,
           "branches": 30
         }
       ],
@@ -38628,7 +38773,7 @@
           "name": "App",
           "line": 60,
           "branchesBefore": 38,
-          "branchesAfter": 39
+          "branchesAfter": 40
         },
         {
           "file": "src/components/FeedersView.tsx",
@@ -38640,9 +38785,9 @@
         {
           "file": "src/components/MetronomeView.tsx",
           "name": "MetronomeView",
-          "line": 45,
+          "line": 48,
           "branchesBefore": 62,
-          "branchesAfter": 51
+          "branchesAfter": 54
         },
         {
           "file": "src/components/SongStudio.tsx",
@@ -38697,6 +38842,8 @@
           "target": "src/hooks/useSharedMetronome.ts",
           "relation": "imports",
           "symbols": [
+            "useMetronomeTick",
+            "MetronomeStartOverrides",
             "SharedMetronomeController"
           ]
         },
@@ -38713,6 +38860,7 @@
           "target": "src/hooks/useSharedMetronome.ts",
           "relation": "imports",
           "symbols": [
+            "useMetronomeTick",
             "SharedMetronomeController"
           ]
         },
@@ -38776,6 +38924,17 @@
           ]
         },
         {
+          "source": "src/components/MetronomeView.tsx",
+          "target": "src/audio/metronomeEngine.ts",
+          "relation": "imports",
+          "symbols": [
+            "createMetronomeEngine",
+            "MetronomeConfig",
+            "MetronomeEngine",
+            "MetronomeTick"
+          ]
+        },
+        {
           "source": "src/components/SongStudio.tsx",
           "target": "src/components/CompactMetronomeBar.tsx",
           "relation": "imports",
@@ -38812,11 +38971,27 @@
           "crossFile": true
         },
         {
+          "key": "src/components/MetronomeView.tsx::MetronomeView=>src/hooks/useSharedMetronome.ts::useMetronomeTick",
+          "sourceFile": "src/components/MetronomeView.tsx",
+          "sourceSymbol": "MetronomeView",
+          "targetFile": "src/hooks/useSharedMetronome.ts",
+          "targetSymbol": "useMetronomeTick",
+          "crossFile": true
+        },
+        {
           "key": "src/components/NavMetronomeBar.tsx::NavMetronomeBar=>src/domain/metronome.ts::getMetronomeStepsPerBeat",
           "sourceFile": "src/components/NavMetronomeBar.tsx",
           "sourceSymbol": "NavMetronomeBar",
           "targetFile": "src/domain/metronome.ts",
           "targetSymbol": "getMetronomeStepsPerBeat",
+          "crossFile": true
+        },
+        {
+          "key": "src/components/NavMetronomeBar.tsx::NavMetronomeBar=>src/hooks/useSharedMetronome.ts::useMetronomeTick",
+          "sourceFile": "src/components/NavMetronomeBar.tsx",
+          "sourceSymbol": "NavMetronomeBar",
+          "targetFile": "src/hooks/useSharedMetronome.ts",
+          "targetSymbol": "useMetronomeTick",
           "crossFile": true
         },
         {
@@ -39082,35 +39257,35 @@
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
           "category": "edge",
-          "line": 284
+          "line": 288
         },
         {
           "file": "src/components/Metronome.test.tsx",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
           "category": "fault",
-          "line": 307
+          "line": 311
         },
         {
           "file": "src/components/Metronome.test.tsx",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
           "category": "core",
-          "line": 332
+          "line": 336
         },
         {
           "file": "src/components/Metronome.test.tsx",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
           "category": "edge",
-          "line": 437
+          "line": 441
         },
         {
           "file": "src/components/Metronome.test.tsx",
           "suite": "Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI",
           "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
           "category": "core",
-          "line": 521
+          "line": 526
         },
         {
           "file": "src/hooks/useSharedMetronome.test.ts",
@@ -39132,6 +39307,13 @@
           "title": "surfaces and clears audio errors when AudioContext is unavailable or resume rejects",
           "category": "fault",
           "line": 178
+        },
+        {
+          "file": "src/hooks/useSharedMetronome.test.ts",
+          "suite": "useSharedMetronome",
+          "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+          "category": "core",
+          "line": 207
         }
       ],
       "modified": [
@@ -39253,7 +39435,7 @@
             "file": "src/components/NavMetronomeBar.tsx",
             "name": "NavMetronomeBar",
             "line": 12,
-            "branches": 19
+            "branches": 20
           }
         ],
         "alteredMethods": [],
@@ -39287,13 +39469,19 @@
           {
             "file": "src/hooks/useSharedMetronome.ts",
             "name": "defaultLadderCap",
-            "line": 49,
+            "line": 55,
+            "branches": 0
+          },
+          {
+            "file": "src/hooks/useSharedMetronome.ts",
+            "name": "useMetronomeTick",
+            "line": 59,
             "branches": 0
           },
           {
             "file": "src/hooks/useSharedMetronome.ts",
             "name": "useSharedMetronome",
-            "line": 53,
+            "line": 65,
             "branches": 30
           }
         ],
@@ -39324,6 +39512,14 @@
             "line": 178
           },
           {
+            "testFile": "src/hooks/useSharedMetronome.test.ts",
+            "layer": "test-unit",
+            "relation": "direct",
+            "category": "core",
+            "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+            "line": 207
+          },
+          {
             "testFile": "src/components/Metronome.test.tsx",
             "layer": "test-unit",
             "relation": "behavioral-ui",
@@ -39345,7 +39541,7 @@
             "relation": "behavioral-ui",
             "category": "edge",
             "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-            "line": 284
+            "line": 288
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39353,7 +39549,7 @@
             "relation": "behavioral-ui",
             "category": "fault",
             "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-            "line": 307
+            "line": 311
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39361,7 +39557,7 @@
             "relation": "behavioral-ui",
             "category": "core",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332
+            "line": 336
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39369,7 +39565,7 @@
             "relation": "behavioral-ui",
             "category": "edge",
             "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-            "line": 437
+            "line": 441
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39377,7 +39573,7 @@
             "relation": "behavioral-ui",
             "category": "core",
             "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-            "line": 521
+            "line": 526
           },
           {
             "testFile": "e2e/metronome.spec.ts",
@@ -39460,7 +39656,7 @@
             "name": "App",
             "line": 60,
             "branchesBefore": 38,
-            "branchesAfter": 39
+            "branchesAfter": 40
           }
         ],
         "prTests": [
@@ -39486,7 +39682,7 @@
             "relation": "direct",
             "category": "edge",
             "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-            "line": 284
+            "line": 288
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39494,7 +39690,7 @@
             "relation": "direct",
             "category": "fault",
             "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-            "line": 307
+            "line": 311
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39502,7 +39698,7 @@
             "relation": "direct",
             "category": "core",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332
+            "line": 336
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39510,7 +39706,7 @@
             "relation": "direct",
             "category": "edge",
             "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-            "line": 437
+            "line": 441
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39518,7 +39714,7 @@
             "relation": "direct",
             "category": "core",
             "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-            "line": 521
+            "line": 526
           },
           {
             "testFile": "src/components/SongStudio.test.tsx",
@@ -39948,9 +40144,9 @@
           {
             "file": "src/components/MetronomeView.tsx",
             "name": "MetronomeView",
-            "line": 45,
+            "line": 48,
             "branchesBefore": 62,
-            "branchesAfter": 51
+            "branchesAfter": 54
           }
         ],
         "prTests": [
@@ -39976,7 +40172,7 @@
             "relation": "behavioral-ui",
             "category": "edge",
             "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-            "line": 284
+            "line": 288
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39984,7 +40180,7 @@
             "relation": "behavioral-ui",
             "category": "fault",
             "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-            "line": 307
+            "line": 311
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -39992,7 +40188,7 @@
             "relation": "behavioral-ui",
             "category": "core",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332
+            "line": 336
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -40000,7 +40196,7 @@
             "relation": "behavioral-ui",
             "category": "edge",
             "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-            "line": 437
+            "line": 441
           },
           {
             "testFile": "src/components/Metronome.test.tsx",
@@ -40008,7 +40204,7 @@
             "relation": "behavioral-ui",
             "category": "core",
             "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-            "line": 521
+            "line": 526
           },
           {
             "testFile": "e2e/metronome.spec.ts",
@@ -40697,6 +40893,30 @@
           {
             "step": 1,
             "source": "src/components/MetronomeView.tsx",
+            "target": "src/hooks/useSharedMetronome.ts",
+            "symbols": [
+              "useMetronomeTick"
+            ],
+            "verb": "uses hook",
+            "shortLabel": "uses useMetronomeTick",
+            "description": "Subscribes to browser hook useMetronomeTick",
+            "isNew": true
+          },
+          {
+            "step": 2,
+            "source": "src/components/NavMetronomeBar.tsx",
+            "target": "src/hooks/useSharedMetronome.ts",
+            "symbols": [
+              "useMetronomeTick"
+            ],
+            "verb": "uses hook",
+            "shortLabel": "uses useMetronomeTick",
+            "description": "Subscribes to browser hook useMetronomeTick",
+            "isNew": true
+          },
+          {
+            "step": 3,
+            "source": "src/components/MetronomeView.tsx",
             "target": "src/domain/metronome.ts",
             "symbols": [
               "MAX_METRONOME_BPM",
@@ -40710,7 +40930,7 @@
             "isNew": false
           },
           {
-            "step": 2,
+            "step": 4,
             "source": "src/components/NavMetronomeBar.tsx",
             "target": "src/domain/metronome.ts",
             "symbols": [
@@ -40722,7 +40942,7 @@
             "isNew": true
           },
           {
-            "step": 3,
+            "step": 5,
             "source": "src/components/YouTubePlayer.tsx",
             "target": "src/audio/playbackCoordinator.ts",
             "symbols": [
@@ -40735,7 +40955,7 @@
             "isNew": false
           },
           {
-            "step": 4,
+            "step": 6,
             "source": "src/hooks/useSharedMetronome.ts",
             "target": "src/domain/metronome.ts",
             "symbols": [
@@ -40753,7 +40973,7 @@
             "isNew": true
           },
           {
-            "step": 5,
+            "step": 7,
             "source": "src/hooks/useSharedMetronome.ts",
             "target": "src/audio/metronomeEngine.ts",
             "symbols": [
@@ -40765,7 +40985,7 @@
             "isNew": true
           },
           {
-            "step": 6,
+            "step": 8,
             "source": "src/audio/metronomeEngine.ts",
             "target": "src/domain/metronome.ts",
             "symbols": [
@@ -40782,7 +41002,7 @@
             "isNew": false
           },
           {
-            "step": 7,
+            "step": 9,
             "source": "src/audio/drumSynth.ts",
             "target": "src/audio/playbackCoordinator.ts",
             "symbols": [
@@ -40795,7 +41015,7 @@
             "isNew": false
           },
           {
-            "step": 8,
+            "step": 10,
             "source": "src/audio/metronomeEngine.ts",
             "target": "src/audio/playbackCoordinator.ts",
             "symbols": [
@@ -40822,7 +41042,7 @@
                 "level": "Behavioral UI",
                 "category": "core",
                 "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-                "line": 332,
+                "line": 336,
                 "isPrTest": true
               },
               {
@@ -40903,7 +41123,7 @@
                 "level": "Behavioral UI",
                 "category": "core",
                 "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-                "line": 332,
+                "line": 336,
                 "isPrTest": true
               },
               {
@@ -40913,7 +41133,7 @@
                 "level": "Behavioral UI",
                 "category": "edge",
                 "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-                "line": 437,
+                "line": 441,
                 "isPrTest": true
               },
               {
@@ -40923,7 +41143,7 @@
                 "level": "Behavioral UI",
                 "category": "core",
                 "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-                "line": 521,
+                "line": 526,
                 "isPrTest": true
               },
               {
@@ -40945,7 +41165,7 @@
                 "level": "Behavioral UI",
                 "category": "fault",
                 "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-                "line": 307,
+                "line": 311,
                 "isPrTest": true
               },
               {
@@ -41016,6 +41236,16 @@
                 "category": "fault",
                 "title": "surfaces and clears audio errors when AudioContext is unavailable or resume rejects",
                 "line": 178,
+                "isPrTest": true
+              },
+              {
+                "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+                "testFile": "src/hooks/useSharedMetronome.test.ts",
+                "layer": "test-unit",
+                "level": "Unit / Boundary",
+                "category": "core",
+                "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+                "line": 207,
                 "isPrTest": true
               }
             ],
@@ -41099,35 +41329,35 @@
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-            "line": 284,
+            "line": 288,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-            "line": 307,
+            "line": 311,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332,
+            "line": 336,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-            "line": 437,
+            "line": 441,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-            "line": 521,
+            "line": 526,
             "isPrTest": true
           },
           {
@@ -41789,35 +42019,35 @@
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-            "line": 284,
+            "line": 288,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-            "line": 307,
+            "line": 311,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332,
+            "line": 336,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-            "line": 437,
+            "line": 441,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-            "line": 521,
+            "line": 526,
             "isPrTest": true
           },
           {
@@ -42892,35 +43122,35 @@
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-            "line": 284,
+            "line": 288,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-            "line": 307,
+            "line": 311,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332,
+            "line": 336,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-            "line": 437,
+            "line": 441,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-            "line": 521,
+            "line": 526,
             "isPrTest": true
           },
           {
@@ -44085,35 +44315,35 @@
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-            "line": 284,
+            "line": 288,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-            "line": 307,
+            "line": 311,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332,
+            "line": 336,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-            "line": 437,
+            "line": 441,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-            "line": 521,
+            "line": 526,
             "isPrTest": true
           },
           {
@@ -44662,35 +44892,35 @@
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-            "line": 284,
+            "line": 288,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-            "line": 307,
+            "line": 311,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-            "line": 332,
+            "line": 336,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-            "line": 437,
+            "line": 441,
             "isPrTest": true
           },
           {
             "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
             "testFile": "src/components/Metronome.test.tsx",
             "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-            "line": 521,
+            "line": 526,
             "isPrTest": true
           },
           {
@@ -44796,7 +45026,7 @@
             "status": "added",
             "line": 12,
             "branchesBefore": 0,
-            "branchesAfter": 19,
+            "branchesAfter": 20,
             "description": "",
             "before": "Did not exist.",
             "after": "Renders `>= 44px` Start/Stop, `-5`/`-1`/`+1`/`+5`, live BPM readout, Gap toggle, and 4-dot beat pulse inside `.tab-nav`.",
@@ -44839,6 +45069,7 @@
             "direction": "out",
             "target": "src/hooks/useSharedMetronome.ts",
             "symbols": [
+              "useMetronomeTick",
               "SharedMetronomeController"
             ],
             "status": "added"
@@ -44884,16 +45115,62 @@
         "status": "added",
         "purpose": "Shared Web Audio metronome controller hook owning live engine, tempo, accents, subdivision, Auto-Ladder, and Gap Click state across all tabs.",
         "purposeSource": "pr-brief",
-        "changedPartCount": 1,
-        "totalPartCount": 1,
+        "changedPartCount": 2,
+        "totalPartCount": 2,
         "parts": [
+          {
+            "key": "useMetronomeTick",
+            "name": "useMetronomeTick",
+            "kind": "export",
+            "signature": "useMetronomeTick(metronome: Pick<SharedMetronomeController, 'subscribeTick' | 'getTick'>): MetronomeTick | null",
+            "status": "added",
+            "line": 59,
+            "branchesBefore": 0,
+            "branchesAfter": 0,
+            "description": "",
+            "before": "Not present before this PR.",
+            "after": "useMetronomeTick(metronome: Pick<SharedMetronomeController, 'subscribeTick' | 'getTick'>): MetronomeTick | null",
+            "hasBriefNote": false,
+            "tests": {
+              "core": [
+                {
+                  "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+                  "testFile": "src/hooks/useSharedMetronome.test.ts",
+                  "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+                  "line": 207,
+                  "relation": "direct",
+                  "isPrTest": true
+                }
+              ],
+              "edge": [],
+              "fault": [],
+              "e2e": [
+                {
+                  "id": "e2e/metronome.spec.ts::::Persistent Nav-Bar Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/metronome.spec.ts",
+                  "title": "Persistent Nav-Bar Metronome & Audio Hand-Off (Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/metronome.spec.ts::::renders sticky nav-bar metronome across tabs with shared state, 1-tap Today sync, Song Studio/Feeders auto-sync, Gap pulse, and offline playback",
+                  "testFile": "e2e/metronome.spec.ts",
+                  "title": "renders sticky nav-bar metronome across tabs with shared state, 1-tap Today sync, Song Studio/Feeders auto-sync, Gap pulse, and offline playback",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                }
+              ]
+            }
+          },
           {
             "key": "useSharedMetronome",
             "name": "useSharedMetronome",
             "kind": "export",
             "signature": "useSharedMetronome(initialBpm?: number): SharedMetronomeController",
             "status": "added",
-            "line": 53,
+            "line": 65,
             "branchesBefore": 0,
             "branchesAfter": 30,
             "description": "",
@@ -44915,6 +45192,14 @@
                   "testFile": "src/hooks/useSharedMetronome.test.ts",
                   "title": "dedupes syncContextBpm on identical syncKey so manual nudges are preserved, and snaps when syncKey or bpm changes",
                   "line": 137,
+                  "relation": "direct",
+                  "isPrTest": true
+                },
+                {
+                  "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+                  "testFile": "src/hooks/useSharedMetronome.test.ts",
+                  "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+                  "line": 207,
                   "relation": "direct",
                   "isPrTest": true
                 }
@@ -44993,6 +45278,8 @@
             "direction": "in",
             "target": "src/components/MetronomeView.tsx",
             "symbols": [
+              "useMetronomeTick",
+              "MetronomeStartOverrides",
               "SharedMetronomeController"
             ],
             "status": "added"
@@ -45001,6 +45288,7 @@
             "direction": "in",
             "target": "src/components/NavMetronomeBar.tsx",
             "symbols": [
+              "useMetronomeTick",
               "SharedMetronomeController"
             ],
             "status": "added"
@@ -45021,6 +45309,14 @@
               "testFile": "src/hooks/useSharedMetronome.test.ts",
               "title": "dedupes syncContextBpm on identical syncKey so manual nudges are preserved, and snaps when syncKey or bpm changes",
               "line": 137,
+              "relation": "direct",
+              "isPrTest": true
+            },
+            {
+              "id": "src/hooks/useSharedMetronome.test.ts::useSharedMetronome::locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "testFile": "src/hooks/useSharedMetronome.test.ts",
+              "title": "locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick",
+              "line": 207,
               "relation": "direct",
               "isPrTest": true
             },
@@ -45068,7 +45364,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-              "line": 332,
+              "line": 336,
               "relation": "behavioral-ui",
               "isPrTest": true
             },
@@ -45076,7 +45372,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-              "line": 521,
+              "line": 526,
               "relation": "behavioral-ui",
               "isPrTest": true
             }
@@ -45102,7 +45398,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-              "line": 284,
+              "line": 288,
               "relation": "behavioral-ui",
               "isPrTest": true
             },
@@ -45110,7 +45406,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-              "line": 437,
+              "line": 441,
               "relation": "behavioral-ui",
               "isPrTest": true
             }
@@ -45136,7 +45432,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-              "line": 307,
+              "line": 311,
               "relation": "behavioral-ui",
               "isPrTest": true
             }
@@ -45180,7 +45476,7 @@
             "status": "altered",
             "line": 60,
             "branchesBefore": 38,
-            "branchesAfter": 39,
+            "branchesAfter": 40,
             "description": "",
             "before": "Previous implementation of App.",
             "after": "Updated implementation of App.",
@@ -45247,7 +45543,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-                  "line": 332,
+                  "line": 336,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -45255,7 +45551,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-                  "line": 521,
+                  "line": 526,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -45337,7 +45633,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-                  "line": 284,
+                  "line": 288,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -45345,7 +45641,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-                  "line": 437,
+                  "line": 441,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -45467,7 +45763,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-                  "line": 307,
+                  "line": 311,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -45615,7 +45911,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-                  "line": 332,
+                  "line": 336,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -45623,7 +45919,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-                  "line": 521,
+                  "line": 526,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -45705,7 +46001,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-                  "line": 284,
+                  "line": 288,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -45713,7 +46009,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-                  "line": 437,
+                  "line": 441,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -45835,7 +46131,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-                  "line": 307,
+                  "line": 311,
                   "relation": "direct",
                   "isPrTest": true
                 },
@@ -46096,7 +46392,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-              "line": 332,
+              "line": 336,
               "relation": "direct",
               "isPrTest": true
             },
@@ -46104,7 +46400,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-              "line": 521,
+              "line": 526,
               "relation": "direct",
               "isPrTest": true
             },
@@ -46186,7 +46482,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-              "line": 284,
+              "line": 288,
               "relation": "direct",
               "isPrTest": true
             },
@@ -46194,7 +46490,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-              "line": 437,
+              "line": 441,
               "relation": "direct",
               "isPrTest": true
             },
@@ -46324,7 +46620,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-              "line": 307,
+              "line": 311,
               "relation": "direct",
               "isPrTest": true
             },
@@ -48051,7 +48347,7 @@
             "kind": "input-prop",
             "signature": "metronome: SharedMetronomeController",
             "status": "added",
-            "line": 42,
+            "line": 45,
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "prop:",
@@ -48104,7 +48400,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-                  "line": 332,
+                  "line": 336,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 },
@@ -48112,7 +48408,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-                  "line": 521,
+                  "line": 526,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -48138,7 +48434,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-                  "line": 284,
+                  "line": 288,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 },
@@ -48146,7 +48442,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-                  "line": 437,
+                  "line": 441,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -48164,7 +48460,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-                  "line": 307,
+                  "line": 311,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -48195,9 +48491,9 @@
             "kind": "component",
             "signature": "MetronomeView({ metronome }: MetronomeViewProps)",
             "status": "altered",
-            "line": 45,
+            "line": 48,
             "branchesBefore": 62,
-            "branchesAfter": 51,
+            "branchesAfter": 54,
             "description": "",
             "before": "MetronomeView({ initialBpm }: MetronomeViewProps)",
             "after": "MetronomeView({ metronome }: MetronomeViewProps)",
@@ -48248,7 +48544,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-                  "line": 332,
+                  "line": 336,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 },
@@ -48256,7 +48552,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-                  "line": 521,
+                  "line": 526,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -48282,7 +48578,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-                  "line": 284,
+                  "line": 288,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 },
@@ -48290,7 +48586,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-                  "line": 437,
+                  "line": 441,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -48308,7 +48604,7 @@
                   "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
                   "testFile": "src/components/Metronome.test.tsx",
                   "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-                  "line": 307,
+                  "line": 311,
                   "relation": "behavioral-ui",
                   "isPrTest": true
                 }
@@ -48357,14 +48653,6 @@
         "connections": [
           {
             "direction": "out",
-            "target": "src/audio/metronomeEngine.ts",
-            "symbols": [
-              "MetronomeConfig"
-            ],
-            "status": "unchanged"
-          },
-          {
-            "direction": "out",
             "target": "src/domain/metronome.ts",
             "symbols": [
               "MAX_METRONOME_BPM",
@@ -48381,9 +48669,22 @@
             "direction": "out",
             "target": "src/hooks/useSharedMetronome.ts",
             "symbols": [
+              "useMetronomeTick",
+              "MetronomeStartOverrides",
               "SharedMetronomeController"
             ],
             "status": "added"
+          },
+          {
+            "direction": "out",
+            "target": "src/audio/metronomeEngine.ts",
+            "symbols": [
+              "createMetronomeEngine",
+              "MetronomeConfig",
+              "MetronomeEngine",
+              "MetronomeTick"
+            ],
+            "status": "removed"
           },
           {
             "direction": "in",
@@ -48440,7 +48741,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
-              "line": 332,
+              "line": 336,
               "relation": "behavioral-ui",
               "isPrTest": true
             },
@@ -48448,7 +48749,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks",
-              "line": 521,
+              "line": 526,
               "relation": "behavioral-ui",
               "isPrTest": true
             }
@@ -48474,7 +48775,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "commits drafted BPM and mode inputs immediately on typing and before Start Metronome without needing Enter/blur",
-              "line": 284,
+              "line": 288,
               "relation": "behavioral-ui",
               "isPrTest": true
             },
@@ -48482,7 +48783,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse",
-              "line": 437,
+              "line": 441,
               "relation": "behavioral-ui",
               "isPrTest": true
             }
@@ -48500,7 +48801,7 @@
               "id": "src/components/Metronome.test.tsx::Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI::degrades gracefully when AudioContext is unavailable or resume() rejects",
               "testFile": "src/components/Metronome.test.tsx",
               "title": "degrades gracefully when AudioContext is unavailable or resume() rejects",
-              "line": 307,
+              "line": 311,
               "relation": "behavioral-ui",
               "isPrTest": true
             }
