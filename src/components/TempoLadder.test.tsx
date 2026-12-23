@@ -152,12 +152,14 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
     // L1 & L2 auto pills: Holiday's 3 hotspots are all >= 70% (L1 reached), 0 at 100% (L2 unreached)
     const l1Pill = within(metaTile).getByTestId('mastery-pill-l1');
     const l2Pill = within(metaTile).getByTestId('mastery-pill-l2');
+    expect(l1Pill).toHaveAttribute('role', 'img');
     expect(l1Pill).toHaveTextContent('L1');
     expect(l1Pill).toHaveTextContent('3/3');
     expect(l1Pill).toHaveAttribute('data-reached', 'true');
     expect(l1Pill).toHaveClass('is-reached');
     expect(l1Pill).toHaveAttribute('aria-label', expect.stringMatching(/L1.*70%.*3\/3.*Hotspots/i));
 
+    expect(l2Pill).toHaveAttribute('role', 'img');
     expect(l2Pill).toHaveTextContent('L2');
     expect(l2Pill).toHaveTextContent('0/3');
     expect(l2Pill).toHaveAttribute('data-reached', 'false');
@@ -174,6 +176,7 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
     expect(l4Btn).toHaveTextContent('Drumless');
     expect(l5Btn).toHaveAttribute('aria-pressed', 'false');
     expect(l5Btn).toHaveTextContent('Recall');
+    expect(l5Btn).toHaveAttribute('aria-label', expect.stringMatching(/^L5 Recall/));
     expect(within(metaTile).queryByTestId('cold-recall-sm2-box')).not.toBeInTheDocument();
 
     // Rate Hotspot SM-2 as Easy inside Tempo Ladder -> dueDate becomes today + 4 days

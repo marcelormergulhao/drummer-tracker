@@ -52,7 +52,7 @@ const MANUAL_PILLS: {
     code: 'L5',
     caption: 'Recall',
     testId: 'mastery-pill-l5',
-    ariaLabel: 'L5 Cold Recall: 14-day review and promote to Mastered',
+    ariaLabel: 'L5 Recall (14-day Cold Recall): promote to Mastered',
     title: 'L5 · Cold Recall (14d): tap to promote song to Mastered and schedule 14-day Cold Recall SM-2',
   },
 ];
@@ -141,6 +141,7 @@ export function SongMetadataTile({
           data-testid="mastery-pills"
         >
           <div
+            role="img"
             className={`mastery-pill is-auto ${mastery.l1Decoded ? 'is-reached' : ''}`}
             data-testid="mastery-pill-l1"
             data-reached={String(mastery.l1Decoded)}
@@ -154,6 +155,7 @@ export function SongMetadataTile({
           </div>
 
           <div
+            role="img"
             className={`mastery-pill is-auto ${mastery.l2UpToSpeed ? 'is-reached' : ''}`}
             data-testid="mastery-pill-l2"
             data-reached={String(mastery.l2UpToSpeed)}

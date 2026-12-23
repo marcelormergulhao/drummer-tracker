@@ -1973,6 +1973,7 @@ h3 {
   flex-wrap: wrap;
   gap: 6px;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .mastery-pill {
@@ -2063,11 +2064,10 @@ h3 {
   flex-shrink: 0;
 }
 
-.cold-recall-strip {
+.sm2-inline-box.cold-recall-strip {
   padding: 8px 12px;
   border-color: rgba(56, 189, 248, 0.42);
   background: rgba(56, 189, 248, 0.08);
-  justify-content: space-between;
 }
 
 .cold-recall-strip-info {
