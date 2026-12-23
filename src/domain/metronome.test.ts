@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   computeAutoLadderBpm,
+  createBackbeatAccentPattern,
+  createDefaultAccentPattern,
+  cycleAccentLevel,
+  getMetronomeStepLabels,
   getMetronomeStepsPerBeat,
   isGapClickMutedBar,
   recordTapTempo,
+  resizeAccentPattern,
+  resolveStepClickVoice,
 } from './metronome';
 import {
   claimAudioSource,
@@ -118,6 +124,42 @@ describe('Pure Domain: Metronome Math', () => {
     // Clamps invalid 0 values safely to >= 1
     expect(isGapClickMutedBar(0, { enabled: true, barsOn: 0, barsMute: 0 })).toBe(false);
     expect(isGapClickMutedBar(1, { enabled: true, barsOn: 0, barsMute: 0 })).toBe(true);
+  });
+
+  // @rule F2-R2 (guard)
+  it('creates, cycles, resizes, and resolves audio click voices for configurable beat and subdivision accents', () => {
+    expect(createDefaultAccentPattern('1/4')).toEqual(['accent', 'normal', 'normal', 'normal']);
+    expect(createBackbeatAccentPattern('1/4')).toEqual(['normal', 'accent', 'normal', 'accent']);
+    expect(getMetronomeStepLabels('1/8')).toEqual(['1', '&', '2', '&', '3', '&', '4', '&']);
+    expect(getMetronomeStepLabels('1/16')).toHaveLength(16);
+    expect(getMetronomeStepLabels('triplet')).toHaveLength(12);
+
+    expect(cycleAccentLevel('normal')).toBe('accent');
+    expect(cycleAccentLevel('accent')).toBe('mute');
+    expect(cycleAccentLevel('mute')).toBe('normal');
+
+    // Resizing 1/8 -> 1/16 preserves both main beats AND aligned '&' accents
+    const eighthPattern = createDefaultAccentPattern('1/8');
+    eighthPattern[0] = 'mute';
+    eighthPattern[1] = 'accent'; // '&' of 1
+    eighthPattern[2] = 'accent'; // beat 2
+    const sixteenthPattern = resizeAccentPattern(eighthPattern, '1/8', '1/16');
+    expect(sixteenthPattern).toHaveLength(16);
+    expect(sixteenthPattern[0]).toBe('mute'); // Beat 1 preserved
+    expect(sixteenthPattern[2]).toBe('accent'); // '&' of 1 preserved
+    expect(sixteenthPattern[4]).toBe('accent'); // Beat 2 preserved
+
+    // Resizing 1/16 -> triplet preserves main beat accents cleanly
+    const tripletPattern = resizeAccentPattern(sixteenthPattern, '1/16', 'triplet');
+    expect(tripletPattern).toHaveLength(12);
+    expect(tripletPattern[0]).toBe('mute');
+    expect(tripletPattern[3]).toBe('accent');
+
+    // Audio voice mapping
+    expect(resolveStepClickVoice('accent', false)?.freq).toBe(1200);
+    expect(resolveStepClickVoice('normal', true)?.freq).toBe(850);
+    expect(resolveStepClickVoice('normal', false)?.freq).toBe(620);
+    expect(resolveStepClickVoice('mute', true)).toBeNull();
   });
 });
 

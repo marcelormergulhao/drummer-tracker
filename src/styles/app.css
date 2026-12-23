@@ -4139,3 +4139,118 @@ h3 {
   min-width: 0;
   max-height: 224px;
 }
+
+
+/* Configurable Beat & Subdivision Accents (#19) */
+.beat-pad.is-muted-pad {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.metronome-accents-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(13, 17, 23, 0.55);
+}
+
+.metronome-accents-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.metronome-accents-header > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.accent-preset-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.accent-beats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.accent-beats-grid[data-steps-per-beat='4'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.accent-beat-group {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(22, 27, 34, 0.8);
+  border: 1px solid var(--border-subtle);
+}
+
+.accent-step-btn {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(30, 38, 49, 0.7);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+}
+
+.accent-step-btn.is-main-beat {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.accent-step-btn.is-accent {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: var(--accent-amber);
+  color: #fde68a;
+}
+
+.accent-step-btn.is-mute {
+  opacity: 0.42;
+  border-style: dashed;
+  background: transparent;
+}
+
+.accent-step-btn.is-playing-step {
+  box-shadow: 0 0 0 2px #38bdf8;
+  transform: translateY(-1px);
+}
+
+.accent-step-glyph {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.accent-step-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (max-width: 960px) {
+  .accent-beats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -4,9 +4,16 @@ import {
   MAX_METRONOME_BPM,
   MIN_METRONOME_BPM,
   clampMetronomeBpm,
+  createBackbeatAccentPattern,
+  createDefaultAccentPattern,
+  cycleAccentLevel,
+  getMetronomeStepLabels,
+  getMetronomeStepsPerBeat,
   recordTapTempo,
+  resizeAccentPattern,
   type AutoLadderConfig,
   type GapClickConfig,
+  type MetronomeAccentLevel,
   type MetronomeSubdivision,
 } from '../domain/metronome';
 import {
@@ -51,6 +58,9 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
   const [bpm, setBpm] = useState(safeInitial);
   const [bpmDraft, setBpmDraft] = useState(String(safeInitial));
   const [subdivision, setSubdivision] = useState<MetronomeSubdivision>('1/4');
+  const [accents, setAccents] = useState<MetronomeAccentLevel[]>(() =>
+    createDefaultAccentPattern('1/4'),
+  );
 
   const [autoLadder, setAutoLadder] = useState<AutoLadderConfig>({
     enabled: false,
@@ -81,8 +91,20 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
 
   // Push non-BPM config updates into the running engine without ever clobbering Auto-Ladder BPM
   useEffect(() => {
-    engineRef.current?.update({ subdivision, autoLadder, gapClick });
-  }, [subdivision, autoLadder, gapClick]);
+    engineRef.current?.update({ subdivision, autoLadder, gapClick, accents });
+  }, [subdivision, autoLadder, gapClick, accents]);
+
+  function handleChangeSubdivision(nextSub: MetronomeSubdivision) {
+    if (nextSub === subdivision) return;
+    setAccents((prev) => resizeAccentPattern(prev, subdivision, nextSub));
+    setSubdivision(nextSub);
+  }
+
+  function handleToggleAccentStep(stepIndex: number) {
+    setAccents((prev) =>
+      prev.map((level, idx) => (idx === stepIndex ? cycleAccentLevel(level) : level)),
+    );
+  }
 
   // Cleanly dispose Web Audio clock on unmount
   useEffect(() => {
@@ -136,6 +158,7 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
       subdivision,
       autoLadder: resolvedAutoLadder,
       gapClick: resolvedGapClick,
+      accents,
     };
   }
 
@@ -285,6 +308,8 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
   }
 
   const isMutedBar = Boolean(isPlaying && tick?.isMutedBar);
+  const stepsPerBeat = getMetronomeStepsPerBeat(subdivision);
+  const stepLabels = getMetronomeStepLabels(subdivision);
 
   return (
     <div className="metronome-layout" data-testid="metronome-view">
@@ -318,15 +343,18 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
           {BEATS.map((beatNum) => {
             const active = isPlaying && tick?.beat === beatNum;
             const isSub = active && tick !== null && tick.subIndex > 0;
+            const mainLevel = accents[(beatNum - 1) * stepsPerBeat] ?? 'normal';
+            const padLabel =
+              mainLevel === 'accent' ? 'ACCENT' : mainLevel === 'mute' ? 'MUTE' : 'BEAT';
             return (
               <div
                 key={beatNum}
                 data-beat={beatNum}
                 data-active={active ? 'true' : 'false'}
-                className={`beat-pad ${beatNum === 1 ? 'is-downbeat-pad' : ''} ${active ? 'is-lit' : ''} ${isSub ? 'is-sub-lit' : ''} ${isMutedBar && active ? 'is-gap-lit' : ''}`}
+                className={`beat-pad ${mainLevel === 'accent' ? 'is-downbeat-pad' : ''} ${mainLevel === 'mute' ? 'is-muted-pad' : ''} ${active ? 'is-lit' : ''} ${isSub ? 'is-sub-lit' : ''} ${isMutedBar && active ? 'is-gap-lit' : ''}`}
               >
                 <span className="beat-pad-number">{beatNum}</span>
-                <span className="beat-pad-label">{beatNum === 1 ? 'ACCENT' : 'BEAT'}</span>
+                <span className="beat-pad-label">{padLabel}</span>
               </div>
             );
           })}
@@ -437,13 +465,71 @@ export function MetronomeView({ initialBpm }: MetronomeViewProps) {
                 type="button"
                 className={`pill-btn subdivision-pill ${subdivision === sub.id ? 'is-active' : ''}`}
                 aria-pressed={subdivision === sub.id}
-                onClick={() => setSubdivision(sub.id)}
+                onClick={() => handleChangeSubdivision(sub.id)}
               >
                 {sub.label}
               </button>
             ))}
           </div>
         </div>
+
+        {/* Configurable Beat & Subdivision Accents */}
+        <section className="metronome-accents-card" aria-label="Accent pattern" data-testid="metronome-accent-pattern">
+          <div className="metronome-accents-header">
+            <div>
+              <span className="metronome-section-label">Accents</span>
+              <span className="muted-inline">Tap any beat or subdivision to cycle Normal → Accent → Mute</span>
+            </div>
+            <div className="control-cluster" role="group" aria-label="Accent presets">
+              <button
+                type="button"
+                className="pill-btn accent-preset-btn"
+                onClick={() => setAccents(createDefaultAccentPattern(subdivision))}
+              >
+                Beat 1
+              </button>
+              <button
+                type="button"
+                className="pill-btn accent-preset-btn"
+                onClick={() => setAccents(createBackbeatAccentPattern(subdivision))}
+              >
+                2 &amp; 4
+              </button>
+            </div>
+          </div>
+
+          <div className="accent-beats-grid" data-steps-per-beat={stepsPerBeat}>
+            {BEATS.map((beatNum, beatIdx) => (
+              <div key={beatNum} className="accent-beat-group" role="group" aria-label={`Beat ${beatNum} accents`}>
+                {Array.from({ length: stepsPerBeat }, (_, subIdx) => {
+                  const globalStep = beatIdx * stepsPerBeat + subIdx;
+                  const level = accents[globalStep] ?? 'normal';
+                  const label = stepLabels[globalStep] ?? String(beatNum);
+                  const isActiveStep =
+                    isPlaying && tick?.beat === beatNum && tick?.subIndex === subIdx;
+                  const stateGlyph = level === 'accent' ? '>' : level === 'mute' ? '—' : '·';
+                  return (
+                    <button
+                      key={globalStep}
+                      type="button"
+                      data-step={globalStep}
+                      data-level={level}
+                      className={`accent-step-btn is-${level} ${subIdx === 0 ? 'is-main-beat' : 'is-sub-beat'} ${isActiveStep ? 'is-playing-step' : ''}`}
+                      aria-label={`Beat ${beatNum} (${label}): ${level}`}
+                      aria-pressed={level === 'accent'}
+                      onClick={() => handleToggleAccentStep(globalStep)}
+                    >
+                      <span className="accent-step-glyph" aria-hidden="true">
+                        {stateGlyph}
+                      </span>
+                      <span className="accent-step-label">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Auto-Ladder & Gap Click Mode Cards */}
         <div className="metronome-features">

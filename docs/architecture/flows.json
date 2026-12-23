@@ -53,8 +53,8 @@
         },
         {
           "id": "F2-R2",
-          "rule": "Lookahead metronome plays subdivisions, Tap Tempo, Auto-Ladder BPM steps, and Gap Click muted bars with live visual beat flasher.",
-          "guard": "Tap Tempo clamps 30-300 BPM and resets after >2.5s idle; Auto-Ladder respects maxBpm/300 cap; missing or rejected AudioContext shows an alert."
+          "rule": "Lookahead metronome plays subdivisions, configurable per-beat and per-subdivision accents (Normal / Accent / Mute + Beat 1 & 2&4 presets), Tap Tempo, Auto-Ladder BPM steps, and Gap Click muted bars with live visual beat flasher.",
+          "guard": "Tap Tempo clamps 30-300 BPM and resets after >2.5s idle; Auto-Ladder respects maxBpm/300 cap; subdivision switches preserve main-beat accents; muted steps silence audio without stopping visual ticks; missing or rejected AudioContext shows an alert."
         }
       ],
       "modules": [

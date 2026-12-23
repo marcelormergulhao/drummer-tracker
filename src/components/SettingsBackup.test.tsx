@@ -124,7 +124,7 @@ describe('Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Resto
       type: 'application/json',
     });
     await user.upload(fileInput, replaceFile);
-    await user.click(modal.getByRole('radio', { name: /Full Replace/i }));
+    await user.click(await modal.findByRole('radio', { name: /Full Replace/i }));
     await user.click(modal.getByRole('button', { name: 'Confirm Import' }));
 
     expect(await modal.findByRole('status')).toHaveTextContent(/Full Replace complete/i);

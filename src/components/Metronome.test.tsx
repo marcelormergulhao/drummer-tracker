@@ -417,4 +417,61 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     await user.click(screen.getByRole('button', { name: /Single-Pedal Kick Doubles/i }));
     expect(within(feederMetro).getByTestId('compact-metronome-bpm')).toHaveTextContent('104 BPM');
   });
+
+  // @rule F2-R2
+  it('configures main-beat and subdivision accents (Accent / Mute / presets) and applies them to scheduled clicks', async () => {
+    const user = userEvent.setup();
+    const { createdOscillators, contexts } = installFakeAudioContext();
+    const repo = makeRepo('accents');
+    render(<App repository={repo} />);
+
+    await openMetronomeTab(user);
+    const accentsCard = screen.getByTestId('metronome-accent-pattern');
+
+    // Switch to 1/8 subdivision -> 8 step buttons (1 & 2 & 3 & 4 &)
+    await user.click(screen.getByRole('button', { name: '1/8' }));
+    const beat1Btn = within(accentsCard).getByRole('button', { name: 'Beat 1 (1): accent' });
+    const beat1AndBtn = within(accentsCard).getByRole('button', { name: 'Beat 1 (&): normal' });
+
+    // Cycle Beat 1 from accent -> mute, and cycle Beat 1 (&) from normal -> accent
+    await user.click(beat1Btn);
+    expect(within(accentsCard).getByRole('button', { name: 'Beat 1 (1): mute' })).toBeInTheDocument();
+    await user.click(beat1AndBtn);
+    expect(within(accentsCard).getByRole('button', { name: 'Beat 1 (&): accent' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // Beat flasher pad 1 updates its label to MUTE
+    expect(screen.getByTestId('metronome-beat-flasher')).toHaveTextContent('MUTE');
+
+    // Start metronome at 240 BPM (1/8 step = 0.125s): Beat 1 (muted) fires NO oscillator; Beat 1 '&' (accented) fires 1200 Hz!
+    const bpmInput = screen.getByLabelText('Metronome BPM');
+    await user.clear(bpmInput);
+    await user.type(bpmInput, '240');
+
+    await user.click(screen.getByRole('button', { name: /Start Metronome/i }));
+    expect(createdOscillators.length).toBe(0);
+
+    act(() => {
+      contexts[0].currentTime = 0.12;
+    });
+    await waitFor(() => expect(createdOscillators.length).toBeGreaterThanOrEqual(1));
+    expect(createdOscillators[0].frequency.setValueAtTime).toHaveBeenCalledWith(
+      1200,
+      expect.any(Number),
+    );
+
+    // 2 & 4 preset accents beats 2 & 4 cleanly
+    await user.click(within(accentsCard).getByRole('button', { name: '2 & 4' }));
+    expect(within(accentsCard).getByRole('button', { name: 'Beat 2 (2): accent' })).toBeInTheDocument();
+    expect(within(accentsCard).getByRole('button', { name: 'Beat 4 (4): accent' })).toBeInTheDocument();
+
+    // Switching 1/8 -> 1/16 preserves Beat 2 & Beat 4 accents
+    await user.click(screen.getByRole('button', { name: '1/16' }));
+    expect(within(accentsCard).getByRole('button', { name: 'Beat 2 (2): accent' })).toBeInTheDocument();
+    expect(within(accentsCard).getByRole('button', { name: 'Beat 4 (4): accent' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Stop Metronome/i }));
+  });
 });
