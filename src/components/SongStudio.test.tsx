@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
-import { stopAllAudioSources } from '../audio/playbackCoordinator';
+import { getActiveAudioSource, stopAllAudioSources } from '../audio/playbackCoordinator';
 import { createRepository, type DrummerRepository } from '../storage/db';
 
 interface MockYTOptions {
@@ -51,6 +51,8 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     }
     if (originalOnLine) {
       Object.defineProperty(window.navigator, 'onLine', originalOnLine);
+    } else {
+      delete (window.navigator as unknown as { onLine?: boolean }).onLine;
     }
     vi.useRealTimers();
   });
@@ -453,13 +455,38 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
       'false',
     );
 
-    // Switch to Verse (startSec=24, no endSec) -> Listen seeks & plays without activating A-B loop
+    // Switch to Chorus (non-zero startSec=54, endSec=84) -> Listen issues exactly ONE seekTo(54, true) with no double-seek thrash
     const sectionsPane = screen.getByLabelText('Song Sections');
+    await user.click(within(sectionsPane).getByRole('button', { name: /^3 Chorus & Crash-Ride Drive/i }));
+    player.seekTo.mockClear();
+    await user.click(within(refCard).getByRole('button', { name: /^Listen$/i }));
+    expect(player.seekTo).toHaveBeenCalledTimes(1);
+    expect(player.seekTo).toHaveBeenCalledWith(54, true);
+    expect(player.playVideo).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: /A–B Loop/i })).toHaveAttribute('aria-pressed', 'true');
+
+    // Starting Compact Metronome claims audio -> pauses YouTube and clears A–B Loop so switching sections won't seek paused iframe
+    const compactBar = screen.getByTestId('compact-metronome-bar');
+    await user.click(within(compactBar).getByRole('button', { name: /Start Click/i }));
+    expect(player.pauseVideo).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: /A–B Loop/i })).toHaveAttribute('aria-pressed', 'false');
+    await user.click(within(compactBar).getByRole('button', { name: /Stop Click/i }));
+
+    // Switch to Verse (startSec=24, no endSec) -> Listen seeks & plays without activating A-B loop
+    player.seekTo.mockClear();
     await user.click(within(sectionsPane).getByRole('button', { name: /^2 Verse 1 Driving Groove/i }));
+    expect(player.seekTo).not.toHaveBeenCalled();
     await user.click(within(refCard).getByRole('button', { name: /^Listen$/i }));
     expect(player.seekTo).toHaveBeenCalledWith(24, true);
-    expect(player.playVideo).toHaveBeenCalledTimes(2);
+    expect(player.playVideo).toHaveBeenCalledTimes(3);
     expect(screen.getByRole('button', { name: /A–B Loop/i })).toHaveAttribute('aria-pressed', 'false');
+
+    // If iframe throws during Listen, playbackCoordinator releases 'youtube' cleanly without leaking
+    player.playVideo.mockImplementationOnce(() => {
+      throw new Error('YouTube iframe torn down');
+    });
+    await user.click(within(refCard).getByRole('button', { name: /^Listen$/i }));
+    expect(getActiveAudioSource()).toBeNull();
 
     // Switch to Outro (no startSec) -> Listen disables gracefully
     await user.click(within(sectionsPane).getByRole('button', { name: /^5 Final Chorus/i }));

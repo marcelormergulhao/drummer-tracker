@@ -5,12 +5,19 @@ import type { ScreenshotAttachment } from '../domain/types';
 import { compressImageFile } from '../storage/imageCompression';
 import { useDialog } from '../hooks/useDialog';
 
-interface SectionScreenshotsProps {
-  screenshots: ScreenshotAttachment[];
-  compactReadOnly?: boolean;
-  onAdd: (attachments: ScreenshotAttachment[]) => Promise<boolean> | boolean | void;
-  onRemove: (attachmentId: string) => Promise<boolean> | boolean | void;
-}
+type SectionScreenshotsProps =
+  | {
+      screenshots: ScreenshotAttachment[];
+      compactReadOnly: true;
+      onAdd?: (attachments: ScreenshotAttachment[]) => Promise<boolean> | boolean | void;
+      onRemove?: (attachmentId: string) => Promise<boolean> | boolean | void;
+    }
+  | {
+      screenshots: ScreenshotAttachment[];
+      compactReadOnly?: false;
+      onAdd: (attachments: ScreenshotAttachment[]) => Promise<boolean> | boolean | void;
+      onRemove: (attachmentId: string) => Promise<boolean> | boolean | void;
+    };
 
 export function SectionScreenshots({
   screenshots,
@@ -51,7 +58,7 @@ export function SectionScreenshots({
         }
       }
 
-      if (created.length > 0) {
+      if (created.length > 0 && onAdd) {
         const saved = await onAdd(created);
         if (saved === false) {
           errors.push('Could not save chart screenshot to local storage.');
@@ -66,6 +73,10 @@ export function SectionScreenshots({
         fileInputRef.current.value = '';
       }
     }
+  }
+
+  if (compactReadOnly && screenshots.length === 0) {
+    return null;
   }
 
   return (
@@ -133,7 +144,7 @@ export function SectionScreenshots({
                 <span className="screenshot-name" title={shot.name}>
                   {shot.name}
                 </span>
-                {!compactReadOnly && (
+                {!compactReadOnly && onRemove && (
                   <button
                     type="button"
                     className="icon-button icon-button-danger"

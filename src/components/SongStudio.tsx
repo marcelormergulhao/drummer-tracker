@@ -630,18 +630,6 @@ export function SongStudio({
                   key={selectedSection.id}
                   screenshots={selectedSection.screenshots}
                   compactReadOnly
-                  onAdd={(added) =>
-                    commitSectionPatch((cur) => ({
-                      ...cur,
-                      screenshots: [...cur.screenshots, ...added],
-                    }))
-                  }
-                  onRemove={(attachmentId) =>
-                    commitSectionPatch((cur) => ({
-                      ...cur,
-                      screenshots: cur.screenshots.filter((s) => s.id !== attachmentId),
-                    }))
-                  }
                 />
               )}
 

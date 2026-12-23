@@ -129,6 +129,8 @@ export function YouTubePlayer({
 }: YouTubePlayerProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
+  const skipInitialLoopSeekRef = useRef(false);
+  const seekGraceUntilRef = useRef(0);
   const onDurationRef = useRef(onDurationDetected);
   onDurationRef.current = onDurationDetected;
   const onReadyChangeRef = useRef(onPlayerReadyChange);
@@ -166,6 +168,7 @@ export function YouTubePlayer({
   }, [videoId, isOnline]);
 
   const pauseForCoordinator = useCallback(() => {
+    setLoopActive(false);
     try {
       playerRef.current?.pauseVideo?.();
     } catch {
@@ -194,9 +197,23 @@ export function YouTubePlayer({
         if (!Number.isFinite(startSec) || startSec < 0) return false;
 
         claimAudioSource('youtube', pauseForCoordinator);
-        player.seekTo(startSec, true);
-        player.playVideo();
-        setLoopActive(endSec !== undefined && endSec > startSec);
+        try {
+          player.seekTo(startSec, true);
+          player.playVideo();
+        } catch {
+          releaseAudioSource('youtube', pauseForCoordinator);
+          setLoopActive(false);
+          return false;
+        }
+        const shouldLoop = endSec !== undefined && endSec > startSec;
+        if (shouldLoop) {
+          skipInitialLoopSeekRef.current = true;
+          seekGraceUntilRef.current = Date.now() + 1200;
+        } else {
+          skipInitialLoopSeekRef.current = false;
+          seekGraceUntilRef.current = 0;
+        }
+        setLoopActive(shouldLoop);
         return true;
       },
     }),
@@ -308,15 +325,28 @@ export function YouTubePlayer({
     const player = playerRef.current;
     if (!player) return;
 
-    const now = player.getCurrentTime?.();
-    if (typeof now === 'number' && (now < loopStart || now >= loopEnd)) {
-      player.seekTo(loopStart, true);
+    const skipInitialSeek = skipInitialLoopSeekRef.current;
+    skipInitialLoopSeekRef.current = false;
+
+    if (!skipInitialSeek) {
+      const now = player.getCurrentTime?.();
+      if (typeof now === 'number' && (now < loopStart || now >= loopEnd)) {
+        player.seekTo(loopStart, true);
+      }
     }
 
     const timer = window.setInterval(() => {
       const current = playerRef.current?.getCurrentTime?.();
       if (typeof current !== 'number') return;
-      if (current >= loopEnd || current < loopStart - 0.5) {
+      if (current >= loopStart - 0.5 && current < loopEnd) {
+        seekGraceUntilRef.current = 0;
+        return;
+      }
+      if (
+        current >= loopEnd ||
+        (current < loopStart - 0.5 && Date.now() >= seekGraceUntilRef.current)
+      ) {
+        seekGraceUntilRef.current = Date.now() + 1200;
         playerRef.current?.seekTo(loopStart, true);
       }
     }, 250);

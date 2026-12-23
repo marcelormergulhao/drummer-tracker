@@ -2800,6 +2800,7 @@ h3 {
 
 .screenshots-compact-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
