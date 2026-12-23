@@ -78,8 +78,8 @@
       "rules": [
         {
           "id": "F3-R1",
-          "rule": "Today displays a 4-block weekday session wired to the single Active song with tag-matched warm-up feeders, <=2 SM-2 reviews, and priority hotspots.",
-          "guard": "Empty state prompts to activate a song when none is Active; falls back to all feeders pad-first when zero hotspot tags match."
+          "rule": "Today displays a single-column top-to-bottom 4-block weekday plan wired to the single Active song with wider multi-measure read-only staves (Block 1 Warm-Up & Block 3 Hotspot), Block 3 compact metronome, <=2 SM-2 reviews, and auto-collapsing completed blocks.",
+          "guard": "Empty state prompts to activate a song when none is Active; falls back to all feeders pad-first when zero hotspot tags match; responsive displayBars always stay in musical phrase multiples (1->2->4, 2->2->4) while interactive editors remain 1:1."
         },
         {
           "id": "F3-R2",

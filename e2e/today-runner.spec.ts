@@ -61,31 +61,46 @@ test.describe('Today 30-Min Session Runner & Repertoire Progress (Redmi Pad 2 12
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
 
-    // Block 1: matched warm-up feeder + inline SVG staff + synced compact metronome + Next Match cycle
+    // Block 1: matched warm-up feeder + wider 2-bar responsive SVG staff + synced compact metronome + Next Match cycle
     const warmup = page.getByTestId('today-block-warmup');
+    const review = page.getByTestId('today-spaced-review');
+    const hotspot = page.getByTestId('today-block-hotspot');
+    const playalong = page.getByTestId('today-block-playalong');
+
+    // Verify top-to-bottom single-column layout on 1280x800 tablet
+    const b1Box = await warmup.boundingBox();
+    const b2Box = await review.boundingBox();
+    expect(b1Box && b2Box && b2Box.y > b1Box.y + b1Box.height - 2).toBe(true);
+
     const initialWarmup = (await warmup.getByTestId('warmup-selected-name').textContent()) ?? '';
     expect(initialWarmup.length).toBeGreaterThan(0);
     await expect(warmup.getByTestId('drum-staff-svg')).toBeVisible();
+    await expect(warmup.getByTestId('drum-staff-svg')).toHaveAttribute('data-display-bars', '2');
     await expect(warmup.getByTestId('compact-metronome-bpm')).toContainText('BPM');
     await warmup.getByRole('button', { name: /Next matched warm-up/i }).click();
     await expect(warmup.getByTestId('warmup-selected-name')).not.toHaveText(initialWarmup);
 
-    // Check off Block 1 and start/pause optional countdown timer
+    // Check off Block 1 -> auto-collapses body while keeping timer and Show toggle accessible
     await warmup.getByLabel('Mark Warm-Up done').click();
     await expect(warmup.getByLabel('Mark Warm-Up done')).toBeChecked();
+    await expect(warmup.getByTestId('drum-staff-svg')).toBeHidden();
+    await expect(warmup.getByRole('button', { name: /Show Warm-Up details/i })).toBeVisible();
 
     await warmup.getByRole('button', { name: 'Start Warm-Up timer' }).tap();
     await expect(warmup.getByRole('button', { name: 'Pause Warm-Up timer' })).toBeVisible();
     await warmup.getByRole('button', { name: 'Pause Warm-Up timer' }).tap();
     await expect(warmup.getByRole('button', { name: 'Start Warm-Up timer' })).toBeVisible();
 
-    // Block 3: inline Priority Hotspot Tempo Ladder (Bridge 108/148) -> tap Clean Rep (+1) twice
-    const hotspot = page.getByTestId('today-block-hotspot');
+    // Block 3: inline Priority Hotspot Tempo Ladder (Bridge 108/148) + wider 2-bar Hotspot staff + compact metronome
+    await expect(hotspot.getByTestId('drum-staff-svg')).toBeVisible();
+    await expect(hotspot.getByTestId('drum-staff-svg')).toHaveAttribute('data-display-bars', '2');
+    await expect(hotspot.getByTestId('compact-metronome-bpm')).toHaveText('108 BPM');
     await expect(hotspot).toContainText('108 BPM');
     const cleanBtn = hotspot.getByRole('button', { name: /Clean Rep/i });
     await cleanBtn.tap();
     await cleanBtn.tap();
     await expect(hotspot.getByText('2 / 5')).toBeVisible();
+    await expect(playalong).toBeVisible();
 
     // Verify tablet layout & touch targets on weekday view
     await assertNoHorizontalOverflow(page);

@@ -1,29 +1,75 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DrumPattern } from '../domain/types';
-import { buildDrumStaffLayout } from '../domain/drumNotation';
+import { buildDrumStaffLayout, computeResponsiveDisplayBars } from '../domain/drumNotation';
 
 interface DrumStaffSvgProps {
   pattern: DrumPattern;
   activeStep?: number | null;
   title?: string;
+  /** When true (read-only practice staves), visually repeats phrases to fill wider tablet/desktop layouts. */
+  responsiveMeasures?: boolean;
 }
 
-export function DrumStaffSvg({ pattern, activeStep = null, title = 'Drum notation staff' }: DrumStaffSvgProps) {
-  const layout = useMemo(() => buildDrumStaffLayout(pattern), [pattern]);
+export function DrumStaffSvg({
+  pattern,
+  activeStep = null,
+  title = 'Drum notation staff',
+  responsiveMeasures = false,
+}: DrumStaffSvgProps) {
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const [containerWidth, setContainerWidth] = useState<number>(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 0,
+  );
+
+  useEffect(() => {
+    if (!responsiveMeasures) return;
+    const el = frameRef.current;
+    if (!el) return;
+
+    const measure = () => {
+      const width = el.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 0);
+      setContainerWidth(width);
+    };
+    measure();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver((entries) => {
+        const entryWidth = entries[0]?.contentRect?.width;
+        if (entryWidth && entryWidth > 0) {
+          setContainerWidth(entryWidth);
+        }
+      });
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [responsiveMeasures]);
+
+  const displayBars = responsiveMeasures
+    ? computeResponsiveDisplayBars(pattern.bars, containerWidth)
+    : pattern.bars;
+
+  const layout = useMemo(
+    () => buildDrumStaffLayout(pattern, { displayBars }),
+    [pattern, displayBars],
+  );
   const staffStartX = layout.barlines[0].x;
   const staffEndX = layout.barlines[layout.barlines.length - 1].x;
   const topStaffY = layout.staffLines[0];
   const bottomStaffY = layout.staffLines[4];
 
   return (
-    <div className="drum-staff-frame">
+    <div ref={frameRef} className="drum-staff-frame">
       <svg
-        className="drum-staff-svg"
+        className={`drum-staff-svg ${responsiveMeasures ? 'is-responsive' : ''}`}
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         role="img"
         aria-label={title}
         data-testid="drum-staff-svg"
         data-bars={pattern.bars}
+        data-display-bars={displayBars}
         data-subdivision={pattern.subdivision}
         data-note-count={layout.noteheads.length}
       >

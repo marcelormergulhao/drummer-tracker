@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
   ExternalLink,
   Flame,
@@ -134,6 +136,7 @@ export function TodayView({
 }: TodayViewProps) {
   const [padOnly, setPadOnly] = useState(false);
   const [completedBlocks, setCompletedBlocks] = useState<PracticeBlockId[]>([]);
+  const [expandedDoneBlocks, setExpandedDoneBlocks] = useState<PracticeBlockId[]>([]);
   const [manualFeederId, setManualFeederId] = useState<string | null>(null);
   const [manualHotspotId, setManualHotspotId] = useState<string | null>(null);
   const [hotspotCelebration, setHotspotCelebration] = useState<string | null>(null);
@@ -255,9 +258,25 @@ export function TodayView({
   }
 
   function toggleBlockDone(blockId: PracticeBlockId) {
-    setCompletedBlocks((prev) =>
+    setCompletedBlocks((prev) => {
+      const wasDone = prev.includes(blockId);
+      if (wasDone) {
+        setExpandedDoneBlocks((exp) => exp.filter((id) => id !== blockId));
+        return prev.filter((id) => id !== blockId);
+      }
+      setExpandedDoneBlocks((exp) => exp.filter((id) => id !== blockId));
+      return [...prev, blockId];
+    });
+  }
+
+  function toggleBlockExpand(blockId: PracticeBlockId) {
+    setExpandedDoneBlocks((prev) =>
       prev.includes(blockId) ? prev.filter((id) => id !== blockId) : [...prev, blockId],
     );
+  }
+
+  function isBlockCollapsed(blockId: PracticeBlockId): boolean {
+    return completedBlocks.includes(blockId) && !expandedDoneBlocks.includes(blockId);
   }
 
   function handleInlineCleanRep() {
@@ -412,396 +431,568 @@ export function TodayView({
       {/* Flexible 4-Block 30-Min Checklist */}
       <section className="blocks-grid" aria-label="30-minute weekday practice blocks">
         {/* Block 1: Song-Linked Warm-Up */}
-        <article
-          className={`block-card ${completedBlocks.includes('warmup') ? 'is-done' : ''}`}
-          data-testid="today-block-warmup"
-        >
-          <div className="block-top-row">
-            <div className="block-header">
-              <label className="block-done-toggle">
-                <input
-                  type="checkbox"
-                  className="block-done-checkbox"
-                  aria-label="Mark Warm-Up done"
-                  checked={completedBlocks.includes('warmup')}
-                  onChange={() => toggleBlockDone('warmup')}
-                />
-                <span className="block-badge">5 min</span>
-              </label>
-              <h2>1. Song-Linked Warm-Up</h2>
-            </div>
-            <BlockTimerControls blockLabel="Warm-Up" defaultSeconds={5 * 60} />
-          </div>
-
-          <div className="warmup-match-bar">
-            {warmUpMatch.isFallback ? (
-              <span className="warmup-fallback-badge">
-                {padOnly
-                  ? 'Pad-Only fallback · Quiet pad drill prioritized'
-                  : 'Fallback drill · Pick any Feeder below'}
-              </span>
-            ) : (
-              <div className="feeder-meta">
-                <span className="warmup-match-label">Matched tags:</span>
-                {warmUpMatch.matchedTags.slice(0, 4).map((tag) => (
-                  <span key={tag} className="tag-chip">
-                    {tag}
-                  </span>
-                ))}
+        {(() => {
+          const done = completedBlocks.includes('warmup');
+          const collapsed = isBlockCollapsed('warmup');
+          return (
+            <article
+              className={`block-card ${done ? 'is-done' : ''} ${collapsed ? 'is-collapsed' : ''}`}
+              data-testid="today-block-warmup"
+            >
+              <div className="block-top-row">
+                <div className="block-header">
+                  <label className="block-done-toggle">
+                    <input
+                      type="checkbox"
+                      className="block-done-checkbox"
+                      aria-label="Mark Warm-Up done"
+                      checked={done}
+                      onChange={() => toggleBlockDone('warmup')}
+                    />
+                    <span className="block-badge">5 min</span>
+                  </label>
+                  <h2>1. Song-Linked Warm-Up</h2>
+                  {collapsed && selectedFeeder && (
+                    <span className="block-collapsed-summary">
+                      {selectedFeeder.name} · {selectedFeeder.defaultBpm} BPM
+                    </span>
+                  )}
+                </div>
+                <div className="block-top-actions">
+                  <BlockTimerControls blockLabel="Warm-Up" defaultSeconds={5 * 60} />
+                  {done && (
+                    <button
+                      type="button"
+                      className="btn-secondary block-collapse-toggle"
+                      aria-expanded={!collapsed}
+                      aria-label={collapsed ? 'Show Warm-Up details' : 'Hide Warm-Up details'}
+                      onClick={() => toggleBlockExpand('warmup')}
+                    >
+                      {collapsed ? (
+                        <>
+                          <ChevronDown size={15} aria-hidden="true" />
+                          <span>Show</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronUp size={15} aria-hidden="true" />
+                          <span>Hide</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
               </div>
-            )}
-          </div>
 
-          {feeders.length > 0 && selectedFeeder ? (
-            <>
-              <div className="warmup-selector-row">
-                <select
-                  className="select-input warmup-feeder-select"
-                  aria-label="Select warm-up feeder"
-                  value={selectedFeeder.id}
-                  onChange={(e) => setManualFeederId(e.target.value)}
-                >
-                  {warmUpMatch.feeders.length > 0 && !warmUpMatch.isFallback ? (
-                    <>
-                      <optgroup label="Matched to Active Song">
-                        {warmUpMatch.feeders.map((feeder) => (
-                          <option key={feeder.id} value={feeder.id}>
-                            {feeder.name} ({feeder.surface.toUpperCase()} · {feeder.defaultBpm} BPM)
-                          </option>
+              {!collapsed && (
+                <>
+                  <div className="warmup-match-bar">
+                    {warmUpMatch.isFallback ? (
+                      <span className="warmup-fallback-badge">
+                        {padOnly
+                          ? 'Pad-Only fallback · Quiet pad drill prioritized'
+                          : 'Fallback drill · Pick any Feeder below'}
+                      </span>
+                    ) : (
+                      <div className="feeder-meta">
+                        <span className="warmup-match-label">Matched tags:</span>
+                        {warmUpMatch.matchedTags.slice(0, 4).map((tag) => (
+                          <span key={tag} className="tag-chip">
+                            {tag}
+                          </span>
                         ))}
-                      </optgroup>
-                      {feeders.some((f) => !warmUpMatch.feeders.some((m) => m.id === f.id)) && (
-                        <optgroup label="Other Feeders">
-                          {feeders
-                            .filter((f) => !warmUpMatch.feeders.some((m) => m.id === f.id))
-                            .map((feeder) => (
+                      </div>
+                    )}
+                  </div>
+
+                  {feeders.length > 0 && selectedFeeder ? (
+                    <>
+                      <div className="warmup-selector-row">
+                        <select
+                          className="select-input warmup-feeder-select"
+                          aria-label="Select warm-up feeder"
+                          value={selectedFeeder.id}
+                          onChange={(e) => setManualFeederId(e.target.value)}
+                        >
+                          {warmUpMatch.feeders.length > 0 && !warmUpMatch.isFallback ? (
+                            <>
+                              <optgroup label="Matched to Active Song">
+                                {warmUpMatch.feeders.map((feeder) => (
+                                  <option key={feeder.id} value={feeder.id}>
+                                    {feeder.name} ({feeder.surface.toUpperCase()} · {feeder.defaultBpm} BPM)
+                                  </option>
+                                ))}
+                              </optgroup>
+                              {feeders.some((f) => !warmUpMatch.feeders.some((m) => m.id === f.id)) && (
+                                <optgroup label="Other Feeders">
+                                  {feeders
+                                    .filter((f) => !warmUpMatch.feeders.some((m) => m.id === f.id))
+                                    .map((feeder) => (
+                                      <option key={feeder.id} value={feeder.id}>
+                                        {feeder.name} ({feeder.surface.toUpperCase()} · {feeder.defaultBpm} BPM)
+                                      </option>
+                                    ))}
+                                </optgroup>
+                              )}
+                            </>
+                          ) : (
+                            warmUpMatch.feeders.map((feeder) => (
                               <option key={feeder.id} value={feeder.id}>
                                 {feeder.name} ({feeder.surface.toUpperCase()} · {feeder.defaultBpm} BPM)
                               </option>
-                            ))}
-                        </optgroup>
+                            ))
+                          )}
+                        </select>
+
+                        {warmUpMatch.feeders.length > 1 && (
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            aria-label="Next matched warm-up"
+                            onClick={handleNextMatchedFeeder}
+                          >
+                            <Shuffle size={15} aria-hidden="true" />
+                            <span>Next Match</span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() => onOpenFeeder(selectedFeeder.id)}
+                        >
+                          <Sliders size={15} aria-hidden="true" />
+                          <span>Open in Feeders</span>
+                        </button>
+                      </div>
+
+                      <div className="warmup-feeder-summary">
+                        <div className="warmup-feeder-title-row">
+                          <strong data-testid="warmup-selected-name">{selectedFeeder.name}</strong>
+                          <span className={`surface-badge surface-${selectedFeeder.surface}`}>
+                            {selectedFeeder.surface.toUpperCase()} · {selectedFeeder.defaultBpm} BPM
+                          </span>
+                        </div>
+                        {selectedFeeder.notes && <p className="muted-text">{selectedFeeder.notes}</p>}
+                      </div>
+
+                      {selectedFeeder.pattern && (
+                        <DrumStaffSvg
+                          pattern={selectedFeeder.pattern}
+                          title={selectedFeeder.name}
+                          responsiveMeasures
+                        />
                       )}
+
+                      <CompactMetronomeBar
+                        syncedBpm={selectedFeeder.defaultBpm}
+                        syncKey={selectedFeeder.id}
+                        contextLabel={selectedFeeder.name}
+                      />
                     </>
                   ) : (
-                    warmUpMatch.feeders.map((feeder) => (
-                      <option key={feeder.id} value={feeder.id}>
-                        {feeder.name} ({feeder.surface.toUpperCase()} · {feeder.defaultBpm} BPM)
-                      </option>
-                    ))
-                  )}
-                </select>
-
-                {warmUpMatch.feeders.length > 1 && (
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    aria-label="Next matched warm-up"
-                    onClick={handleNextMatchedFeeder}
-                  >
-                    <Shuffle size={15} aria-hidden="true" />
-                    <span>Next Match</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  className="btn-secondary"
-                  onClick={() => onOpenFeeder(selectedFeeder.id)}
-                >
-                  <Sliders size={15} aria-hidden="true" />
-                  <span>Open in Feeders</span>
-                </button>
-              </div>
-
-              <div className="warmup-feeder-summary">
-                <div className="warmup-feeder-title-row">
-                  <strong data-testid="warmup-selected-name">{selectedFeeder.name}</strong>
-                  <span className={`surface-badge surface-${selectedFeeder.surface}`}>
-                    {selectedFeeder.surface.toUpperCase()} · {selectedFeeder.defaultBpm} BPM
-                  </span>
-                </div>
-                {selectedFeeder.notes && <p className="muted-text">{selectedFeeder.notes}</p>}
-              </div>
-
-              {selectedFeeder.pattern && (
-                <DrumStaffSvg pattern={selectedFeeder.pattern} title={selectedFeeder.name} />
-              )}
-
-              <CompactMetronomeBar
-                syncedBpm={selectedFeeder.defaultBpm}
-                syncKey={selectedFeeder.id}
-                contextLabel={selectedFeeder.name}
-              />
-            </>
-          ) : (
-            <div className="placeholder-pill">
-              No Feeders in your library yet. Add a Pad or Kit drill in the Feeders tab.
-            </div>
-          )}
-        </article>
-
-        {/* Block 2: Spaced Review */}
-        <article
-          className={`block-card ${completedBlocks.includes('review') ? 'is-done' : ''}`}
-          data-testid="today-spaced-review"
-        >
-          <div className="block-top-row">
-            <div className="block-header">
-              <label className="block-done-toggle">
-                <input
-                  type="checkbox"
-                  className="block-done-checkbox"
-                  aria-label="Mark Spaced Review done"
-                  checked={completedBlocks.includes('review')}
-                  onChange={() => toggleBlockDone('review')}
-                />
-                <span className="block-badge">5 min</span>
-              </label>
-              <h2>2. Spaced Review</h2>
-            </div>
-            <BlockTimerControls blockLabel="Spaced Review" defaultSeconds={5 * 60} />
-          </div>
-
-          <p className="muted-text">
-            SM-2 cold checks (max 2 due items/day) appear once hotspots reach 70% target BPM.
-          </p>
-
-          {padOnly && (
-            <div className="pad-only-tip">
-              Pad-Only Day: run cold-recall checks quietly on a practice pad (sticking, accents, and
-              mental form) before rating.
-            </div>
-          )}
-
-          {dueReviewItems.length === 0 ? (
-            <div className="placeholder-pill">
-              0 items due today · Hotspots enroll automatically at ≥70% target BPM
-            </div>
-          ) : (
-            <ul className="due-review-list">
-              {dueReviewItems.map((item) => (
-                <li key={`${item.kind}-${item.id}`} className="due-review-item">
-                  <div className="due-review-info">
-                    <strong>{item.label}</strong>
-                    <span className="due-review-meta">
-                      {item.kind === 'section'
-                        ? `${item.workingBpm}/${item.targetBpm} BPM · Due ${item.sm2.dueDate}`
-                        : `Full song · ${item.bpm} BPM · Due ${item.sm2.dueDate}`}
-                    </span>
-                  </div>
-                  <Sm2RatingButtons
-                    ariaLabel={`Rate ${item.label}`}
-                    onRate={(rating) => onRateDueReview(item, rating)}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </article>
-
-        {/* Block 3: Hotspot Tempo Ladder */}
-        <article
-          className={`block-card ${completedBlocks.includes('hotspot') ? 'is-done' : ''}`}
-          data-testid="today-block-hotspot"
-        >
-          <div className="block-top-row">
-            <div className="block-header">
-              <label className="block-done-toggle">
-                <input
-                  type="checkbox"
-                  className="block-done-checkbox"
-                  aria-label="Mark Hotspot Ladder done"
-                  checked={completedBlocks.includes('hotspot')}
-                  onChange={() => toggleBlockDone('hotspot')}
-                />
-                <span className="block-badge is-accent">15 min</span>
-              </label>
-              <h2>3. Hotspot Tempo Ladder</h2>
-            </div>
-            <BlockTimerControls blockLabel="Hotspot Ladder" defaultSeconds={15 * 60} />
-          </div>
-
-          {activeSong && selectedHotspot ? (
-            <>
-              <div className="hotspot-switcher" role="group" aria-label="Priority hotspots">
-                {priorityHotspots.map((sec) => {
-                  const active = sec.id === selectedHotspot.id;
-                  return (
-                    <button
-                      key={sec.id}
-                      type="button"
-                      className={`pill-btn hotspot-pill ${active ? 'is-active' : ''}`}
-                      aria-pressed={active}
-                      onClick={() => {
-                        setManualHotspotId(sec.id);
-                        setHotspotCelebration(null);
-                      }}
-                    >
-                      {sec.isHotspot && (
-                        <Flame size={14} aria-hidden="true" className="hotspot-icon" />
-                      )}
-                      <span>{sec.name}</span>
-                      <span className="hotspot-pill-bpm">
-                        {sec.bestCleanBpm}/{sec.targetBpm}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {padOnly && (
-                <div className="pad-only-tip">
-                  Pad-Only Day: drill fills, accents, and stickings for{' '}
-                  <strong>{selectedHotspot.name}</strong> quietly on your practice pad at{' '}
-                  <strong>{selectedHotspot.workingBpm} BPM</strong>.
-                </div>
-              )}
-
-              <div className="inline-ladder-box">
-                <div className="inline-ladder-metrics">
-                  <div className="inline-bpm-readout">
-                    <span className="inline-metric-label">Working</span>
-                    <strong className="inline-working-bpm">{selectedHotspot.workingBpm} BPM</strong>
-                  </div>
-                  <div className="inline-bpm-readout">
-                    <span className="inline-metric-label">Best / Target</span>
-                    <strong>
-                      {selectedHotspot.bestCleanBpm} / {selectedHotspot.targetBpm} BPM ({hotspotProgressPct}%)
-                    </strong>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => onOpenSong(activeSong.id)}
-                  >
-                    <Play size={15} aria-hidden="true" />
-                    <span>Open in Studio</span>
-                  </button>
-                </div>
-
-                <div className="ladder-streak-row">
-                  <div
-                    className="streak-pips"
-                    role="img"
-                    aria-label={`Clean streak ${selectedHotspot.streak} of ${STREAK_TARGET}`}
-                  >
-                    {STREAK_INDICES.map((idx) => (
-                      <span
-                        key={idx}
-                        className={`streak-pip ${idx < selectedHotspot.streak ? 'is-filled' : ''}`}
-                        aria-hidden="true"
-                      />
-                    ))}
-                  </div>
-                  <span className="streak-counter">
-                    {selectedHotspot.streak} / {STREAK_TARGET}
-                  </span>
-                </div>
-
-                <div className="ladder-celebration-slot" role="status" aria-live="polite">
-                  {hotspotCelebration && (
-                    <div className="ladder-celebration">
-                      <Sparkles size={16} aria-hidden="true" />
-                      <span>{hotspotCelebration}</span>
+                    <div className="placeholder-pill">
+                      No Feeders in your library yet. Add a Pad or Kit drill in the Feeders tab.
                     </div>
                   )}
+                </>
+              )}
+            </article>
+          );
+        })()}
+
+        {/* Block 2: Spaced Review */}
+        {(() => {
+          const done = completedBlocks.includes('review');
+          const collapsed = isBlockCollapsed('review');
+          return (
+            <article
+              className={`block-card ${done ? 'is-done' : ''} ${collapsed ? 'is-collapsed' : ''}`}
+              data-testid="today-spaced-review"
+            >
+              <div className="block-top-row">
+                <div className="block-header">
+                  <label className="block-done-toggle">
+                    <input
+                      type="checkbox"
+                      className="block-done-checkbox"
+                      aria-label="Mark Spaced Review done"
+                      checked={done}
+                      onChange={() => toggleBlockDone('review')}
+                    />
+                    <span className="block-badge">5 min</span>
+                  </label>
+                  <h2>2. Spaced Review</h2>
+                  {collapsed && (
+                    <span className="block-collapsed-summary">
+                      {dueReviewItems.length === 0
+                        ? '0 due today'
+                        : `${dueReviewItems.length} due today`}
+                    </span>
+                  )}
                 </div>
-
-                <div className="ladder-actions">
-                  <button
-                    type="button"
-                    className="btn-ladder-clean"
-                    onClick={handleInlineCleanRep}
-                  >
-                    <CheckCircle2 size={20} aria-hidden="true" />
-                    <span>Clean Rep (+1)</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn-ladder-missed"
-                    onClick={handleInlineMissedRep}
-                  >
-                    <RotateCcw size={18} aria-hidden="true" />
-                    <span>Missed (-5 BPM)</span>
-                  </button>
+                <div className="block-top-actions">
+                  <BlockTimerControls blockLabel="Spaced Review" defaultSeconds={5 * 60} />
+                  {done && (
+                    <button
+                      type="button"
+                      className="btn-secondary block-collapse-toggle"
+                      aria-expanded={!collapsed}
+                      aria-label={collapsed ? 'Show Spaced Review details' : 'Hide Spaced Review details'}
+                      onClick={() => toggleBlockExpand('review')}
+                    >
+                      {collapsed ? (
+                        <>
+                          <ChevronDown size={15} aria-hidden="true" />
+                          <span>Show</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronUp size={15} aria-hidden="true" />
+                          <span>Hide</span>
+                        </>
+                      )}
+                    </button>
+                  )}
                 </div>
               </div>
-            </>
-          ) : (
-            <div className="placeholder-pill">
-              {activeSong
-                ? 'No sections mapped yet for this song. Open Song Studio to add Hotspots.'
-                : 'Select an active song in the Songs tab to run inline Hotspot Tempo Ladders.'}
-            </div>
-          )}
-        </article>
+
+              {!collapsed && (
+                <>
+                  <p className="muted-text">
+                    SM-2 cold checks (max 2 due items/day) appear once hotspots reach 70% target BPM.
+                  </p>
+
+                  {padOnly && (
+                    <div className="pad-only-tip">
+                      Pad-Only Day: run cold-recall checks quietly on a practice pad (sticking, accents, and
+                      mental form) before rating.
+                    </div>
+                  )}
+
+                  {dueReviewItems.length === 0 ? (
+                    <div className="placeholder-pill">
+                      0 items due today · Hotspots enroll automatically at ≥70% target BPM
+                    </div>
+                  ) : (
+                    <ul className="due-review-list">
+                      {dueReviewItems.map((item) => (
+                        <li key={`${item.kind}-${item.id}`} className="due-review-item">
+                          <div className="due-review-info">
+                            <strong>{item.label}</strong>
+                            <span className="due-review-meta">
+                              {item.kind === 'section'
+                                ? `${item.workingBpm}/${item.targetBpm} BPM · Due ${item.sm2.dueDate}`
+                                : `Full song · ${item.bpm} BPM · Due ${item.sm2.dueDate}`}
+                            </span>
+                          </div>
+                          <Sm2RatingButtons
+                            ariaLabel={`Rate ${item.label}`}
+                            onRate={(rating) => onRateDueReview(item, rating)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+            </article>
+          );
+        })()}
+
+        {/* Block 3: Hotspot Tempo Ladder */}
+        {(() => {
+          const done = completedBlocks.includes('hotspot');
+          const collapsed = isBlockCollapsed('hotspot');
+          return (
+            <article
+              className={`block-card ${done ? 'is-done' : ''} ${collapsed ? 'is-collapsed' : ''}`}
+              data-testid="today-block-hotspot"
+            >
+              <div className="block-top-row">
+                <div className="block-header">
+                  <label className="block-done-toggle">
+                    <input
+                      type="checkbox"
+                      className="block-done-checkbox"
+                      aria-label="Mark Hotspot Ladder done"
+                      checked={done}
+                      onChange={() => toggleBlockDone('hotspot')}
+                    />
+                    <span className="block-badge is-accent">15 min</span>
+                  </label>
+                  <h2>3. Hotspot Tempo Ladder</h2>
+                  {collapsed && selectedHotspot && (
+                    <span className="block-collapsed-summary">
+                      {selectedHotspot.name} · {selectedHotspot.workingBpm}/{selectedHotspot.targetBpm} BPM
+                    </span>
+                  )}
+                </div>
+                <div className="block-top-actions">
+                  <BlockTimerControls blockLabel="Hotspot Ladder" defaultSeconds={15 * 60} />
+                  {done && (
+                    <button
+                      type="button"
+                      className="btn-secondary block-collapse-toggle"
+                      aria-expanded={!collapsed}
+                      aria-label={collapsed ? 'Show Hotspot Ladder details' : 'Hide Hotspot Ladder details'}
+                      onClick={() => toggleBlockExpand('hotspot')}
+                    >
+                      {collapsed ? (
+                        <>
+                          <ChevronDown size={15} aria-hidden="true" />
+                          <span>Show</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronUp size={15} aria-hidden="true" />
+                          <span>Hide</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {!collapsed && (
+                <>
+                  {activeSong && selectedHotspot ? (
+                    <>
+                      <div className="hotspot-switcher" role="group" aria-label="Priority hotspots">
+                        {priorityHotspots.map((sec) => {
+                          const active = sec.id === selectedHotspot.id;
+                          return (
+                            <button
+                              key={sec.id}
+                              type="button"
+                              className={`pill-btn hotspot-pill ${active ? 'is-active' : ''}`}
+                              aria-pressed={active}
+                              onClick={() => {
+                                setManualHotspotId(sec.id);
+                                setHotspotCelebration(null);
+                              }}
+                            >
+                              {sec.isHotspot && (
+                                <Flame size={14} aria-hidden="true" className="hotspot-icon" />
+                              )}
+                              <span>{sec.name}</span>
+                              <span className="hotspot-pill-bpm">
+                                {sec.bestCleanBpm}/{sec.targetBpm}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {padOnly && (
+                        <div className="pad-only-tip">
+                          Pad-Only Day: drill fills, accents, and stickings for{' '}
+                          <strong>{selectedHotspot.name}</strong> quietly on your practice pad at{' '}
+                          <strong>{selectedHotspot.workingBpm} BPM</strong>.
+                        </div>
+                      )}
+
+                      {selectedHotspot.pattern && (
+                        <DrumStaffSvg
+                          pattern={selectedHotspot.pattern}
+                          title={selectedHotspot.name}
+                          responsiveMeasures
+                        />
+                      )}
+
+                      <CompactMetronomeBar
+                        syncedBpm={selectedHotspot.workingBpm}
+                        syncKey={selectedHotspot.id}
+                        contextLabel={selectedHotspot.name}
+                      />
+
+                      <div className="inline-ladder-box">
+                        <div className="inline-ladder-metrics">
+                          <div className="inline-bpm-readout">
+                            <span className="inline-metric-label">Working</span>
+                            <strong className="inline-working-bpm">{selectedHotspot.workingBpm} BPM</strong>
+                          </div>
+                          <div className="inline-bpm-readout">
+                            <span className="inline-metric-label">Best / Target</span>
+                            <strong>
+                              {selectedHotspot.bestCleanBpm} / {selectedHotspot.targetBpm} BPM ({hotspotProgressPct}%)
+                            </strong>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={() => onOpenSong(activeSong.id)}
+                          >
+                            <Play size={15} aria-hidden="true" />
+                            <span>Open in Studio</span>
+                          </button>
+                        </div>
+
+                        <div className="ladder-streak-row">
+                          <div
+                            className="streak-pips"
+                            role="img"
+                            aria-label={`Clean streak ${selectedHotspot.streak} of ${STREAK_TARGET}`}
+                          >
+                            {STREAK_INDICES.map((idx) => (
+                              <span
+                                key={idx}
+                                className={`streak-pip ${idx < selectedHotspot.streak ? 'is-filled' : ''}`}
+                                aria-hidden="true"
+                              />
+                            ))}
+                          </div>
+                          <span className="streak-counter">
+                            {selectedHotspot.streak} / {STREAK_TARGET}
+                          </span>
+                        </div>
+
+                        <div className="ladder-celebration-slot" role="status" aria-live="polite">
+                          {hotspotCelebration && (
+                            <div className="ladder-celebration">
+                              <Sparkles size={16} aria-hidden="true" />
+                              <span>{hotspotCelebration}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="ladder-actions">
+                          <button
+                            type="button"
+                            className="btn-ladder-clean"
+                            onClick={handleInlineCleanRep}
+                          >
+                            <CheckCircle2 size={20} aria-hidden="true" />
+                            <span>Clean Rep (+1)</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            className="btn-ladder-missed"
+                            onClick={handleInlineMissedRep}
+                          >
+                            <RotateCcw size={18} aria-hidden="true" />
+                            <span>Missed (-5 BPM)</span>
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="placeholder-pill">
+                      {activeSong
+                        ? 'No sections mapped yet for this song. Open Song Studio to add Hotspots.'
+                        : 'Select an active song in the Songs tab to run inline Hotspot Tempo Ladders.'}
+                    </div>
+                  )}
+                </>
+              )}
+            </article>
+          );
+        })()}
 
         {/* Block 4: Context Play-Along */}
-        <article
-          className={`block-card ${completedBlocks.includes('playalong') ? 'is-done' : ''}`}
-          data-testid="today-block-playalong"
-        >
-          <div className="block-top-row">
-            <div className="block-header">
-              <label className="block-done-toggle">
-                <input
-                  type="checkbox"
-                  className="block-done-checkbox"
-                  aria-label="Mark Play-Along done"
-                  checked={completedBlocks.includes('playalong')}
-                  onChange={() => toggleBlockDone('playalong')}
-                />
-                <span className="block-badge">5 min</span>
-              </label>
-              <h2>4. Context Play-Along</h2>
-            </div>
-            <BlockTimerControls blockLabel="Play-Along" defaultSeconds={5 * 60} />
-          </div>
+        {(() => {
+          const done = completedBlocks.includes('playalong');
+          const collapsed = isBlockCollapsed('playalong');
+          return (
+            <article
+              className={`block-card ${done ? 'is-done' : ''} ${collapsed ? 'is-collapsed' : ''}`}
+              data-testid="today-block-playalong"
+            >
+              <div className="block-top-row">
+                <div className="block-header">
+                  <label className="block-done-toggle">
+                    <input
+                      type="checkbox"
+                      className="block-done-checkbox"
+                      aria-label="Mark Play-Along done"
+                      checked={done}
+                      onChange={() => toggleBlockDone('playalong')}
+                    />
+                    <span className="block-badge">5 min</span>
+                  </label>
+                  <h2>4. Context Play-Along</h2>
+                  {collapsed && activeSong && (
+                    <span className="block-collapsed-summary">
+                      {activeSong.title} · {activeSong.bpm} BPM
+                    </span>
+                  )}
+                </div>
+                <div className="block-top-actions">
+                  <BlockTimerControls blockLabel="Play-Along" defaultSeconds={5 * 60} />
+                  {done && (
+                    <button
+                      type="button"
+                      className="btn-secondary block-collapse-toggle"
+                      aria-expanded={!collapsed}
+                      aria-label={collapsed ? 'Show Play-Along details' : 'Hide Play-Along details'}
+                      onClick={() => toggleBlockExpand('playalong')}
+                    >
+                      {collapsed ? (
+                        <>
+                          <ChevronDown size={15} aria-hidden="true" />
+                          <span>Show</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronUp size={15} aria-hidden="true" />
+                          <span>Hide</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </div>
 
-          <p className="muted-text">
-            Finish on a musical run-through connecting drills back to the full track.
-          </p>
+              {!collapsed && (
+                <>
+                  <p className="muted-text">
+                    Finish on a musical run-through connecting drills back to the full track.
+                  </p>
 
-          {padOnly && (
-            <div className="pad-only-tip">
-              Pad-Only Day: put on headphones and tap through the full song form on your practice
-              pad at 75–100% speed to lock transitions.
-            </div>
-          )}
+                  {padOnly && (
+                    <div className="pad-only-tip">
+                      Pad-Only Day: put on headphones and tap through the full song form on your practice
+                      pad at 75–100% speed to lock transitions.
+                    </div>
+                  )}
 
-          {activeSong ? (
-            <div className="handoff-row">
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => onOpenSong(activeSong.id)}
-              >
-                <Play size={16} aria-hidden="true" />
-                <span>Open Song Studio</span>
-              </button>
+                  {activeSong ? (
+                    <div className="handoff-row">
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => onOpenSong(activeSong.id)}
+                      >
+                        <Play size={16} aria-hidden="true" />
+                        <span>Open Song Studio</span>
+                      </button>
 
-              {externalLinks.map((item) => (
-                <a
-                  key={item.label}
-                  className="link-pill"
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {item.label} <ExternalLink size={14} aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          ) : (
-            <div className="handoff-row">
-              <button type="button" className="btn-secondary" onClick={onOpenSongsTab}>
-                <ListMusic size={16} aria-hidden="true" />
-                <span>Browse Songs</span>
-              </button>
-            </div>
-          )}
-        </article>
+                      {externalLinks.map((item) => (
+                        <a
+                          key={item.label}
+                          className="link-pill"
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {item.label} <ExternalLink size={14} aria-hidden="true" />
+                        </a>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="handoff-row">
+                      <button type="button" className="btn-secondary" onClick={onOpenSongsTab}>
+                        <ListMusic size={16} aria-hidden="true" />
+                        <span>Browse Songs</span>
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </article>
+          );
+        })()}
       </section>
 
       {/* Bottom Row: Session Logger & 12-Month Repertoire Shelf */}
