@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generatedAt": "2026-12-22T01:34:14.966Z",
+    "generatedAt": "2026-12-23T20:48:37.561Z",
     "headRef": "HEAD",
-    "headSha": "0941ac3771118decfdc4d66ee0f6608bbf163f93",
+    "headSha": "a5f7de4918556398931a637d0f0024687253fe9d",
     "baseRef": "origin/feat/21-today-layout",
     "prNumber": "28"
   },
@@ -34829,7 +34829,9 @@
         "title": "Mutual Audio Hand-Off & Lookahead Playback",
         "screen": "metronome",
         "status": "changed",
+        "impact": "direct",
         "indirectShellOnly": false,
+        "sharedPlumbingSummary": "",
         "expected": "Drummers can tap any main beat or subdivision in the Metronome screen to cycle Normal / Accent / Mute (or apply Beat 1 / 2&4 presets) and hear the Web Audio lookahead click match their accent pattern live.",
         "before": "Beat 1 was always hardcoded as the sole accented click (`1200 Hz`), beats 2–4 were fixed normal (`850 Hz`), and subdivisions were fixed soft (`620 Hz`).",
         "after": "Every main beat and subdivision step is individually configurable (`Normal` / `Accent` / `Mute`) with `Beat 1` and `2 & 4` presets, live engine updates, and accent preservation across subdivision switches (`F2-R2`).",
@@ -34969,6 +34971,7 @@
             "id": "F2-R1",
             "rule": "Starting YouTube, Metronome, or Drum Synth automatically silences any previously playing audio source.",
             "guard": "A throwing stop callback on the prior source is isolated so the newly claimed source still starts cleanly.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/Metronome.test.tsx::Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI::syncs compact metronome in Song Studio & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth",
@@ -35019,6 +35022,7 @@
             "id": "F2-R2",
             "rule": "Lookahead metronome plays subdivisions, configurable per-beat and per-subdivision accents (Normal / Accent / Mute + Beat 1 & 2&4 presets), Tap Tempo, Auto-Ladder BPM steps, and Gap Click muted bars with live visual beat flasher.",
             "guard": "Tap Tempo clamps 30-300 BPM and resets after >2.5s idle; Auto-Ladder respects maxBpm/300 cap; subdivision switches preserve main-beat accents; muted steps silence audio without stopping visual ticks; missing or rejected AudioContext shows an alert.",
+            "change": "updated",
             "uiE2e": [
               {
                 "id": "src/components/Metronome.test.tsx::Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI::starts and stops Web Audio lookahead metronome with beat flasher, subdivisions, Tap Tempo, and clean master-gain stop",
@@ -35358,7 +35362,9 @@
         "title": "Tempo Ladder Clean Rep -> Mastery Gates -> SM-2 Review",
         "screen": "songs",
         "status": "unchanged",
+        "impact": "unchanged",
         "indirectShellOnly": false,
+        "sharedPlumbingSummary": "",
         "expected": "Drummers often speed up messy passages too early and forget songs weeks after learning them. They need a disciplined rep counter that only raises BPM after consistent clean takes, tracks clear song mastery milestones, and automatically schedules spaced reviews.",
         "before": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
         "after": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
@@ -35469,6 +35475,7 @@
             "id": "F1-R1",
             "rule": "5 consecutive Clean Reps advance workingBpm (+3/+5), raise bestCleanBpm, and reset streak to 0.",
             "guard": "0-4 clean reps keep workingBpm unchanged; step-up snaps to targetBpm cleanly and manual BPM clamps to safe bounds.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::completes 5 clean reps to advance workingBpm, updates bestCleanBpm, resets streak, and preserves bestCleanBpm on Missed",
@@ -35539,6 +35546,7 @@
             "id": "F1-R2",
             "rule": "Missed rep resets streak to 0 and drops workingBpm by 5 without erasing bestCleanBpm.",
             "guard": "workingBpm clamps at the 30 BPM reset floor and never lowers bestCleanBpm.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::completes 5 clean reps to advance workingBpm, updates bestCleanBpm, resets streak, and preserves bestCleanBpm on Missed",
@@ -35579,6 +35587,7 @@
             "id": "F1-R3",
             "rule": "Mastery Gates (L0-L5) compute readiness and promote the song to Mastered + 14-day Cold Recall SM-2 at L5; Hard/Good/Easy reschedules reviews.",
             "guard": "0-section songs stay L0, <70% hotspots stay excluded from SM-2, and at most 2 most-overdue items surface per day.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/TempoLadder.test.tsx::Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI::computes Mastery Gates L0-L5, promotes song to Mastered + 14-day Cold Recall on L5, and rates SM-2 Hard/Good/Easy",
@@ -35909,7 +35918,9 @@
         "title": "Today 4-Block Session Runner & Pad-Only Mode",
         "screen": "today",
         "status": "unchanged",
+        "impact": "unchanged",
         "indirectShellOnly": false,
+        "sharedPlumbingSummary": "",
         "expected": "With only 30 minutes on a weekday, deciding what to warm up on, what to review, and which song section to drill wastes valuable kit time—and quiet days need a frictionless switch to practice pad work.",
         "before": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
         "after": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
@@ -36001,6 +36012,7 @@
             "id": "F3-R1",
             "rule": "Today displays a single-column top-to-bottom 4-block weekday plan wired to the single Active song with wider multi-measure read-only staves (Block 1 Warm-Up & Block 3 Hotspot), Block 3 compact metronome, <=2 SM-2 reviews, and auto-collapsing completed blocks.",
             "guard": "Empty state prompts to activate a song when none is Active; falls back to all feeders pad-first when zero hotspot tags match; responsive displayBars always stay in musical phrase multiples (1->2->4, 2->2->4) while interactive editors remain 1:1.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::runs a full weekday session: matched warm-up staff & metronome, SM-2 review, inline hotspot Clean Rep, and session logging",
@@ -36071,6 +36083,7 @@
             "id": "F3-R2",
             "rule": "Pad-Only Day adapts Blocks 2-4 for quiet pad practice, block timers chime once on completion, and session logs update streaks and 7-day minutes.",
             "guard": "Streaks collapse same-day logs, stay alive if yesterday was logged, and handle DST/month boundaries safely.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/TodayView.test.tsx::Today Session Runner & Repertoire Progress Behavioral UI::runs a full weekday session: matched warm-up staff & metronome, SM-2 review, inline hotspot Clean Rep, and session logging",
@@ -36411,7 +36424,9 @@
         "title": "Song Intake, Single-Active Invariant & Chapter Import",
         "screen": "songs",
         "status": "unchanged",
+        "impact": "unchanged",
         "indirectShellOnly": false,
+        "sharedPlumbingSummary": "",
         "expected": "Juggling too many half-learned songs stalls progress, and slicing a track into playable sections by hand is tedious—especially when label YouTube videos block embedding or the tablet is offline.",
         "before": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
         "after": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
@@ -36674,6 +36689,7 @@
             "id": "F4-R1",
             "rule": "Activating a song enforces the single-Active focus invariant transactionally across IndexedDB.",
             "guard": "Practiced prior Active songs demote to Review, unstarted prior Active songs demote to Backlog, and unknown song IDs leave state unchanged.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/SongStudio.test.tsx::Songs Shelf & Song Studio Behavioral UI::activates a backlog song and demotes the previously active practiced song to Review",
@@ -36734,6 +36750,7 @@
             "id": "F4-R2",
             "rule": "YouTube chapter paste creates ordered sections, and Song Studio supports speed presets and A-B looping.",
             "guard": "Unsafe URL schemes and invalid timestamps (>=60s) are rejected/ignored; Error 150 blocked embeds or offline mode fall back to external links and URL swap.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/SongStudio.test.tsx::Songs Shelf & Song Studio Behavioral UI::opens Song Studio, pastes YouTube chapters, toggles Hotspot, adds a custom tag, and persists edits",
@@ -36804,6 +36821,7 @@
             "id": "F4-R3",
             "rule": "Guided Guitar Pro / MusicXML import extracts drum tracks into chronological sections (markers or groove-change auto-segmentation), 4/4 DrumPatterns, technique tags, top candidate Hotspots with reason pills, and offset-shifted YouTube timestamps in New Song and Song Studio.",
             "guard": "Rejects unsupported extensions, empty/>10MB files, and drumless scores; leaves non-4/4 staves blank with a meter note; defaults to Append instead of Replace when existing sections already have logged BPM progress or screenshots.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/TabImport.test.tsx::Guided Tab Import UI: New Song Onboarding & Song Studio Import::onboards a new song from a MusicXML file, pre-fills metadata, shifts YouTube offset, and saves sections with grooves",
@@ -37178,7 +37196,9 @@
         "title": "3-Way Drum Notation Studio, Synth Preview & Screenshots",
         "screen": "feeders",
         "status": "unchanged",
+        "impact": "unchanged",
         "indirectShellOnly": false,
+        "sharedPlumbingSummary": "",
         "expected": "Standard drum charts help drummers decode grooves and fills quickly, while tricky book/Songsterr passages are faster to snap as a chart screenshot—and both must stay readable offline on a dark-mode tablet stand.",
         "before": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
         "after": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
@@ -37307,6 +37327,7 @@
             "id": "F5-R1",
             "rule": "Tapping the 1-2 bar (16th/triplet) grid cycles hits/sticking, updates the live 5-line SVG drum staff, plays Web Audio kit preview, and persists to IndexedDB.",
             "guard": "Resizing bars/subdivisions preserves downbeats, triplet brackets avoid colliding with accents/open hi-hat, and unavailable/rejected AudioContext degrades cleanly.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/DrumNotation.test.tsx::3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders::renders live 5-line SVG drum staff, cycles snare/hi-hat/sticking cells, switches bars/subdivisions, and persists to IndexedDB",
@@ -37377,6 +37398,7 @@
             "id": "F5-R2",
             "rule": "Chart screenshots attach per section, compress for offline IndexedDB storage, and zoom in a lightbox.",
             "guard": "Rejects SVG/non-raster MIME types, files >15 MB, and corrupt image bytes instead of falling back to raw bytes.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/DrumNotation.test.tsx::3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeders::attaches a chart screenshot, opens tap-to-zoom lightbox, persists to IndexedDB, and removes it",
@@ -37437,6 +37459,7 @@
             "id": "F5-R3",
             "rule": "32 built-in Pad/Kit Feeders cover all 12 built-in technique tags with playable 4/4 staves, live search/count filtering, and daily warm-up rotation + Next Match cycling on Today.",
             "guard": "Existing tablet installs receive new built-in feeders via a one-time versioned additive catalog sync without overwriting user edits or resurrecting later deletions.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "e2e/drum-notation.spec.ts::::edits drum grid live, attaches & zooms chart screenshot, creates custom Feeder, and persists across reload",
@@ -37646,7 +37669,9 @@
         "title": "Portable JSON Backup, Smart Merge & Starter Sample Restore",
         "screen": "settings",
         "status": "unchanged",
+        "impact": "unchanged",
         "indirectShellOnly": false,
+        "sharedPlumbingSummary": "",
         "expected": "Because Drummer Tracker runs 100% offline with no cloud account, drummers need a safe, reliable way to back up progress and sync songs, BPM logs, and chart screenshots between their PC and tablet without losing edits.",
         "before": "Exports self-contained JSON backups (including base64 chart screenshots), validates imports at the trust boundary, and merges or replaces IndexedDB atomically while preserving the single-Active song invariant.",
         "after": "Exports self-contained JSON backups (including base64 chart screenshots), validates imports at the trust boundary, and merges or replaces IndexedDB atomically while preserving the single-Active song invariant.",
@@ -37757,6 +37782,7 @@
             "id": "F6-R1",
             "rule": "Export downloads a versioned self-contained JSON backup (including base64 chart screenshots); Import validates schema and applies Smart Merge (newest updatedAt wins, single-Active invariant) or Full Replace atomically.",
             "guard": "Rejects malformed JSON, unsupported schemaVersion, missing arrays, and unsafe SVG/non-raster screenshot data URLs without mutating IndexedDB, and strips orphan sections.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/SettingsBackup.test.tsx::Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Restore::exports a JSON backup file, rejects malformed imports without mutating data, and completes Smart Merge & Full Replace",
@@ -37837,6 +37863,7 @@
             "id": "F6-R2",
             "rule": "Reload Starter Samples restores missing starter songs, sections, and feeders without overwriting custom user songs.",
             "guard": "Preserves any existing Active focus song by demoting a restored starter Holiday to backlog.",
+            "change": "unchanged",
             "uiE2e": [
               {
                 "id": "src/components/SettingsBackup.test.tsx::Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Restore::exports a JSON backup file, rejects malformed imports without mutating data, and completes Smart Merge & Full Replace",
@@ -38165,8 +38192,8 @@
             "branchesBefore": 47,
             "branchesAfter": 50,
             "description": "",
-            "before": "createMetronomeEngine(): MetronomeEngine (47 branches)",
-            "after": "createMetronomeEngine(): MetronomeEngine (50 branches)",
+            "before": "Previous implementation of createMetronomeEngine.",
+            "after": "Updated implementation of createMetronomeEngine.",
             "hasBriefNote": false,
             "tests": {
               "core": [],
@@ -38185,8 +38212,8 @@
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
-            "before": "MetronomeEngine.start(config: MetronomeConfig, callbacks?: MetronomeCallbacks): { ok: boolean; error?: string }",
-            "after": "MetronomeEngine.start(config: MetronomeConfig, callbacks?: MetronomeCallbacks): { ok: boolean; error?: string }",
+            "before": "Previous implementation of start.",
+            "after": "Updated implementation of start.",
             "hasBriefNote": false,
             "tests": {
               "core": [],
@@ -38205,8 +38232,8 @@
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
-            "before": "MetronomeEngine.update(partial: Partial<MetronomeConfig>): void",
-            "after": "MetronomeEngine.update(partial: Partial<MetronomeConfig>): void",
+            "before": "Previous implementation of update.",
+            "after": "Updated implementation of update.",
             "hasBriefNote": false,
             "tests": {
               "core": [],
@@ -38225,8 +38252,8 @@
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
-            "before": "MetronomeEngine.stop(): void",
-            "after": "MetronomeEngine.stop(): void",
+            "before": "Previous implementation of stop.",
+            "after": "Updated implementation of stop.",
             "hasBriefNote": false,
             "tests": {
               "core": [],
@@ -38245,8 +38272,8 @@
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
-            "before": "MetronomeEngine.dispose(): void",
-            "after": "MetronomeEngine.dispose(): void",
+            "before": "Previous implementation of dispose.",
+            "after": "Updated implementation of dispose.",
             "hasBriefNote": false,
             "tests": {
               "core": [],
@@ -38265,8 +38292,8 @@
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
-            "before": "MetronomeEngine.isPlaying(): boolean",
-            "after": "MetronomeEngine.isPlaying(): boolean",
+            "before": "Previous implementation of isPlaying.",
+            "after": "Updated implementation of isPlaying.",
             "hasBriefNote": false,
             "tests": {
               "core": [],
@@ -38725,8 +38752,8 @@
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
-            "before": "initialBpm: number",
-            "after": "initialBpm: number",
+            "before": "Previous implementation of initialBpm.",
+            "after": "Updated implementation of initialBpm.",
             "hasBriefNote": false,
             "tests": {
               "core": [
@@ -39039,7 +39066,7 @@
             "branchesAfter": 4,
             "description": "",
             "before": "Not present before this PR.",
-            "after": "getMetronomeStepLabels(subdivision: MetronomeSubdivision): string[] (4 branches)",
+            "after": "getMetronomeStepLabels(subdivision: MetronomeSubdivision): string[]",
             "hasBriefNote": false,
             "tests": {
               "core": [
@@ -39131,7 +39158,7 @@
             "branchesAfter": 2,
             "description": "",
             "before": "Not present before this PR.",
-            "after": "createBackbeatAccentPattern(subdivision: MetronomeSubdivision): MetronomeAccentLevel[] (2 branches)",
+            "after": "createBackbeatAccentPattern(subdivision: MetronomeSubdivision): MetronomeAccentLevel[]",
             "hasBriefNote": false,
             "tests": {
               "core": [
@@ -39177,7 +39204,7 @@
             "branchesAfter": 2,
             "description": "",
             "before": "Not present before this PR.",
-            "after": "cycleAccentLevel(current: MetronomeAccentLevel): MetronomeAccentLevel (2 branches)",
+            "after": "cycleAccentLevel(current: MetronomeAccentLevel): MetronomeAccentLevel",
             "hasBriefNote": false,
             "tests": {
               "core": [
@@ -39223,7 +39250,7 @@
             "branchesAfter": 8,
             "description": "",
             "before": "Not present before this PR.",
-            "after": "resizeAccentPattern(current: MetronomeAccentLevel[], prevSub: MetronomeSubdivision, nextSub: MetronomeSubdivision): M... (8 branches)",
+            "after": "resizeAccentPattern(current: MetronomeAccentLevel[], prevSub: MetronomeSubdivision, nextSub: MetronomeSubdivision): M...",
             "hasBriefNote": false,
             "tests": {
               "core": [
@@ -39269,7 +39296,7 @@
             "branchesAfter": 3,
             "description": "",
             "before": "Not present before this PR.",
-            "after": "resolveStepClickVoice(level: MetronomeAccentLevel, isMainBeat: boolean): { freq: number; gain: number; duration: numb... (3 branches)",
+            "after": "resolveStepClickVoice(level: MetronomeAccentLevel, isMainBeat: boolean): { freq: number; gain: number; duration: numb...",
             "hasBriefNote": false,
             "tests": {
               "core": [
@@ -39314,8 +39341,8 @@
             "branchesBefore": 1,
             "branchesAfter": 1,
             "description": "",
-            "before": "clampMetronomeBpm(bpm: number): number (1 branches)",
-            "after": "clampMetronomeBpm(bpm: number): number (1 branches)",
+            "before": "Previous implementation of clampMetronomeBpm.",
+            "after": "Updated implementation of clampMetronomeBpm.",
             "hasBriefNote": false,
             "tests": {
               "core": [],
@@ -39334,8 +39361,8 @@
             "branchesBefore": 4,
             "branchesAfter": 4,
             "description": "",
-            "before": "getMetronomeStepsPerBeat(subdivision: MetronomeSubdivision): number (4 branches)",
-            "after": "getMetronomeStepsPerBeat(subdivision: MetronomeSubdivision): number (4 branches)",
+            "before": "Previous implementation of getMetronomeStepsPerBeat.",
+            "after": "Updated implementation of getMetronomeStepsPerBeat.",
             "hasBriefNote": false,
             "tests": {
               "core": [
@@ -39380,8 +39407,8 @@
             "branchesBefore": 5,
             "branchesAfter": 5,
             "description": "",
-            "before": "recordTapTempo(prevTimestamps: number[], nowMs: number, resetGapMs, maxTaps): TapTempoResult (5 branches)",
-            "after": "recordTapTempo(prevTimestamps: number[], nowMs: number, resetGapMs, maxTaps): TapTempoResult (5 branches)",
+            "before": "Previous implementation of recordTapTempo.",
+            "after": "Updated implementation of recordTapTempo.",
             "hasBriefNote": false,
             "tests": {
               "core": [],
@@ -39426,8 +39453,8 @@
             "branchesBefore": 7,
             "branchesAfter": 7,
             "description": "",
-            "before": "computeAutoLadderBpm(currentBpm: number, completedBars: number, config: AutoLadderConfig): number (7 branches)",
-            "after": "computeAutoLadderBpm(currentBpm: number, completedBars: number, config: AutoLadderConfig): number (7 branches)",
+            "before": "Previous implementation of computeAutoLadderBpm.",
+            "after": "Updated implementation of computeAutoLadderBpm.",
             "hasBriefNote": false,
             "tests": {
               "core": [
@@ -39472,8 +39499,8 @@
             "branchesBefore": 3,
             "branchesAfter": 3,
             "description": "",
-            "before": "isGapClickMutedBar(barIndex: number, config: GapClickConfig): boolean (3 branches)",
-            "after": "isGapClickMutedBar(barIndex: number, config: GapClickConfig): boolean (3 branches)",
+            "before": "Previous implementation of isGapClickMutedBar.",
+            "after": "Updated implementation of isGapClickMutedBar.",
             "hasBriefNote": false,
             "tests": {
               "core": [
