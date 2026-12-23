@@ -1,6 +1,6 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useSharedMetronome } from './useSharedMetronome';
+import { useMetronomeTick, useSharedMetronome } from './useSharedMetronome';
 import { stopAllAudioSources } from '../audio/playbackCoordinator';
 
 function installFakeAudioContext(options?: { state?: AudioContextState; rejectResume?: boolean }) {
@@ -177,7 +177,7 @@ describe('useSharedMetronome', () => {
   // @rule F2-R2 (guard)
   it('surfaces and clears audio errors when AudioContext is unavailable or resume rejects', async () => {
     delete (window as unknown as { AudioContext?: unknown }).AudioContext;
-    const { result } = renderHook(() => useSharedMetronome(120));
+    const { result, unmount } = renderHook(() => useSharedMetronome(120));
 
     act(() => {
       result.current.togglePlay();
@@ -189,5 +189,56 @@ describe('useSharedMetronome', () => {
       result.current.clearAudioError();
     });
     expect(result.current.audioError).toBeNull();
+    unmount();
+
+    installFakeAudioContext({ state: 'suspended', rejectResume: true });
+    const rejected = renderHook(() => useSharedMetronome(120));
+    act(() => {
+      rejected.result.current.togglePlay();
+    });
+    await waitFor(() => {
+      expect(rejected.result.current.audioError).toMatch(/Autoplay blocked/i);
+    });
+    expect(rejected.result.current.isPlaying).toBe(false);
+    rejected.unmount();
+  });
+
+  // @rule F2-R2 (guard)
+  it('locks initial hydration once loaded and isolates beat ticks from host re-renders via subscribeTick', async () => {
+    const { contexts } = installFakeAudioContext();
+    let hostRenders = 0;
+
+    const { result, rerender } = renderHook(
+      ({ initialBpm }: { initialBpm?: number }) => {
+        hostRenders += 1;
+        return useSharedMetronome(initialBpm);
+      },
+      { initialProps: { initialBpm: undefined as number | undefined } },
+    );
+
+    // Hydrate with no active song (120 BPM fallback), then change initialBpm later -> must NOT hijack tempo/Auto-Ladder
+    rerender({ initialBpm: 120 });
+    expect(result.current.bpm).toBe(120);
+    expect(result.current.autoLadder.maxBpm).toBe(160);
+
+    rerender({ initialBpm: 168 });
+    expect(result.current.bpm).toBe(120);
+    expect(result.current.autoLadder.maxBpm).toBe(160);
+
+    // Subscribe to ticks separately; ticking updates tick subscriber without re-rendering the host hook
+    const tickHook = renderHook(() => useMetronomeTick(result.current));
+    act(() => {
+      result.current.togglePlay();
+    });
+    const rendersAfterStart = hostRenders;
+
+    act(() => {
+      contexts[0].currentTime = 0.6;
+    });
+    await waitFor(() => {
+      expect(tickHook.result.current).not.toBeNull();
+    });
+    expect(hostRenders).toBe(rendersAfterStart);
+    tickHook.unmount();
   });
 });

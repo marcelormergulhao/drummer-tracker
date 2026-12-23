@@ -126,7 +126,7 @@ export function App({ repository = drummerRepository }: AppProps) {
     [snapshot.songs],
   );
 
-  const metronome = useSharedMetronome(loading ? undefined : activeSong?.bpm);
+  const metronome = useSharedMetronome(loading ? undefined : (activeSong?.bpm ?? 120));
 
   const dueReviewItems = useMemo(
     () => getDueReviewItems(snapshot.songs, snapshot.sections, todayKey),

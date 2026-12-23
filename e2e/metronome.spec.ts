@@ -161,9 +161,10 @@ test.describe('Persistent Nav-Bar Metronome & Audio Hand-Off (Redmi Pad 2 1280x8
     await expect(navMetro.getByRole('button', { name: /Stop click/i })).toHaveAttribute('aria-pressed', 'true');
     await assertNoHorizontalOverflow(page);
 
-    // Capture Song Studio screenshot with persistent nav-bar metronome active (disable Gap so green/amber pulse shows cleanly)
+    // Capture Song Studio screenshot with persistent nav-bar metronome active (disable Gap so green/amber pulse clears muted-bar immediately)
     await navMetro.getByRole('button', { name: /Gap mode on/i }).tap();
     await expect(navMetro.getByRole('button', { name: /Gap mode off/i })).toHaveAttribute('aria-pressed', 'false');
+    await expect(navMetro.getByTestId('nav-metronome-pulse')).toHaveAttribute('data-muted-bar', 'false');
     await page.screenshot({ path: screenshotPath(testInfo, 'nav-metronome-studio.png') });
 
     // Mutual audio hand-off: starting Drum Synth preview automatically stops persistent nav-bar metronome

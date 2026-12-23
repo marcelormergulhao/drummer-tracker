@@ -273,7 +273,11 @@ describe('Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI
     });
     expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('250');
 
-    // Toggling subdivision while running must NOT clobber Auto-Ladder's stepped BPM (250)
+    // Toggling subdivision or focusing/blurring BPM input without editing must NOT clobber Auto-Ladder's stepped BPM (250)
+    await user.click(bpmInput);
+    await user.tab();
+    expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('250');
+    expect(bpmInput).toHaveValue(250);
     await user.click(screen.getByRole('button', { name: '1/8' }));
     expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('250');
 
@@ -309,9 +313,9 @@ describe('Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI
     delete (window as unknown as { AudioContext?: unknown }).AudioContext;
     const repo = makeRepo('no-audio');
     const { unmount } = render(<App repository={repo} />);
-    await openMetronomeTab(user);
+    await screen.findByRole('heading', { name: /Holiday/i });
 
-    // Wait for audioError alert when started from nav bar on Today tab and confirm dismissible
+    // Start from nav bar on Today tab when AudioContext is unavailable -> dismissible alert
     await user.click(within(screen.getByTestId('nav-metronome-bar')).getByRole('button', { name: /Start click/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Web Audio API is unavailable/i);
     await user.click(screen.getByRole('button', { name: /Dismiss metronome error/i }));
@@ -504,8 +508,9 @@ describe('Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI
       expect(within(navMetro).getByTestId('nav-metronome-pulse')).toHaveAttribute('data-muted-bar', 'true');
     });
 
-    // Toggle Gap off from nav bar, return to Metronome tab -> still running, 1/8 + accents + Gap Off preserved
+    // Toggle Gap off from nav bar -> immediately clears muted-bar state without waiting for next bar
     await user.click(within(navMetro).getByRole('button', { name: /Gap mode on/i }));
+    expect(within(navMetro).getByTestId('nav-metronome-pulse')).toHaveAttribute('data-muted-bar', 'false');
     await user.click(within(nav).getByRole('button', { name: 'Metronome' }));
     await screen.findByTestId('metronome-view');
     expect(screen.getByRole('button', { name: /Stop Metronome/i })).toHaveAttribute('aria-pressed', 'true');

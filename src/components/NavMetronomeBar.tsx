@@ -1,7 +1,7 @@
 /** Persistent sticky navigation bar metronome control strip synced to the shared Web Audio metronome controller. */
 import { Play, Square, VolumeX } from 'lucide-react';
 import { getMetronomeStepsPerBeat } from '../domain/metronome';
-import type { SharedMetronomeController } from '../hooks/useSharedMetronome';
+import { useMetronomeTick, type SharedMetronomeController } from '../hooks/useSharedMetronome';
 
 const BEATS = [1, 2, 3, 4] as const;
 
@@ -10,14 +10,15 @@ interface NavMetronomeBarProps {
 }
 
 export function NavMetronomeBar({ metronome }: NavMetronomeBarProps) {
-  const isMutedBar = Boolean(metronome.isPlaying && metronome.tick?.isMutedBar);
+  const tick = useMetronomeTick(metronome);
+  const isMutedBar = Boolean(metronome.isPlaying && metronome.gapClick.enabled && tick?.isMutedBar);
   const stepsPerBeat = getMetronomeStepsPerBeat(metronome.subdivision);
 
   return (
     <div
       className={`nav-metronome-bar ${metronome.isPlaying ? 'is-running' : ''} ${isMutedBar ? 'is-muted-bar' : ''}`}
       data-testid="nav-metronome-bar"
-      role="region"
+      role="toolbar"
       aria-label="Persistent Metronome"
     >
       <button
@@ -93,7 +94,7 @@ export function NavMetronomeBar({ metronome }: NavMetronomeBarProps) {
         data-muted-bar={isMutedBar ? 'true' : 'false'}
       >
         {BEATS.map((beatNum) => {
-          const active = metronome.isPlaying && metronome.tick?.beat === beatNum;
+          const active = metronome.isPlaying && tick?.beat === beatNum;
           const mainLevel = metronome.accents[(beatNum - 1) * stepsPerBeat] ?? 'normal';
           return (
             <span

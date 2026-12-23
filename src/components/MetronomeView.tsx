@@ -10,8 +10,11 @@ import {
   type GapClickConfig,
   type MetronomeSubdivision,
 } from '../domain/metronome';
-import type { MetronomeConfig } from '../audio/metronomeEngine';
-import type { SharedMetronomeController } from '../hooks/useSharedMetronome';
+import {
+  useMetronomeTick,
+  type MetronomeStartOverrides,
+  type SharedMetronomeController,
+} from '../hooks/useSharedMetronome';
 
 const SUBDIVISIONS: { id: MetronomeSubdivision; label: string }[] = [
   { id: '1/4', label: '1/4' },
@@ -50,8 +53,8 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
     autoLadder,
     gapClick,
     isPlaying,
-    tick,
   } = metronome;
+  const tick = useMetronomeTick(metronome);
 
   const [bpmDraft, setBpmDraft] = useState(String(bpm));
   const [ladderStepDraft, setLadderStepDraft] = useState(String(autoLadder.stepBpm));
@@ -61,6 +64,7 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
   const [gapMuteDraft, setGapMuteDraft] = useState(String(gapClick.barsMute));
 
   const bpmInputFocusedRef = useRef(false);
+  const bpmDraftDirtyRef = useRef(false);
 
   // Keep draft BPM in sync with external changes (nav-bar nudges, Tap Tempo, Auto-Ladder, context sync)
   useEffect(() => {
@@ -89,8 +93,7 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
     setGapMuteDraft(String(gapClick.barsMute));
   }, [gapClick.barsMute]);
 
-  function resolveAllDrafts(): Partial<MetronomeConfig> {
-    const resolvedBpm = clampInt(bpmDraft, bpm, MIN_METRONOME_BPM, MAX_METRONOME_BPM);
+  function resolveAllDrafts(): MetronomeStartOverrides {
     const resolvedStep = clampInt(ladderStepDraft, autoLadder.stepBpm, 1, 50);
     const resolvedBars = clampInt(ladderBarsDraft, autoLadder.everyBars, 1, 64);
     const resolvedMax = clampInt(
@@ -114,18 +117,25 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
       barsMute: resolvedGapMute,
     };
 
-    setBpmDraft(String(resolvedBpm));
+    const overrides: MetronomeStartOverrides = {
+      autoLadder: resolvedAutoLadder,
+      gapClick: resolvedGapClick,
+    };
+
+    if (bpmDraftDirtyRef.current) {
+      const resolvedBpm = clampInt(bpmDraft, bpm, MIN_METRONOME_BPM, MAX_METRONOME_BPM);
+      bpmDraftDirtyRef.current = false;
+      setBpmDraft(String(resolvedBpm));
+      overrides.bpm = resolvedBpm;
+    }
+
     setLadderStepDraft(String(resolvedStep));
     setLadderBarsDraft(String(resolvedBars));
     setLadderMaxDraft(String(resolvedMax));
     setGapOnDraft(String(resolvedGapOn));
     setGapMuteDraft(String(resolvedGapMute));
 
-    return {
-      bpm: resolvedBpm,
-      autoLadder: resolvedAutoLadder,
-      gapClick: resolvedGapClick,
-    };
+    return overrides;
   }
 
   function handleTogglePlay() {
@@ -220,7 +230,7 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
     metronome.setGapClick((prev) => ({ ...prev, barsMute: next }));
   }
 
-  const isMutedBar = Boolean(isPlaying && tick?.isMutedBar);
+  const isMutedBar = Boolean(isPlaying && gapClick.enabled && tick?.isMutedBar);
   const stepsPerBeat = getMetronomeStepsPerBeat(subdivision);
   const stepLabels = getMetronomeStepLabels(subdivision);
 
@@ -308,16 +318,27 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
               value={bpmDraft}
               onFocus={() => {
                 bpmInputFocusedRef.current = true;
+                bpmDraftDirtyRef.current = false;
               }}
-              onChange={(e) => handleBpmDraftChange(e.target.value)}
+              onChange={(e) => {
+                bpmDraftDirtyRef.current = true;
+                handleBpmDraftChange(e.target.value);
+              }}
               onBlur={() => {
                 bpmInputFocusedRef.current = false;
-                commitBpmDraft();
+                if (bpmDraftDirtyRef.current) {
+                  bpmDraftDirtyRef.current = false;
+                  commitBpmDraft();
+                } else {
+                  setBpmDraft(String(bpm));
+                }
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
+                  bpmDraftDirtyRef.current = false;
                   commitBpmDraft();
+                  e.currentTarget.blur();
                 }
               }}
             />

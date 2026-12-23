@@ -1,5 +1,5 @@
-/** Shared Web Audio metronome controller hook owning live engine, tempo, accents, subdivision, Auto-Ladder, and Gap Click state across all tabs. */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+/** Shared Web Audio metronome controller hook owning live engine, tempo, accents, subdivision, Auto-Ladder, Gap Click, and tick subscription across all tabs. */
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   MAX_METRONOME_BPM,
   clampMetronomeBpm,
@@ -20,6 +20,11 @@ import {
   type MetronomeTick,
 } from '../audio/metronomeEngine';
 
+export type MetronomeStartOverrides = Pick<
+  Partial<MetronomeConfig>,
+  'bpm' | 'autoLadder' | 'gapClick'
+>;
+
 export interface SharedMetronomeController {
   bpm: number;
   subdivision: MetronomeSubdivision;
@@ -27,9 +32,10 @@ export interface SharedMetronomeController {
   autoLadder: AutoLadderConfig;
   gapClick: GapClickConfig;
   isPlaying: boolean;
-  tick: MetronomeTick | null;
   audioError: string | null;
-  togglePlay: (overrides?: Partial<MetronomeConfig>) => void;
+  subscribeTick: (listener: () => void) => () => void;
+  getTick: () => MetronomeTick | null;
+  togglePlay: (overrides?: MetronomeStartOverrides) => void;
   stop: () => void;
   setUserBpm: (nextBpm: number) => void;
   nudgeBpm: (delta: number) => void;
@@ -48,6 +54,12 @@ export interface SharedMetronomeController {
 
 function defaultLadderCap(bpm: number): number {
   return Math.min(MAX_METRONOME_BPM, Math.max(bpm + 20, 160));
+}
+
+export function useMetronomeTick(
+  metronome: Pick<SharedMetronomeController, 'subscribeTick' | 'getTick'>,
+): MetronomeTick | null {
+  return useSyncExternalStore(metronome.subscribeTick, metronome.getTick, metronome.getTick);
 }
 
 export function useSharedMetronome(initialBpm?: number): SharedMetronomeController {
@@ -70,7 +82,6 @@ export function useSharedMetronome(initialBpm?: number): SharedMetronomeControll
   });
 
   const [isPlaying, setIsPlaying] = useState(false);
-  const [tick, setTick] = useState<MetronomeTick | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
 
   const engineRef = useRef<MetronomeEngine | null>(null);
@@ -80,6 +91,10 @@ export function useSharedMetronome(initialBpm?: number): SharedMetronomeControll
   const userTouchedBpmRef = useRef(false);
   const lastContextSyncRef = useRef<{ key: string; bpm: number } | null>(null);
 
+  // High-frequency tick store kept outside App React state so active playback never re-renders the whole tree
+  const tickRef = useRef<MetronomeTick | null>(null);
+  const tickListenersRef = useRef<Set<() => void>>(new Set());
+
   // Refs mirror latest config synchronously so rapid nudges & chained updates never see stale state
   const bpmRef = useRef(bpm);
   const subdivisionRef = useRef(subdivision);
@@ -88,7 +103,24 @@ export function useSharedMetronome(initialBpm?: number): SharedMetronomeControll
   const gapClickRef = useRef(gapClick);
   const isPlayingRef = useRef(isPlaying);
 
-  // Apply async hydrated activeSong BPM once if user hasn't interacted with BPM yet
+  const setTickImmediate = useCallback((nextTick: MetronomeTick | null) => {
+    if (tickRef.current === nextTick) return;
+    tickRef.current = nextTick;
+    for (const listener of tickListenersRef.current) {
+      listener();
+    }
+  }, []);
+
+  const subscribeTick = useCallback((listener: () => void) => {
+    tickListenersRef.current.add(listener);
+    return () => {
+      tickListenersRef.current.delete(listener);
+    };
+  }, []);
+
+  const getTick = useCallback(() => tickRef.current, []);
+
+  // Apply async hydrated initial BPM once when IndexedDB finishes loading (if user hasn't interacted yet)
   useEffect(() => {
     if (initialBpm === undefined || hydratedInitialRef.current) return;
     hydratedInitialRef.current = true;
@@ -96,11 +128,12 @@ export function useSharedMetronome(initialBpm?: number): SharedMetronomeControll
     const clamped = clampMetronomeBpm(initialBpm);
     bpmRef.current = clamped;
     setBpmState(clamped);
-    setAutoLadderState((prev) => {
-      const next = { ...prev, maxBpm: defaultLadderCap(clamped) };
-      autoLadderRef.current = next;
-      return next;
-    });
+    const nextAutoLadder: AutoLadderConfig = {
+      ...autoLadderRef.current,
+      maxBpm: defaultLadderCap(clamped),
+    };
+    autoLadderRef.current = nextAutoLadder;
+    setAutoLadderState(nextAutoLadder);
     engineRef.current?.update({ bpm: clamped });
   }, [initialBpm]);
 
@@ -228,84 +261,89 @@ export function useSharedMetronome(initialBpm?: number): SharedMetronomeControll
     engineRef.current?.stop();
     isPlayingRef.current = false;
     setIsPlaying(false);
-    setTick(null);
-  }, []);
+    setTickImmediate(null);
+  }, [setTickImmediate]);
 
-  const togglePlay = useCallback((overrides?: Partial<MetronomeConfig>) => {
-    if (isPlayingRef.current) {
-      engineRef.current?.stop();
-      isPlayingRef.current = false;
-      setIsPlaying(false);
-      setTick(null);
-      return;
-    }
+  const togglePlay = useCallback(
+    (overrides?: MetronomeStartOverrides) => {
+      if (isPlayingRef.current) {
+        engineRef.current?.stop();
+        isPlayingRef.current = false;
+        setIsPlaying(false);
+        setTickImmediate(null);
+        return;
+      }
 
-    const startConfig: MetronomeConfig = {
-      bpm: overrides?.bpm !== undefined ? clampMetronomeBpm(overrides.bpm) : bpmRef.current,
-      subdivision: overrides?.subdivision ?? subdivisionRef.current,
-      autoLadder: overrides?.autoLadder ? { ...overrides.autoLadder } : { ...autoLadderRef.current },
-      gapClick: overrides?.gapClick ? { ...overrides.gapClick } : { ...gapClickRef.current },
-      accents: overrides?.accents ? [...overrides.accents] : [...accentsRef.current],
-    };
+      const startConfig: MetronomeConfig = {
+        bpm: overrides?.bpm !== undefined ? clampMetronomeBpm(overrides.bpm) : bpmRef.current,
+        subdivision: subdivisionRef.current,
+        autoLadder: overrides?.autoLadder
+          ? { ...overrides.autoLadder }
+          : { ...autoLadderRef.current },
+        gapClick: overrides?.gapClick ? { ...overrides.gapClick } : { ...gapClickRef.current },
+        accents: [...accentsRef.current],
+      };
 
-    if (overrides?.bpm !== undefined) {
-      userTouchedBpmRef.current = true;
-      bpmRef.current = startConfig.bpm;
-      setBpmState(startConfig.bpm);
-    }
-    if (overrides?.autoLadder) {
-      autoLadderRef.current = startConfig.autoLadder;
-      setAutoLadderState(startConfig.autoLadder);
-    }
-    if (overrides?.gapClick) {
-      gapClickRef.current = startConfig.gapClick;
-      setGapClickState(startConfig.gapClick);
-    }
+      if (overrides?.bpm !== undefined) {
+        userTouchedBpmRef.current = true;
+        bpmRef.current = startConfig.bpm;
+        setBpmState(startConfig.bpm);
+      }
+      if (overrides?.autoLadder) {
+        autoLadderRef.current = startConfig.autoLadder;
+        setAutoLadderState(startConfig.autoLadder);
+      }
+      if (overrides?.gapClick) {
+        gapClickRef.current = startConfig.gapClick;
+        setGapClickState(startConfig.gapClick);
+      }
 
-    if (!engineRef.current) {
-      engineRef.current = createMetronomeEngine();
-    }
+      if (!engineRef.current) {
+        engineRef.current = createMetronomeEngine();
+      }
 
-    const result = engineRef.current.start(startConfig, {
-      onTick: (nextTick) => {
-        if (mountedRef.current) {
-          setTick(nextTick);
-        }
-      },
-      onBpmChange: (nextBpm) => {
-        if (mountedRef.current) {
-          bpmRef.current = nextBpm;
-          setBpmState(nextBpm);
-        }
-      },
-      onStop: () => {
-        if (mountedRef.current) {
-          isPlayingRef.current = false;
-          setIsPlaying(false);
-          setTick(null);
-        }
-      },
-      onError: (errMessage) => {
-        if (mountedRef.current) {
-          setAudioError(errMessage);
-          isPlayingRef.current = false;
-          setIsPlaying(false);
-          setTick(null);
-        }
-      },
-    });
+      const result = engineRef.current.start(startConfig, {
+        onTick: (nextTick) => {
+          if (mountedRef.current) {
+            setTickImmediate(nextTick);
+          }
+        },
+        onBpmChange: (nextBpm) => {
+          if (mountedRef.current) {
+            bpmRef.current = nextBpm;
+            setBpmState(nextBpm);
+          }
+        },
+        onStop: () => {
+          if (mountedRef.current) {
+            isPlayingRef.current = false;
+            setIsPlaying(false);
+            setTickImmediate(null);
+          }
+        },
+        onError: (errMessage) => {
+          if (mountedRef.current) {
+            setAudioError(errMessage);
+            isPlayingRef.current = false;
+            setIsPlaying(false);
+            setTickImmediate(null);
+          }
+        },
+      });
 
-    if (result.ok) {
-      setAudioError(null);
-      isPlayingRef.current = true;
-      setIsPlaying(true);
-    } else {
-      setAudioError(result.error ?? 'Web Audio metronome unavailable.');
-      isPlayingRef.current = false;
-      setIsPlaying(false);
-      setTick(null);
-    }
-  }, []);
+      if (result.ok) {
+        setAudioError(null);
+        isPlayingRef.current = true;
+        setIsPlaying(true);
+      } else {
+        setAudioError(result.error ?? 'Web Audio metronome unavailable.');
+        isPlayingRef.current = false;
+        setIsPlaying(false);
+        setTickImmediate(null);
+      }
+    },
+    [setTickImmediate],
+  );
 
   const clearAudioError = useCallback(() => {
     setAudioError(null);
@@ -319,8 +357,9 @@ export function useSharedMetronome(initialBpm?: number): SharedMetronomeControll
       autoLadder,
       gapClick,
       isPlaying,
-      tick,
       audioError,
+      subscribeTick,
+      getTick,
       togglePlay,
       stop,
       setUserBpm,
@@ -342,8 +381,9 @@ export function useSharedMetronome(initialBpm?: number): SharedMetronomeControll
       autoLadder,
       gapClick,
       isPlaying,
-      tick,
       audioError,
+      subscribeTick,
+      getTick,
       togglePlay,
       stop,
       setUserBpm,
