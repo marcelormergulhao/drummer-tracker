@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generatedAt": "2026-12-23T22:05:12.873Z",
+    "generatedAt": "2026-12-23T22:14:42.869Z",
     "headRef": "HEAD",
-    "headSha": "c73c62242ef65ea8104af90603424a6f5c4d15a0",
+    "headSha": "fb7b939d847d46c54b9f281660c14b3935cdfd65",
     "baseRef": "origin/main",
     "prNumber": "34"
   },
@@ -2309,7 +2309,7 @@
             "doc": "",
             "line": 19,
             "branches": 2,
-            "hash": "70818cc73533"
+            "hash": "09c53f8928d0"
           },
           {
             "id": "src/components/SongDrumChart.tsx::SongDrumChart",
@@ -2319,8 +2319,8 @@
             "signature": "SongDrumChart({\n  songTitle,\n  songBpm,\n  sections,\n  selectedSectionId,\n  onSelectSection,\n  onRequestAddPattern,\n}:...",
             "doc": "",
             "line": 25,
-            "branches": 31,
-            "hash": "c6162838484e"
+            "branches": 32,
+            "hash": "783cbd3c1d23"
           }
         ],
         "contractParts": [
@@ -2331,8 +2331,8 @@
             "signature": "SongDrumChart({\n  songTitle,\n  songBpm,\n  sections,\n  selectedSectionId,\n  onSelectSection,\n  onRequestAddPattern,\n}:...",
             "doc": "",
             "line": 25,
-            "branches": 31,
-            "hash": "c6162838484e"
+            "branches": 32,
+            "hash": "783cbd3c1d23"
           },
           {
             "key": "prop:songTitle",
@@ -2395,7 +2395,7 @@
             "hash": "78a8e10f8bff"
           }
         ],
-        "totalBranches": 33,
+        "totalBranches": 34,
         "imports": [
           {
             "target": "src/domain/types.ts",
@@ -2595,8 +2595,8 @@
             "signature": "SongStudio({\n  song,\n  sections,\n  allTechniqueTags,\n  isOnline,\n  onBack,\n  onEditSong,\n  onDeleteSong,\n  onChangeSt...",
             "doc": "",
             "line": 67,
-            "branches": 101,
-            "hash": "e09a8c444702"
+            "branches": 114,
+            "hash": "e3ad8c1098d3"
           },
           {
             "id": "src/components/SongStudio.tsx::PasteChaptersModal",
@@ -2605,7 +2605,7 @@
             "exported": false,
             "signature": "PasteChaptersModal({\n  open,\n  fallbackDurationSec,\n  onClose,\n  onImport,\n}: PasteChaptersModalProps)",
             "doc": "",
-            "line": 911,
+            "line": 931,
             "branches": 8,
             "hash": "2467b1f88043"
           }
@@ -2618,8 +2618,8 @@
             "signature": "SongStudio({\n  song,\n  sections,\n  allTechniqueTags,\n  isOnline,\n  onBack,\n  onEditSong,\n  onDeleteSong,\n  onChangeSt...",
             "doc": "",
             "line": 67,
-            "branches": 101,
-            "hash": "e09a8c444702"
+            "branches": 114,
+            "hash": "e3ad8c1098d3"
           },
           {
             "key": "prop:song",
@@ -2777,7 +2777,7 @@
             "kind": "input-prop",
             "signature": "open: boolean",
             "doc": "",
-            "line": 905,
+            "line": 925,
             "branches": 0,
             "hash": "3dbc5c14d78e"
           },
@@ -2787,7 +2787,7 @@
             "kind": "input-prop",
             "signature": "fallbackDurationSec?: number",
             "doc": "",
-            "line": 906,
+            "line": 926,
             "branches": 0,
             "hash": "bef7f209393e"
           },
@@ -2797,7 +2797,7 @@
             "kind": "callback-prop",
             "signature": "onClose: () => void",
             "doc": "",
-            "line": 907,
+            "line": 927,
             "branches": 0,
             "hash": "537da5385a3e"
           },
@@ -2807,12 +2807,12 @@
             "kind": "callback-prop",
             "signature": "onImport: (rawText: string) => Promise<void> | void",
             "doc": "",
-            "line": 908,
+            "line": 928,
             "branches": 0,
             "hash": "c42b78f778e4"
           }
         ],
-        "totalBranches": 109,
+        "totalBranches": 122,
         "imports": [
           {
             "target": "src/domain/types.ts",
@@ -4719,7 +4719,7 @@
             "doc": "",
             "line": 428,
             "branches": 41,
-            "hash": "20f6b4f44046"
+            "hash": "64cbc9637f5c"
           }
         ],
         "contractParts": [
@@ -4861,7 +4861,7 @@
             "doc": "",
             "line": 428,
             "branches": 41,
-            "hash": "20f6b4f44046"
+            "hash": "64cbc9637f5c"
           }
         ],
         "totalBranches": 97,
@@ -6089,8 +6089,8 @@
             "signature": "buildSectionsFromTabDrafts(params: { songId: string; drafts: ImportedSectionCandidate[]; offsetSec: number; startOrde...",
             "doc": "",
             "line": 790,
-            "branches": 6,
-            "hash": "bf7192b5bd58"
+            "branches": 5,
+            "hash": "694716e4db28"
           }
         ],
         "contractParts": [
@@ -6151,11 +6151,11 @@
             "signature": "buildSectionsFromTabDrafts(params: { songId: string; drafts: ImportedSectionCandidate[]; offsetSec: number; startOrde...",
             "doc": "",
             "line": 790,
-            "branches": 6,
-            "hash": "bf7192b5bd58"
+            "branches": 5,
+            "hash": "694716e4db28"
           }
         ],
-        "totalBranches": 217,
+        "totalBranches": 216,
         "imports": [
           {
             "target": "src/domain/types.ts",
@@ -15841,9 +15841,73 @@
               "ladder",
               "queryByTestId",
               "toBeInTheDocument",
+              "getByText",
               "waitFor"
             ],
-            "hash": "c26f256b0af4"
+            "hash": "ebfbe2970119"
+          },
+          {
+            "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+            "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "category": "core",
+            "ruleTags": [
+              {
+                "ruleId": "F4-R4",
+                "role": "guard"
+              }
+            ],
+            "line": 130,
+            "file": "src/components/SongDrumChart.test.tsx",
+            "layer": "test-unit",
+            "calledIdentifiers": [
+              "user",
+              "userEvent",
+              "setup",
+              "repo",
+              "makeRepo",
+              "init",
+              "snap",
+              "getSnapshot",
+              "verse",
+              "sections",
+              "find",
+              "s",
+              "id",
+              "outro",
+              "repeatCount",
+              "_omitted",
+              "legacyVerse",
+              "putSection",
+              "note",
+              "targetBpm",
+              "patchSpy",
+              "vi",
+              "spyOn",
+              "render",
+              "App",
+              "repository",
+              "openHolidayStudio",
+              "chart",
+              "screen",
+              "getByTestId",
+              "blocks",
+              "within",
+              "getAllByTestId",
+              "expect",
+              "queryByText",
+              "not",
+              "toBeInTheDocument",
+              "getByText",
+              "click",
+              "mockClear",
+              "repeatsInput",
+              "getByLabelText",
+              "toHaveValue",
+              "tab",
+              "toHaveBeenCalled"
+            ],
+            "hash": "3dee0354b2f9"
           },
           {
             "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
@@ -15856,7 +15920,7 @@
                 "role": "guard"
               }
             ],
-            "line": 129,
+            "line": 176,
             "file": "src/components/SongDrumChart.test.tsx",
             "layer": "test-unit",
             "calledIdentifiers": [
@@ -15936,6 +16000,15 @@
           "tempo-ladder-card",
           "Working BPM",
           "drum-grid-panel",
+          "meter-and-legacy",
+          "sec-holiday-verse",
+          "sec-holiday-outro",
+          "Hit 5/5 clean takes before bumping BPM.",
+          "6/8 — staff editor is 4/4 only (Bars 33–40)",
+          "patchSection",
+          "5/5",
+          "120 BPM",
+          "6/8",
           "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
           "repeats-edit",
           "1{Enter}",
@@ -17797,9 +17870,12 @@
               "height",
               "toBeLessThan",
               "width",
-              "toBeLessThanOrEqual"
+              "toBeLessThanOrEqual",
+              "twoBar16th",
+              "maxRepeated",
+              "twoBarCrash"
             ],
-            "hash": "863e04b6cb25"
+            "hash": "198eedcd7886"
           }
         ],
         "stringMentions": [
@@ -17842,7 +17918,8 @@
           "computes responsive displayBars in musical phrase multiples and visually repeats notes across wide read-only staves",
           "adds repeat barlines (|: / :|) and non-overlapping ×N badge only when repeatCount > 1",
           "repeat-start",
-          "repeat-end"
+          "repeat-end",
+          "×64"
         ]
       },
       {
@@ -21558,7 +21635,7 @@
           "symbols": [
             "App"
           ],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders expanded full-width concatenated chart by default with repeat barlines, placeholders, hotspot cues, and 1-tap collapse/expand",
@@ -21575,11 +21652,18 @@
               "line": 83
             },
             {
+              "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+              "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "category": "core",
+              "line": 130
+            },
+            {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
               "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "category": "edge",
-              "line": 129
+              "line": 176
             }
           ]
         },
@@ -23288,6 +23372,29 @@
               "line": 112
             }
           ]
+        },
+        {
+          "testFile": "e2e/full-song-chart.spec.ts",
+          "layer": "test-e2e",
+          "relation": "e2e",
+          "symbols": [],
+          "testCount": 2,
+          "tests": [
+            {
+              "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "suite": "full-song-chart.spec.ts",
+              "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "category": "e2e",
+              "line": 46
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "suite": "full-song-chart.spec.ts",
+              "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "category": "e2e",
+              "line": 48
+            }
+          ]
         }
       ],
       "src/components/FeederFormModal.tsx": [
@@ -24705,6 +24812,29 @@
               "line": 184
             }
           ]
+        },
+        {
+          "testFile": "e2e/full-song-chart.spec.ts",
+          "layer": "test-e2e",
+          "relation": "e2e",
+          "symbols": [],
+          "testCount": 2,
+          "tests": [
+            {
+              "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "suite": "full-song-chart.spec.ts",
+              "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "category": "e2e",
+              "line": 46
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "suite": "full-song-chart.spec.ts",
+              "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "category": "e2e",
+              "line": 48
+            }
+          ]
         }
       ],
       "src/components/SongFormModal.tsx": [
@@ -25031,6 +25161,29 @@
               "title": "shows computed L0-L5 mastery badges on the Songs shelf and surfaces overdue SM-2 items on Today",
               "category": "core",
               "line": 184
+            }
+          ]
+        },
+        {
+          "testFile": "e2e/full-song-chart.spec.ts",
+          "layer": "test-e2e",
+          "relation": "e2e",
+          "symbols": [],
+          "testCount": 2,
+          "tests": [
+            {
+              "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "suite": "full-song-chart.spec.ts",
+              "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "category": "e2e",
+              "line": 46
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "suite": "full-song-chart.spec.ts",
+              "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "category": "e2e",
+              "line": 48
             }
           ]
         },
@@ -26362,7 +26515,7 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders expanded full-width concatenated chart by default with repeat barlines, placeholders, hotspot cues, and 1-tap collapse/expand",
@@ -26379,11 +26532,18 @@
               "line": 83
             },
             {
+              "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+              "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "category": "core",
+              "line": 130
+            },
+            {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
               "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "category": "edge",
-              "line": 129
+              "line": 176
             }
           ]
         },
@@ -26728,6 +26888,29 @@
               "title": "edits drum grid live, attaches & zooms chart screenshot, creates custom Feeder, and persists across reload",
               "category": "e2e",
               "line": 112
+            }
+          ]
+        },
+        {
+          "testFile": "e2e/full-song-chart.spec.ts",
+          "layer": "test-e2e",
+          "relation": "e2e",
+          "symbols": [],
+          "testCount": 2,
+          "tests": [
+            {
+              "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "suite": "full-song-chart.spec.ts",
+              "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "category": "e2e",
+              "line": 46
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "suite": "full-song-chart.spec.ts",
+              "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "category": "e2e",
+              "line": 48
             }
           ]
         },
@@ -28261,7 +28444,7 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders expanded full-width concatenated chart by default with repeat barlines, placeholders, hotspot cues, and 1-tap collapse/expand",
@@ -28278,11 +28461,18 @@
               "line": 83
             },
             {
+              "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+              "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "category": "core",
+              "line": 130
+            },
+            {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
               "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "category": "edge",
-              "line": 129
+              "line": 176
             }
           ]
         },
@@ -30000,7 +30190,7 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders expanded full-width concatenated chart by default with repeat barlines, placeholders, hotspot cues, and 1-tap collapse/expand",
@@ -30017,11 +30207,18 @@
               "line": 83
             },
             {
+              "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+              "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "category": "core",
+              "line": 130
+            },
+            {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
               "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "category": "edge",
-              "line": 129
+              "line": 176
             }
           ]
         },
@@ -30737,7 +30934,7 @@
             "createRepository",
             "DrummerRepository"
           ],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders expanded full-width concatenated chart by default with repeat barlines, placeholders, hotspot cues, and 1-tap collapse/expand",
@@ -30754,11 +30951,18 @@
               "line": 83
             },
             {
+              "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+              "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "category": "core",
+              "line": 130
+            },
+            {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
               "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "category": "edge",
-              "line": 129
+              "line": 176
             }
           ]
         },
@@ -31616,7 +31820,7 @@
           "layer": "test-unit",
           "relation": "transitive",
           "symbols": [],
-          "testCount": 3,
+          "testCount": 4,
           "tests": [
             {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders expanded full-width concatenated chart by default with repeat barlines, placeholders, hotspot cues, and 1-tap collapse/expand",
@@ -31633,11 +31837,18 @@
               "line": 83
             },
             {
+              "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+              "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "category": "core",
+              "line": 130
+            },
+            {
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
               "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "category": "edge",
-              "line": 129
+              "line": 176
             }
           ]
         },
@@ -31938,6 +32149,16 @@
           "line": 83
         },
         {
+          "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "testFile": "src/components/SongDrumChart.test.tsx",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+          "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "line": 130
+        },
+        {
           "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
           "testFile": "src/components/SongDrumChart.test.tsx",
           "layer": "test-unit",
@@ -31945,7 +32166,7 @@
           "category": "edge",
           "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
           "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-          "line": 129
+          "line": 176
         },
         {
           "id": "src/components/SongStudio.test.tsx::Songs Shelf & Song Studio Behavioral UI::creates a new song without a YouTube URL, persists it, and deletes it after confirmation",
@@ -32270,6 +32491,16 @@
           "line": 83
         },
         {
+          "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "testFile": "src/components/SongDrumChart.test.tsx",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+          "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "line": 130
+        },
+        {
           "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
           "testFile": "src/components/SongDrumChart.test.tsx",
           "layer": "test-unit",
@@ -32277,7 +32508,7 @@
           "category": "edge",
           "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
           "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-          "line": 129
+          "line": 176
         },
         {
           "id": "src/components/SongStudio.test.tsx::Songs Shelf & Song Studio Behavioral UI::creates a new song without a YouTube URL, persists it, and deletes it after confirmation",
@@ -32439,7 +32670,7 @@
           "category": "edge",
           "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
           "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-          "line": 129
+          "line": 176
         },
         {
           "id": "src/components/SongStudio.test.tsx::Songs Shelf & Song Studio Behavioral UI::opens Song Studio, pastes YouTube chapters, toggles Hotspot, adds a custom tag, and persists edits",
@@ -32564,6 +32795,16 @@
           "suite": "Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Restore",
           "title": "exports a JSON backup file, rejects malformed imports without mutating data, and completes Smart Merge & Full Replace",
           "line": 29
+        },
+        {
+          "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "testFile": "src/components/SongDrumChart.test.tsx",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+          "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "line": 130
         },
         {
           "id": "src/components/SongStudio.test.tsx::Songs Shelf & Song Studio Behavioral UI::handles YouTube speed presets, Mark Start/End, A–B loop wrap, and blocked embed Error 150 fallback + player remount on URL swap",
@@ -32822,6 +33063,16 @@
           "line": 29
         },
         {
+          "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "testFile": "src/components/SongDrumChart.test.tsx",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+          "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "line": 130
+        },
+        {
           "id": "src/components/SongStudio.test.tsx::Songs Shelf & Song Studio Behavioral UI::creates a new song without a YouTube URL, persists it, and deletes it after confirmation",
           "testFile": "src/components/SongStudio.test.tsx",
           "layer": "test-unit",
@@ -32962,6 +33213,18 @@
           "suite": "IndexedDB Persistence & Starter Seed",
           "title": "imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples",
           "line": 328
+        }
+      ],
+      "src/storage/db.ts::putSection": [
+        {
+          "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "testFile": "src/components/SongDrumChart.test.tsx",
+          "layer": "test-unit",
+          "relation": "direct",
+          "category": "core",
+          "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+          "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "line": 130
         }
       ],
       "src/storage/db.ts::putSong": [
@@ -34969,13 +35232,22 @@
         ],
         "guard": [
           {
+            "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "testFile": "src/components/SongDrumChart.test.tsx",
+            "layer": "test-unit",
+            "level": "Behavioral UI",
+            "category": "core",
+            "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "line": 130
+          },
+          {
             "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
             "testFile": "src/components/SongDrumChart.test.tsx",
             "layer": "test-unit",
             "level": "Behavioral UI",
             "category": "edge",
             "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-            "line": 129
+            "line": 176
           },
           {
             "id": "src/domain/backup.test.ts::Pure Domain: Backup Validation, Smart Merge & Starter Restore::validates and clamps section repeatCount (1..64) while staying backwards-compatible when omitted",
@@ -35716,7 +35988,7 @@
           "id": "src/components/SongDrumChart.tsx",
           "name": "SongDrumChart.tsx",
           "layer": "ui",
-          "totalBranches": 33
+          "totalBranches": 34
         }
       ],
       "modified": [
@@ -35739,7 +36011,7 @@
           "name": "SongStudio.tsx",
           "layer": "ui",
           "branchesBefore": 95,
-          "branchesAfter": 109
+          "branchesAfter": 122
         },
         {
           "id": "src/domain/backup.ts",
@@ -35760,7 +36032,7 @@
           "name": "tabImport.ts",
           "layer": "domain",
           "branchesBefore": 215,
-          "branchesAfter": 217
+          "branchesAfter": 216
         },
         {
           "id": "src/storage/seedData.ts",
@@ -35784,7 +36056,7 @@
           "file": "src/components/SongDrumChart.tsx",
           "name": "SongDrumChart",
           "line": 25,
-          "branches": 31
+          "branches": 32
         },
         {
           "file": "src/domain/drumNotation.ts",
@@ -35819,7 +36091,7 @@
           "name": "SongStudio",
           "line": 67,
           "branchesBefore": 87,
-          "branchesAfter": 101
+          "branchesAfter": 114
         },
         {
           "file": "src/domain/backup.ts",
@@ -35847,7 +36119,7 @@
           "name": "buildSectionsFromTabDrafts",
           "line": 790,
           "branchesBefore": 5,
-          "branchesAfter": 6
+          "branchesAfter": 5
         },
         {
           "file": "src/storage/seedData.ts",
@@ -36014,9 +36286,16 @@
         {
           "file": "src/components/SongDrumChart.test.tsx",
           "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
+          "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+          "category": "core",
+          "line": 130
+        },
+        {
+          "file": "src/components/SongDrumChart.test.tsx",
+          "suite": "Song Studio Full-Width Concatenated Song Drum Chart (#30)",
           "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
           "category": "edge",
-          "line": 129
+          "line": 176
         },
         {
           "file": "src/domain/backup.test.ts",
@@ -36059,11 +36338,28 @@
             "file": "src/components/SongDrumChart.tsx",
             "name": "SongDrumChart",
             "line": 25,
-            "branches": 31
+            "branches": 32
           }
         ],
         "alteredMethods": [],
-        "prTests": [],
+        "prTests": [
+          {
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "category": "e2e",
+            "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+            "line": 46
+          },
+          {
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "category": "e2e",
+            "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+            "line": 48
+          }
+        ],
         "existingTests": [
           {
             "testFile": "src/App.test.tsx",
@@ -36211,7 +36507,7 @@
           }
         ],
         "covered": true,
-        "hasNewPrTests": false
+        "hasNewPrTests": true
       },
       {
         "module": "src/components/DrumNotationEditor.tsx",
@@ -36407,7 +36703,24 @@
             "branchesAfter": 34
           }
         ],
-        "prTests": [],
+        "prTests": [
+          {
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "category": "e2e",
+            "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+            "line": 46
+          },
+          {
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "category": "e2e",
+            "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+            "line": 48
+          }
+        ],
         "existingTests": [
           {
             "testFile": "src/App.test.tsx",
@@ -36595,7 +36908,7 @@
           }
         ],
         "covered": true,
-        "hasNewPrTests": false
+        "hasNewPrTests": true
       },
       {
         "module": "src/components/SongStudio.tsx",
@@ -36608,10 +36921,27 @@
             "name": "SongStudio",
             "line": 67,
             "branchesBefore": 87,
-            "branchesAfter": 101
+            "branchesAfter": 114
           }
         ],
-        "prTests": [],
+        "prTests": [
+          {
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "category": "e2e",
+            "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+            "line": 46
+          },
+          {
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "category": "e2e",
+            "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+            "line": 48
+          }
+        ],
         "existingTests": [
           {
             "testFile": "src/App.test.tsx",
@@ -36775,7 +37105,7 @@
           }
         ],
         "covered": true,
-        "hasNewPrTests": false
+        "hasNewPrTests": true
       },
       {
         "module": "src/domain/backup.ts",
@@ -36820,9 +37150,17 @@
             "testFile": "src/components/SongDrumChart.test.tsx",
             "layer": "test-unit",
             "relation": "transitive",
+            "category": "core",
+            "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "line": 130
+          },
+          {
+            "testFile": "src/components/SongDrumChart.test.tsx",
+            "layer": "test-unit",
+            "relation": "transitive",
             "category": "edge",
             "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-            "line": 129
+            "line": 176
           }
         ],
         "existingTests": [
@@ -37249,6 +37587,22 @@
             "category": "core",
             "title": "adds repeat barlines (|: / :|) and non-overlapping ×N badge only when repeatCount > 1",
             "line": 248
+          },
+          {
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "category": "e2e",
+            "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+            "line": 46
+          },
+          {
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "layer": "test-e2e",
+            "relation": "e2e",
+            "category": "e2e",
+            "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+            "line": 48
           },
           {
             "testFile": "src/domain/backup.test.ts",
@@ -37722,7 +38076,7 @@
             "name": "buildSectionsFromTabDrafts",
             "line": 790,
             "branchesBefore": 5,
-            "branchesAfter": 6
+            "branchesAfter": 5
           }
         ],
         "prTests": [
@@ -38007,9 +38361,17 @@
             "testFile": "src/components/SongDrumChart.test.tsx",
             "layer": "test-unit",
             "relation": "transitive",
+            "category": "core",
+            "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "line": 130
+          },
+          {
+            "testFile": "src/components/SongDrumChart.test.tsx",
+            "layer": "test-unit",
+            "relation": "transitive",
             "category": "edge",
             "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-            "line": 129
+            "line": 176
           }
         ],
         "existingTests": [
@@ -38973,13 +39335,23 @@
             ],
             "guardTests": [
               {
+                "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+                "testFile": "src/components/SongDrumChart.test.tsx",
+                "layer": "test-unit",
+                "level": "Behavioral UI",
+                "category": "core",
+                "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+                "line": 130,
+                "isPrTest": true
+              },
+              {
                 "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
                 "testFile": "src/components/SongDrumChart.test.tsx",
                 "layer": "test-unit",
                 "level": "Behavioral UI",
                 "category": "edge",
                 "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-                "line": 129,
+                "line": 176,
                 "isPrTest": true
               },
               {
@@ -39044,6 +39416,20 @@
             "title": "onboards a new song from a tab file on 1280x800 tablet and persists extracted sections and grooves",
             "line": 42,
             "isPrTest": false
+          },
+          {
+            "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+            "line": 46,
+            "isPrTest": true
+          },
+          {
+            "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+            "line": 48,
+            "isPrTest": true
           },
           {
             "id": "e2e/drum-notation.spec.ts::::3-Way Drum Notation Studio & Custom Feeders (Redmi Pad 2 1280x800)",
@@ -39300,10 +39686,17 @@
             "isPrTest": true
           },
           {
+            "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "testFile": "src/components/SongDrumChart.test.tsx",
+            "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "line": 130,
+            "isPrTest": true
+          },
+          {
             "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
             "testFile": "src/components/SongDrumChart.test.tsx",
             "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-            "line": 129,
+            "line": 176,
             "isPrTest": true
           },
           {
@@ -39647,6 +40040,20 @@
             "title": "edits drum grid live, attaches & zooms chart screenshot, creates custom Feeder, and persists across reload",
             "line": 112,
             "isPrTest": false
+          },
+          {
+            "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+            "line": 46,
+            "isPrTest": true
+          },
+          {
+            "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+            "testFile": "e2e/full-song-chart.spec.ts",
+            "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+            "line": 48,
+            "isPrTest": true
           }
         ],
         "behavioralTests": [
@@ -40313,10 +40720,17 @@
             "isPrTest": true
           },
           {
+            "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "testFile": "src/components/SongDrumChart.test.tsx",
+            "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "line": 130,
+            "isPrTest": true
+          },
+          {
             "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
             "testFile": "src/components/SongDrumChart.test.tsx",
             "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-            "line": 129,
+            "line": 176,
             "isPrTest": true
           },
           {
@@ -40890,10 +41304,17 @@
             "isPrTest": true
           },
           {
+            "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "testFile": "src/components/SongDrumChart.test.tsx",
+            "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "line": 130,
+            "isPrTest": true
+          },
+          {
             "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
             "testFile": "src/components/SongDrumChart.test.tsx",
             "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-            "line": 129,
+            "line": 176,
             "isPrTest": true
           },
           {
@@ -41946,10 +42367,17 @@
             "isPrTest": true
           },
           {
+            "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "testFile": "src/components/SongDrumChart.test.tsx",
+            "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+            "line": 130,
+            "isPrTest": true
+          },
+          {
             "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
             "testFile": "src/components/SongDrumChart.test.tsx",
             "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-            "line": 129,
+            "line": 176,
             "isPrTest": true
           },
           {
@@ -42146,7 +42574,24 @@
                   "isPrTest": false
                 }
               ],
-              "e2e": []
+              "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                }
+              ]
             }
           },
           {
@@ -42313,7 +42758,24 @@
                   "isPrTest": false
                 }
               ],
-              "e2e": []
+              "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                }
+              ]
             }
           },
           {
@@ -42480,7 +42942,24 @@
                   "isPrTest": false
                 }
               ],
-              "e2e": []
+              "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                }
+              ]
             }
           },
           {
@@ -42647,7 +43126,24 @@
                   "isPrTest": false
                 }
               ],
-              "e2e": []
+              "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                }
+              ]
             }
           },
           {
@@ -42814,7 +43310,24 @@
                   "isPrTest": false
                 }
               ],
-              "e2e": []
+              "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                }
+              ]
             }
           },
           {
@@ -42981,7 +43494,24 @@
                   "isPrTest": false
                 }
               ],
-              "e2e": []
+              "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                }
+              ]
             }
           },
           {
@@ -42992,7 +43522,7 @@
             "status": "added",
             "line": 25,
             "branchesBefore": 0,
-            "branchesAfter": 31,
+            "branchesAfter": 32,
             "description": "",
             "before": "Did not exist.",
             "after": "Renders expanded-by-default full-width chart with parts/bars summary, 1-tap collapse/expand, patterned staves with repeats, pattern-less placeholders, Hotspot badges, and bidirectional selection sync.",
@@ -43148,7 +43678,24 @@
                   "isPrTest": false
                 }
               ],
-              "e2e": []
+              "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                }
+              ]
             }
           }
         ],
@@ -43337,7 +43884,24 @@
               "isPrTest": false
             }
           ],
-          "e2e": []
+          "e2e": [
+            {
+              "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "testFile": "e2e/full-song-chart.spec.ts",
+              "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "line": 46,
+              "relation": "e2e",
+              "isPrTest": true
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "testFile": "e2e/full-song-chart.spec.ts",
+              "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "line": 48,
+              "relation": "e2e",
+              "isPrTest": true
+            }
+          ]
         }
       },
       {
@@ -45088,6 +45652,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -45296,6 +45876,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -45504,6 +46100,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -45712,6 +46324,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -45920,6 +46548,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -46128,6 +46772,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -46336,6 +46996,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -46575,6 +47251,22 @@
               "line": 112,
               "relation": "e2e",
               "isPrTest": false
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "testFile": "e2e/full-song-chart.spec.ts",
+              "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "line": 46,
+              "relation": "e2e",
+              "isPrTest": true
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "testFile": "e2e/full-song-chart.spec.ts",
+              "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "line": 48,
+              "relation": "e2e",
+              "isPrTest": true
             }
           ]
         }
@@ -46598,7 +47290,7 @@
             "status": "altered",
             "line": 67,
             "branchesBefore": 87,
-            "branchesAfter": 101,
+            "branchesAfter": 114,
             "description": "",
             "before": "Split-pane only without full-song chart or repeat editing.",
             "after": "Mounts `SongDrumChart` full-width at top and adds draft `Repeats (×)` input persisted via `patchSection`.",
@@ -46755,6 +47447,22 @@
                 }
               ],
               "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
                 {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
@@ -46940,6 +47648,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -47123,6 +47847,22 @@
                 }
               ],
               "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
                 {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
@@ -47308,6 +48048,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -47491,6 +48247,22 @@
                 }
               ],
               "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
                 {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
@@ -47676,6 +48448,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -47859,6 +48647,22 @@
                 }
               ],
               "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
                 {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
@@ -48044,6 +48848,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -48227,6 +49047,22 @@
                 }
               ],
               "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
                 {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
@@ -48412,6 +49248,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -48595,6 +49447,22 @@
                 }
               ],
               "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
                 {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
@@ -48780,6 +49648,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -48963,6 +49847,22 @@
                 }
               ],
               "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
                 {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
@@ -49148,6 +50048,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -49331,6 +50247,22 @@
                 }
               ],
               "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
                 {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
@@ -49516,6 +50448,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -49540,7 +50488,7 @@
             "kind": "input-prop",
             "signature": "open: boolean",
             "status": "unchanged",
-            "line": 905,
+            "line": 925,
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
@@ -49700,6 +50648,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -49724,7 +50688,7 @@
             "kind": "input-prop",
             "signature": "fallbackDurationSec?: number",
             "status": "unchanged",
-            "line": 906,
+            "line": 926,
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
@@ -49884,6 +50848,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -49908,7 +50888,7 @@
             "kind": "callback-prop",
             "signature": "onClose: () => void",
             "status": "unchanged",
-            "line": 907,
+            "line": 927,
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
@@ -50068,6 +51048,22 @@
               ],
               "e2e": [
                 {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
                   "title": "Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
@@ -50092,7 +51088,7 @@
             "kind": "callback-prop",
             "signature": "onImport: (rawText: string) => Promise<void> | void",
             "status": "unchanged",
-            "line": 908,
+            "line": 928,
             "branchesBefore": 0,
             "branchesAfter": 0,
             "description": "",
@@ -50251,6 +51247,22 @@
                 }
               ],
               "e2e": [
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
                 {
                   "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
                   "testFile": "e2e/song-studio.spec.ts",
@@ -50566,6 +51578,22 @@
             }
           ],
           "e2e": [
+            {
+              "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "testFile": "e2e/full-song-chart.spec.ts",
+              "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "line": 46,
+              "relation": "e2e",
+              "isPrTest": true
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "testFile": "e2e/full-song-chart.spec.ts",
+              "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "line": 48,
+              "relation": "e2e",
+              "isPrTest": true
+            },
             {
               "id": "e2e/song-studio.spec.ts::::Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)",
               "testFile": "e2e/song-studio.spec.ts",
@@ -51214,6 +52242,14 @@
               "isPrTest": true
             },
             {
+              "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "testFile": "src/components/SongDrumChart.test.tsx",
+              "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "line": 130,
+              "relation": "transitive",
+              "isPrTest": true
+            },
+            {
               "id": "src/components/TabImport.test.tsx::Guided Tab Import UI: New Song Onboarding & Song Studio Import::onboards a new song from a MusicXML file, pre-fills metadata, shifts YouTube offset, and saves sections with grooves",
               "testFile": "src/components/TabImport.test.tsx",
               "title": "onboards a new song from a MusicXML file, pre-fills metadata, shifts YouTube offset, and saves sections with grooves",
@@ -51355,7 +52391,7 @@
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "testFile": "src/components/SongDrumChart.test.tsx",
               "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-              "line": 129,
+              "line": 176,
               "relation": "transitive",
               "isPrTest": true
             }
@@ -51581,6 +52617,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -51667,6 +52719,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -51713,6 +52781,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -51759,6 +52843,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -51805,6 +52905,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -51851,6 +52967,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -51897,6 +53029,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -51943,6 +53091,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -51989,6 +53153,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -52035,6 +53215,22 @@
                   "line": 112,
                   "relation": "e2e",
                   "isPrTest": false
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+                  "line": 46,
+                  "relation": "e2e",
+                  "isPrTest": true
+                },
+                {
+                  "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "testFile": "e2e/full-song-chart.spec.ts",
+                  "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+                  "line": 48,
+                  "relation": "e2e",
+                  "isPrTest": true
                 }
               ]
             }
@@ -52597,6 +53793,22 @@
               "line": 112,
               "relation": "e2e",
               "isPrTest": false
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "testFile": "e2e/full-song-chart.spec.ts",
+              "title": "Song Studio Full-Width Concatenated Drum Chart (#30, Redmi Pad 2 1280x800)",
+              "line": 46,
+              "relation": "e2e",
+              "isPrTest": true
+            },
+            {
+              "id": "e2e/full-song-chart.spec.ts::::renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "testFile": "e2e/full-song-chart.spec.ts",
+              "title": "renders full-width chart with repeat barlines, inline placeholders, bidirectional selection sync, Repeats edit persistence, and collapse toggle",
+              "line": 48,
+              "relation": "e2e",
+              "isPrTest": true
             }
           ]
         }
@@ -52690,7 +53902,7 @@
             "status": "altered",
             "line": 790,
             "branchesBefore": 5,
-            "branchesAfter": 6,
+            "branchesAfter": 5,
             "description": "",
             "before": "Previous implementation of buildSectionsFromTabDrafts.",
             "after": "Updated implementation of buildSectionsFromTabDrafts.",
@@ -53499,6 +54711,14 @@
               "isPrTest": true
             },
             {
+              "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "testFile": "src/components/SongDrumChart.test.tsx",
+              "title": "renders local BPM and valid meter chips on placeholders, ignores non-meter fractions like 5/5, and skips spurious writes on legacy section blur",
+              "line": 130,
+              "relation": "transitive",
+              "isPrTest": true
+            },
+            {
               "id": "src/components/TabImport.test.tsx::Guided Tab Import UI: New Song Onboarding & Song Studio Import::onboards a new song from a MusicXML file, pre-fills metadata, shifts YouTube offset, and saves sections with grooves",
               "testFile": "src/components/TabImport.test.tsx",
               "title": "onboards a new song from a MusicXML file, pre-fills metadata, shifts YouTube offset, and saves sections with grooves",
@@ -53624,7 +54844,7 @@
               "id": "src/components/SongDrumChart.test.tsx::Song Studio Full-Width Concatenated Song Drum Chart (#30)::edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
               "testFile": "src/components/SongDrumChart.test.tsx",
               "title": "edits Repeats (×) via draft numeric input, clamps 1..64, removes repeat marks at 1, and persists to IndexedDB",
-              "line": 129,
+              "line": 176,
               "relation": "transitive",
               "isPrTest": true
             },
