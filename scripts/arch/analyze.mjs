@@ -1063,6 +1063,7 @@ export function computeGraphDiff(baseModel, headModel, options = {}) {
 
   // LEVEL 1: Affected User-Triggered Flows (Added / Changed / Deleted + Hops + E2E)
   const flowDiffs = computeFlowDiffs({
+    baseModel,
     baseFlows,
     headFlows,
     components,
@@ -1174,7 +1175,7 @@ function describeRuntimeHop(source, target, runtimeSymbols, dstLayer) {
   };
 }
 
-function computeFlowDiffs({ baseFlows, headFlows, components, methods, interactions, headModel, newOrModifiedTestIds, prBrief }) {
+function computeFlowDiffs({ baseModel, baseFlows, headFlows, components, methods, interactions, headModel, newOrModifiedTestIds, prBrief }) {
   const baseById = new Map(baseFlows.map((f) => [f.id, f]));
   const headById = new Map(headFlows.map((f) => [f.id, f]));
 
@@ -1184,6 +1185,46 @@ function computeFlowDiffs({ baseFlows, headFlows, components, methods, interacti
   const addedEdgeKeys = new Set(interactions.added.map((e) => `${e.source}=>${e.target}`));
 
   const compById = new Map(headModel.components.map((c) => [c.id, c]));
+  const baseCompById = new Map((baseModel?.components || []).map((c) => [c.id, c]));
+  const flowCountByMod = new Map();
+  for (const f of headFlows) {
+    for (const m of f.modules || []) {
+      flowCountByMod.set(m, (flowCountByMod.get(m) || 0) + 1);
+    }
+  }
+  const sharedHubSet = new Set(['src/App.tsx', 'src/storage/db.ts', 'src/audio/playbackCoordinator.ts']);
+  for (const [mod, count] of flowCountByMod.entries()) {
+    if (count >= 3) sharedHubSet.add(mod);
+  }
+
+  function summarizeModuleChanges(modId) {
+    const hc = compById.get(modId);
+    const bc = baseCompById.get(modId);
+    const baseParts = new Map((bc?.contractParts || []).map((p) => [p.key, p]));
+    const headParts = new Map((hc?.contractParts || []).map((p) => [p.key, p]));
+    const addedNames = [];
+    const removedNames = [];
+    const alteredNames = [];
+    for (const [k, hp] of headParts.entries()) {
+      const bp = baseParts.get(k);
+      if (!bp) addedNames.push(hp.name);
+      else if (bp.hash !== hp.hash || bp.branches !== hp.branches || bp.signature !== hp.signature) {
+        alteredNames.push(hp.name);
+      }
+    }
+    for (const [k, bp] of baseParts.entries()) {
+      if (!headParts.has(k)) removedNames.push(bp.name);
+    }
+    const baseName = path.posix.basename(modId);
+    const bits = [];
+    if (addedNames.length > 0) bits.push(`+${addedNames.slice(0, 3).join(', +')}`);
+    if (removedNames.length > 0) bits.push(`-${removedNames.slice(0, 3).join(', -')}`);
+    if (alteredNames.length > 0 && addedNames.length === 0 && removedNames.length === 0) {
+      bits.push(`updated ${alteredNames.slice(0, 2).join(', ')}`);
+    }
+    return bits.length > 0 ? `${baseName} (${bits.join('; ')})` : baseName;
+  }
+
   const results = [];
 
   for (const hf of headFlows) {
@@ -1193,7 +1234,10 @@ function computeFlowDiffs({ baseFlows, headFlows, components, methods, interacti
     const modifiedInFlow = hf.modules.filter((m) => modifiedMods.has(m));
     const removedInFlow = hf.modules.filter((m) => removedMods.has(m));
     const specChanged = bf
-      ? bf.mermaid !== hf.mermaid || bf.summary !== hf.summary || JSON.stringify(bf.modules) !== JSON.stringify(hf.modules)
+      ? bf.mermaid !== hf.mermaid ||
+        bf.summary !== hf.summary ||
+        JSON.stringify(bf.modules) !== JSON.stringify(hf.modules) ||
+        JSON.stringify(bf.rules || []) !== JSON.stringify(hf.rules || [])
       : false;
 
     let status = 'unchanged';
@@ -1253,60 +1297,90 @@ function computeFlowDiffs({ baseFlows, headFlows, components, methods, interacti
       }
     }
 
-    // Build concrete, fact-based Before & After summaries even when no PR brief is provided
+    // Build QA-friendly, plain-English Before & After summaries (zero branch-count noise)
+    const note = prBrief?.flows?.[hf.id];
     const alteredInFlow = (methods?.altered || []).filter((m) => flowModSet.has(m.file));
+    const addedMethodsInFlow = (methods?.added || []).filter((m) => flowModSet.has(m.file));
+    const removedMethodsInFlow = (methods?.removed || []).filter((m) => flowModSet.has(m.file));
     const newHopsInFlow = hops.filter((h) => h.isNew);
     const externalAddedFromTouched = interactions.added.filter(
       (e) => touchedModules.includes(e.source) && !flowModSet.has(e.target),
     );
-    const indirectShellOnly =
+    const indirectSharedOnly =
+      status === 'changed' &&
       Boolean(bf) &&
+      !note &&
       addedInFlow.length === 0 &&
       removedInFlow.length === 0 &&
-      modifiedInFlow.length === 1 &&
-      modifiedInFlow[0] === 'src/App.tsx' &&
+      modifiedInFlow.length > 0 &&
+      modifiedInFlow.every((m) => sharedHubSet.has(m)) &&
       newHopsInFlow.length === 0 &&
       !specChanged;
+
+    const impact =
+      status === 'unchanged'
+        ? 'unchanged'
+        : indirectSharedOnly
+          ? 'regression-watch'
+          : 'direct';
+
+    const sharedPlumbingSummary = indirectSharedOnly
+      ? modifiedInFlow.map((m) => summarizeModuleChanges(m)).join(', ')
+      : '';
 
     let autoBefore;
     let autoAfter;
     if (!bf) {
       autoBefore = 'This user flow did not exist before this PR.';
-      autoAfter = `Introduces ${hf.modules.map((m) => path.posix.basename(m)).join(', ')} with ${hops.length} runtime hop(s).`;
-    } else if (indirectShellOnly) {
-      const extTargets = externalAddedFromTouched.map((e) => path.posix.basename(e.target)).join(', ');
-      autoBefore = `Shared shell App.tsx orchestrated this flow alongside other tabs${extTargets ? ` (without ${extTargets})` : ''}.`;
-      autoAfter = `No flow-specific components changed — only shared shell App.tsx was updated${extTargets ? ` to wire ${extTargets}` : ''}. Treat as a shell-regression check only.`;
+      autoAfter = `Adds ${hf.modules.map((m) => path.posix.basename(m)).join(', ')} with ${hops.length} runtime hop(s).`;
+    } else if (indirectSharedOnly) {
+      autoBefore = `No behavior change expected in this flow (only shared plumbing was touched: ${modifiedInFlow.map((m) => path.posix.basename(m)).join(', ')}).`;
+      autoAfter = `Shared plumbing updated (${sharedPlumbingSummary}) for another flow — run existing E2E regression tests to confirm no side effects.`;
     } else {
       const beforeParts = [];
       if (addedInFlow.length > 0) {
         beforeParts.push(`${addedInFlow.map((m) => path.posix.basename(m)).join(', ')} did not exist`);
       }
-      if (alteredInFlow.length > 0) {
-        beforeParts.push(
-          alteredInFlow
-            .slice(0, 3)
-            .map((m) => `${path.posix.basename(m.file)}::${m.name}() had ${m.branchesBefore} branches`)
-            .join('; '),
-        );
+      if (removedInFlow.length > 0) {
+        beforeParts.push(`Previously used ${removedInFlow.map((m) => path.posix.basename(m)).join(', ')}`);
+      }
+      if (beforeParts.length === 0 && alteredInFlow.length > 0) {
+        const modNames = Array.from(new Set(alteredInFlow.map((m) => path.posix.basename(m.file)))).slice(0, 3);
+        beforeParts.push(`Previous behavior implemented in ${modNames.join(', ')}`);
       }
       autoBefore = beforeParts.length > 0 ? `${beforeParts.join('. ')}.` : bf.summary;
 
       const afterParts = [];
       if (addedInFlow.length > 0) {
-        afterParts.push(`Added ${addedInFlow.length} module(s): ${addedInFlow.map((m) => path.posix.basename(m)).join(', ')}`);
+        afterParts.push(`Added ${addedInFlow.map((m) => path.posix.basename(m)).join(', ')}`);
+      }
+      if (addedMethodsInFlow.length > 0) {
+        afterParts.push(
+          `Added ${addedMethodsInFlow
+            .slice(0, 3)
+            .map((m) => `${path.posix.basename(m.file)}::${m.name}()`)
+            .join(', ')}`,
+        );
+      }
+      if (removedMethodsInFlow.length > 0) {
+        afterParts.push(
+          `Removed ${removedMethodsInFlow
+            .slice(0, 3)
+            .map((m) => `${path.posix.basename(m.file)}::${m.name}()`)
+            .join(', ')}`,
+        );
       }
       if (alteredInFlow.length > 0) {
         afterParts.push(
           `Updated ${alteredInFlow
             .slice(0, 3)
-            .map((m) => `${path.posix.basename(m.file)}::${m.name}() (${m.branchesBefore}→${m.branchesAfter} br)`)
+            .map((m) => `${path.posix.basename(m.file)}::${m.name}()`)
             .join(', ')}`,
         );
       }
       if (newHopsInFlow.length > 0) {
         afterParts.push(
-          `Wired ${newHopsInFlow.length} new hop(s): ${newHopsInFlow
+          `Wired ${newHopsInFlow
             .slice(0, 3)
             .map((h) => `${path.posix.basename(h.source)} ${h.shortLabel}`)
             .join('; ')}`,
@@ -1323,9 +1397,14 @@ function computeFlowDiffs({ baseFlows, headFlows, components, methods, interacti
       autoAfter = afterParts.length > 0 ? `${afterParts.join('. ')}.` : hf.summary;
     }
 
-    const note = prBrief?.flows?.[hf.id];
-
+    const baseRulesById = new Map((bf?.rules || []).map((r) => [r.id, r]));
     const flowRules = (hf.rules || []).map((r) => {
+      const prevRule = baseRulesById.get(r.id);
+      const ruleChange = !bf || !prevRule
+        ? 'added'
+        : prevRule.rule !== r.rule || (prevRule.guard || '') !== (r.guard || '')
+          ? 'updated'
+          : 'unchanged';
       const linked = headModel.testsByRule?.[r.id] || { uiE2e: [], guard: [] };
       const uiE2e = linked.uiE2e.map((t) => ({ ...t, isPrTest: newOrModifiedTestIds.has(t.id) }));
       const guard = linked.guard.map((t) => ({ ...t, isPrTest: newOrModifiedTestIds.has(t.id) }));
@@ -1339,6 +1418,7 @@ function computeFlowDiffs({ baseFlows, headFlows, components, methods, interacti
         id: r.id,
         rule: r.rule,
         guard: r.guard || '',
+        change: ruleChange,
         uiE2e,
         guardTests: guard,
         status: ruleStatus,
@@ -1350,7 +1430,9 @@ function computeFlowDiffs({ baseFlows, headFlows, components, methods, interacti
       title: hf.title,
       screen: hf.screen,
       status,
-      indirectShellOnly,
+      impact,
+      indirectShellOnly: indirectSharedOnly,
+      sharedPlumbingSummary,
       expected: note?.expected || hf.userNeed || hf.summary,
       before: note?.before || autoBefore,
       after: note?.after || autoAfter,
@@ -1373,6 +1455,9 @@ function computeFlowDiffs({ baseFlows, headFlows, components, methods, interacti
       title: bf.title,
       screen: bf.screen,
       status: 'deleted',
+      impact: 'direct',
+      indirectShellOnly: false,
+      sharedPlumbingSummary: '',
       expected: note?.expected || bf.summary,
       before: note?.before || bf.summary,
       after: note?.after || 'Flow removed in this PR.',
@@ -1386,8 +1471,14 @@ function computeFlowDiffs({ baseFlows, headFlows, components, methods, interacti
     });
   }
 
-  const order = { added: 0, changed: 1, deleted: 2, unchanged: 3 };
-  return results.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || a.id.localeCompare(b.id));
+  const impactOrder = { direct: 0, 'regression-watch': 1, unchanged: 2 };
+  const statusOrder = { added: 0, changed: 1, deleted: 2, unchanged: 3 };
+  return results.sort(
+    (a, b) =>
+      (impactOrder[a.impact] ?? 9) - (impactOrder[b.impact] ?? 9) ||
+      (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) ||
+      a.id.localeCompare(b.id),
+  );
 }
 
 function groupTestsByCategory(testItems, newOrModifiedTestIds) {
@@ -1473,8 +1564,13 @@ function computeContractDiffs({ baseModel, headModel, components, interactions, 
 
       const autoBefore = !bp
         ? 'Not present before this PR.'
-        : `${bp.signature}${bp.branches ? ` (${bp.branches} branches)` : ''}`;
-      const autoAfter = `${hp.signature}${hp.branches ? ` (${hp.branches} branches)` : ''}`;
+        : bp.signature !== hp.signature
+          ? bp.signature
+          : `Previous implementation of ${bp.name}.`;
+      const autoAfter =
+        !bp || bp.signature !== hp.signature
+          ? hp.signature
+          : `Updated implementation of ${hp.name}.`;
 
       parts.push({
         key,
@@ -1506,7 +1602,7 @@ function computeContractDiffs({ baseModel, headModel, components, interactions, 
         branchesBefore: bp.branches,
         branchesAfter: 0,
         description: partNote?.summary || bp.doc || '',
-        before: partNote?.before || `${bp.signature}${bp.branches ? ` (${bp.branches} branches)` : ''}`,
+        before: partNote?.before || bp.signature,
         after: partNote?.after || 'Removed in this PR.',
         hasBriefNote: Boolean(partNote && (partNote.before || partNote.after)),
         tests: { core: [], edge: [], fault: [], e2e: [] },
