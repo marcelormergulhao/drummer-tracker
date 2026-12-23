@@ -61,11 +61,14 @@ test.describe('Today 30-Min Session Runner & Repertoire Progress (Redmi Pad 2 12
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
 
-    // Block 1: matched warm-up feeder + inline SVG staff + synced compact metronome
+    // Block 1: matched warm-up feeder + inline SVG staff + synced compact metronome + Next Match cycle
     const warmup = page.getByTestId('today-block-warmup');
-    await expect(warmup.getByTestId('warmup-selected-name')).toHaveText('Moeller 8th/16th Stamina');
+    const initialWarmup = (await warmup.getByTestId('warmup-selected-name').textContent()) ?? '';
+    expect(initialWarmup.length).toBeGreaterThan(0);
     await expect(warmup.getByTestId('drum-staff-svg')).toBeVisible();
-    await expect(warmup.getByTestId('compact-metronome-bpm')).toHaveText('124 BPM');
+    await expect(warmup.getByTestId('compact-metronome-bpm')).toContainText('BPM');
+    await warmup.getByRole('button', { name: /Next matched warm-up/i }).click();
+    await expect(warmup.getByTestId('warmup-selected-name')).not.toHaveText(initialWarmup);
 
     // Check off Block 1 and start/pause optional countdown timer
     await warmup.getByLabel('Mark Warm-Up done').click();

@@ -101,7 +101,7 @@ test.describe('Drummer Tracker App Shell (Redmi Pad 2 1280x800)', () => {
     const dialog = page.getByRole('dialog', { name: 'Settings' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText('2 songs');
-    await expect(dialog).toContainText('6 feeders');
+    await expect(dialog).toContainText('32 feeders');
     await expect(dialog).toContainText('Offline PWA cache ready');
     await assertMinTouchTargets(page, 'dialog button[aria-label="Close settings"]');
     await page.screenshot({ path: screenshotPath(testInfo, 'settings-modal.png') });

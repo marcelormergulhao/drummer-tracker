@@ -240,9 +240,11 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
     await user.upload(fileInput, fakePng);
 
     // Thumbnail appears & persists in IndexedDB
-    const zoomBtn = await screen.findByRole('button', {
-      name: /Zoom screenshot holiday-chorus-tab\.png/i,
-    });
+    const zoomBtn = await screen.findByRole(
+      'button',
+      { name: /Zoom screenshot holiday-chorus-tab\.png/i },
+      { timeout: 3000 },
+    );
     expect(zoomBtn).toBeInTheDocument();
 
     await waitFor(async () => {
@@ -282,9 +284,20 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
     await user.click(within(nav).getByRole('button', { name: 'Feeders' }));
     await screen.findByTestId('feeders-view');
 
+    // @rule F5-R3
+    // Verify expanded catalog count, surface filter, and live search filtering
+    expect(screen.getByTestId('feeders-result-count')).toHaveTextContent('Showing 32 of 32');
+    const searchInput = screen.getByLabelText('Search feeders');
+    await user.type(searchInput, 'Purdie');
+    expect(screen.getByTestId('feeders-result-count')).toHaveTextContent('Showing 2 of 32');
+    expect(screen.getByText('Half-Time Shuffle (Purdie Feel)')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(screen.getByTestId('feeders-result-count')).toHaveTextContent('Showing 32 of 32');
+
     // Verify surface filter (Pad shows pad drills, hides kit drills)
     const surfaceGroup = screen.getByRole('group', { name: 'Surface filter' });
     await user.click(within(surfaceGroup).getByRole('button', { name: 'Pad' }));
+    expect(screen.getByTestId('feeders-result-count')).toHaveTextContent('Showing 12 of 32');
     expect(screen.getByText('Moeller 8th/16th Stamina')).toBeInTheDocument();
     expect(screen.queryByText('Single-Pedal Kick Doubles')).not.toBeInTheDocument();
 

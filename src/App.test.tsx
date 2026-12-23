@@ -181,7 +181,7 @@ describe('App Shell Behavioral UI', () => {
     expect(dialog).toHaveTextContent(/JSON Backup/i);
     expect(dialog).toHaveTextContent(/Reload Sample Data/i);
     expect(dialog).toHaveTextContent(/2 songs/i);
-    expect(dialog).toHaveTextContent(/6 feeders/i);
+    expect(dialog).toHaveTextContent(/32 feeders/i);
 
     const closeBtn = screen.getByRole('button', { name: /Close settings/i });
     expect(closeBtn).toHaveFocus();

@@ -4,6 +4,7 @@ import {
   computePracticeStats,
   computeRepertoireProgress,
   matchWarmUpFeeders,
+  pickDailyDefaultFeeder,
   selectPriorityHotspots,
 } from './todaySession';
 
@@ -105,6 +106,42 @@ describe('todaySession domain logic', () => {
       expect(padOnly.feeders[0].surface).toBe('pad');
       expect(padOnly.feeders.map((f) => f.id)).toEqual(['f-pad-stamina', 'f-pad-ghost', 'f-kit-kick']);
       expect(padOnly.isFallback).toBe(true);
+    });
+
+    // @rule F3-R1 (guard)
+    it('ranks by tag overlap first on normal Kit days (pad wins ties), strictly pad-first on Pad-Only days, and rotates daily default deterministically', () => {
+      const richFeeders: Feeder[] = [
+        ...feeders,
+        makeFeeder({
+          id: 'f-kit-double-match',
+          name: 'Heavy Breakdown',
+          surface: 'kit',
+          tags: ['Crash Ride', '16th Stamina'],
+        }),
+      ];
+      const sections: Section[] = [
+        makeSection({ id: 's2', name: 'Chorus', isHotspot: true, tags: ['Crash Ride', '16th Stamina'] }),
+      ];
+
+      // Normal Kit day: 2-tag Kit match outranks 1-tag Pad match
+      const normal = matchWarmUpFeeders(sections, richFeeders, false);
+      expect(normal.feeders[0].id).toBe('f-kit-double-match');
+      expect(normal.feeders[1].id).toBe('f-pad-stamina');
+
+      // Pad-Only day: Pad match still outranks 2-tag Kit match
+      const padDay = matchWarmUpFeeders(sections, richFeeders, true);
+      expect(padDay.feeders[0].id).toBe('f-pad-stamina');
+
+      // Deterministic daily rotation by todayKey
+      const pickA1 = pickDailyDefaultFeeder(normal.feeders, '2026-04-01');
+      const pickA2 = pickDailyDefaultFeeder(normal.feeders, '2026-04-01');
+      expect(pickA1?.id).toBe(pickA2?.id);
+      const distinctIds = new Set(
+        ['2026-04-01', '2026-04-02', '2026-04-03', '2026-04-04'].map(
+          (d) => pickDailyDefaultFeeder(normal.feeders, d)?.id,
+        ),
+      );
+      expect(distinctIds.size).toBeGreaterThan(1);
     });
 
     // @rule F3-R1 (guard)

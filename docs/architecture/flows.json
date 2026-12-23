@@ -151,6 +151,11 @@
           "id": "F5-R2",
           "rule": "Chart screenshots attach per section, compress for offline IndexedDB storage, and zoom in a lightbox.",
           "guard": "Rejects SVG/non-raster MIME types, files >15 MB, and corrupt image bytes instead of falling back to raw bytes."
+        },
+        {
+          "id": "F5-R3",
+          "rule": "32 built-in Pad/Kit Feeders cover all 12 built-in technique tags with playable 4/4 staves, live search/count filtering, and daily warm-up rotation + Next Match cycling on Today.",
+          "guard": "Existing tablet installs receive new built-in feeders via a one-time versioned additive catalog sync without overwriting user edits or resurrecting later deletions."
         }
       ],
       "modules": [

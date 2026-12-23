@@ -9,6 +9,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Shuffle,
   Sliders,
   Sparkles,
   Timer,
@@ -41,6 +42,7 @@ import {
   computeRepertoireProgress,
   groupSectionsBySong,
   matchWarmUpFeeders,
+  pickDailyDefaultFeeder,
   selectPriorityHotspots,
 } from '../domain/todaySession';
 import { formatTimerSeconds, useBlockTimer } from '../hooks/useBlockTimer';
@@ -202,8 +204,15 @@ export function TodayView({
       const explicit = feeders.find((f) => f.id === manualFeederId);
       if (explicit) return explicit;
     }
-    return warmUpMatch.feeders[0] ?? feeders[0] ?? null;
-  }, [feeders, manualFeederId, warmUpMatch.feeders]);
+    return pickDailyDefaultFeeder(warmUpMatch.feeders, todayKey) ?? feeders[0] ?? null;
+  }, [feeders, manualFeederId, warmUpMatch.feeders, todayKey]);
+
+  function handleNextMatchedFeeder() {
+    if (warmUpMatch.feeders.length <= 1 || !selectedFeeder) return;
+    const currentIdx = warmUpMatch.feeders.findIndex((f) => f.id === selectedFeeder.id);
+    const nextIdx = currentIdx >= 0 ? (currentIdx + 1) % warmUpMatch.feeders.length : 0;
+    setManualFeederId(warmUpMatch.feeders[nextIdx].id);
+  }
 
   const selectedHotspot = useMemo(() => {
     if (manualHotspotId) {
@@ -481,6 +490,18 @@ export function TodayView({
                     ))
                   )}
                 </select>
+
+                {warmUpMatch.feeders.length > 1 && (
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    aria-label="Next matched warm-up"
+                    onClick={handleNextMatchedFeeder}
+                  >
+                    <Shuffle size={15} aria-hidden="true" />
+                    <span>Next Match</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
