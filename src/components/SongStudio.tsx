@@ -1,8 +1,7 @@
-/** Split-pane Song Studio workspace combining the Full-Song Drum Chart, YouTube A-B loop deck, Tempo Ladder, notation editor, and sections manager. */
+/** Split-pane Song Studio workspace combining the top Song Metadata tile, Full-Song Drum Chart, YouTube A-B loop deck, Tempo Ladder, notation editor, and sections manager. */
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowUp,
   ClipboardPaste,
   ExternalLink,
@@ -10,7 +9,6 @@ import {
   Flame,
   Image as ImageIcon,
   Music2,
-  Pencil,
   Plus,
   Tag,
   Trash2,
@@ -34,14 +32,14 @@ import {
   clampRepeatCount,
   createEmptyPattern,
 } from '../domain/drumNotation';
-import { computeSongMastery, ensureHotspotSm2 } from '../domain/practiceEngine';
+import { ensureHotspotSm2 } from '../domain/practiceEngine';
 import { useDialog } from '../hooks/useDialog';
 import type { TabImportMode } from '../domain/tabImport';
 import { CompactMetronomeBar } from './CompactMetronomeBar';
 import { DrumNotationEditor } from './DrumNotationEditor';
-import { MasteryGatesPanel } from './MasteryGatesPanel';
 import { SectionScreenshots } from './SectionScreenshots';
 import { SongDrumChart } from './SongDrumChart';
+import { SongMetadataTile } from './SongMetadataTile';
 import { TabImportModal } from './TabImportModal';
 import { TempoLadderCard } from './TempoLadderCard';
 import { YouTubePlayer } from './YouTubePlayer';
@@ -411,11 +409,21 @@ export function SongStudio({
   const trimmedDraftLink = draftLink.trim();
   const safeSectionLink = trimmedDraftLink ? sanitizeHttpUrl(trimmedDraftLink) : undefined;
   const linkInvalid = Boolean(trimmedDraftLink) && !safeSectionLink;
-  const songMastery = useMemo(() => computeSongMastery(song, orderedSections), [song, orderedSections]);
 
   return (
     <div className="studio-layout" data-testid="song-studio">
-      {/* Full-Width Concatenated Song Drum Chart */}
+      {/* Consolidated Full-Width Top Song Metadata Tile (#31) */}
+      <SongMetadataTile
+        song={song}
+        sections={orderedSections}
+        onBack={onBack}
+        onEditSong={onEditSong}
+        onDeleteSong={onDeleteSong}
+        onChangeStatus={onChangeStatus}
+        onPatchSong={onPatchSong}
+      />
+
+      {/* Full-Width Concatenated Song Drum Chart (#30) */}
       <SongDrumChart
         songTitle={song.title}
         songBpm={song.bpm}
@@ -685,69 +693,8 @@ export function SongStudio({
         </section>
       </div>
 
-      {/* Right Pane: Song Header, Quick Actions & Sections List */}
+      {/* Right Pane: Quick Actions & Sections List */}
       <div className="studio-right">
-        <section className="studio-card studio-song-header">
-          <div className="studio-header-top">
-            <button type="button" className="btn-secondary" onClick={onBack}>
-              <ArrowLeft size={16} aria-hidden="true" />
-              <span>Back to Songs</span>
-            </button>
-
-            <div className="studio-header-actions">
-              <select
-                className="select-input status-select"
-                aria-label={`Status for ${song.title}`}
-                value={song.status}
-                onChange={(e) => void onChangeStatus(e.target.value as SongStatus)}
-              >
-                <option value="backlog">Backlog</option>
-                <option value="active">Active</option>
-                <option value="review">Review</option>
-                <option value="mastered">Mastered</option>
-              </select>
-
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Edit ${song.title}`}
-                title="Edit song details"
-                onClick={onEditSong}
-              >
-                <Pencil size={18} aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                className="icon-button icon-button-danger"
-                aria-label={`Delete ${song.title}`}
-                title="Delete song"
-                onClick={onDeleteSong}
-              >
-                <Trash2 size={18} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div className="studio-title-block">
-            <h1>{song.title}</h1>
-            <p className="studio-song-meta">
-              <span>{song.artist}</span>
-              <span className="bpm-chip">{song.bpm} BPM</span>
-              <span className={`mastery-badge mastery-level-${songMastery.level}`}>
-                {songMastery.label}
-              </span>
-              <span className={`status-badge status-${song.status}`}>{song.status}</span>
-            </p>
-          </div>
-        </section>
-
-        <MasteryGatesPanel
-          song={song}
-          sections={orderedSections}
-          onPatchSong={onPatchSong}
-        />
-
         <section className="studio-card studio-sections-card" aria-label="Song Sections">
           <div className="studio-quick-actions">
             <button type="button" className="btn-primary" onClick={() => void handleAddSection()}>

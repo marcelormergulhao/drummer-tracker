@@ -710,7 +710,7 @@ const E2E_FILE_HINTS = {
   'e2e/song-studio.spec.ts': ['src/components/SongsView.tsx', 'src/components/SongStudio.tsx', 'src/components/YouTubePlayer.tsx', 'src/domain/songStudio.ts'],
   'e2e/full-song-chart.spec.ts': ['src/components/SongDrumChart.tsx', 'src/components/SongStudio.tsx', 'src/components/DrumStaffSvg.tsx', 'src/domain/drumNotation.ts'],
   'e2e/drum-notation.spec.ts': ['src/components/DrumNotationEditor.tsx', 'src/components/DrumStaffSvg.tsx', 'src/components/SectionScreenshots.tsx', 'src/components/FeedersView.tsx', 'src/domain/drumNotation.ts', 'src/audio/drumSynth.ts', 'src/storage/imageCompression.ts'],
-  'e2e/tempo-ladder.spec.ts': ['src/components/TempoLadderCard.tsx', 'src/components/MasteryGatesPanel.tsx', 'src/components/Sm2RatingButtons.tsx', 'src/domain/practiceEngine.ts'],
+  'e2e/tempo-ladder.spec.ts': ['src/components/TempoLadderCard.tsx', 'src/components/SongMetadataTile.tsx', 'src/components/Sm2RatingButtons.tsx', 'src/domain/practiceEngine.ts'],
   'e2e/metronome.spec.ts': ['src/components/MetronomeView.tsx', 'src/components/CompactMetronomeBar.tsx', 'src/audio/metronomeEngine.ts', 'src/audio/playbackCoordinator.ts', 'src/domain/metronome.ts'],
   'e2e/today-runner.spec.ts': ['src/components/TodayView.tsx', 'src/components/RepertoireShelfCard.tsx', 'src/domain/todaySession.ts', 'src/hooks/useBlockTimer.ts'],
   'e2e/backup-and-tablet-qa.spec.ts': ['src/components/SettingsModal.tsx', 'src/domain/backup.ts', 'src/storage/db.ts', 'src/storage/seedData.ts', 'src/App.tsx'],

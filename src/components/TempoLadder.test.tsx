@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
+import { SongMetadataTile } from './SongMetadataTile';
 import { createRepository, type DrummerRepository } from '../storage/db';
 import { addDaysToDateKey, toLocalDateKey } from '../domain/practiceEngine';
 
@@ -120,15 +121,60 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
   });
 
   // @rule F1-R3
-  it('computes Mastery Gates L0-L5, promotes song to Mastered + 14-day Cold Recall on L5, and rates SM-2 Hard/Good/Easy', async () => {
+  it('renders consolidated top Song Metadata tile with L1-L5 pills, hides Cold Recall in L0-L3, promotes to Mastered + 14d SM-2 on L5, and removes duplicate badges', async () => {
     const user = userEvent.setup();
     const repo = makeRepo('mastery-sm2');
     render(<App repository={repo} />);
     await openHolidayStudio(user);
 
-    const gatesPanel = screen.getByTestId('mastery-gates-panel');
-    // Holiday's 3 hotspots are all >= 70% in seed data -> L1
-    expect(within(gatesPanel).getByTestId('mastery-level-badge')).toHaveTextContent('L1');
+    const studio = screen.getByTestId('song-studio');
+    const metaTile = screen.getByTestId('song-metadata-tile');
+    const chart = screen.getByTestId('song-drum-chart');
+
+    // Top Song Metadata tile is the very first child in Song Studio, directly above the Full-Song Chart
+    expect(studio.firstElementChild).toBe(metaTile);
+    expect(metaTile.nextElementSibling).toBe(chart);
+
+    // Bulky MasteryGatesPanel and duplicate status/mastery badges are gone inside Song Studio
+    expect(screen.queryByTestId('mastery-gates-panel')).not.toBeInTheDocument();
+    expect(studio.querySelector('.status-badge')).toBeNull();
+    expect(studio.querySelector('.mastery-badge')).toBeNull();
+
+    // Header metadata + controls present in top tile
+    expect(within(metaTile).getByRole('heading', { name: 'Holiday' })).toBeInTheDocument();
+    expect(within(metaTile).getByText('Green Day')).toBeInTheDocument();
+    expect(within(metaTile).getByText('148 BPM')).toBeInTheDocument();
+    expect(within(metaTile).getByRole('button', { name: /Back to Songs/i })).toBeInTheDocument();
+    expect(within(metaTile).getByLabelText('Status for Holiday')).toHaveValue('active');
+    expect(within(metaTile).getByRole('button', { name: 'Edit Holiday' })).toBeInTheDocument();
+    expect(within(metaTile).getByRole('button', { name: 'Delete Holiday' })).toBeInTheDocument();
+
+    // L1 & L2 auto pills: Holiday's 3 hotspots are all >= 70% (L1 reached), 0 at 100% (L2 unreached)
+    const l1Pill = within(metaTile).getByTestId('mastery-pill-l1');
+    const l2Pill = within(metaTile).getByTestId('mastery-pill-l2');
+    expect(l1Pill).toHaveTextContent('L1');
+    expect(l1Pill).toHaveTextContent('3/3');
+    expect(l1Pill).toHaveAttribute('data-reached', 'true');
+    expect(l1Pill).toHaveClass('is-reached');
+    expect(l1Pill).toHaveAttribute('aria-label', expect.stringMatching(/L1.*70%.*3\/3.*Hotspots/i));
+
+    expect(l2Pill).toHaveTextContent('L2');
+    expect(l2Pill).toHaveTextContent('0/3');
+    expect(l2Pill).toHaveAttribute('data-reached', 'false');
+    expect(l2Pill).not.toHaveClass('is-reached');
+    expect(l2Pill).toHaveAttribute('aria-label', expect.stringMatching(/L2.*100%.*0\/3.*Hotspots/i));
+
+    // L3, L4, L5 1-tap toggle buttons start unpressed; Cold Recall SM-2 strip is hidden in L0-L3
+    const l3Btn = within(metaTile).getByTestId('mastery-pill-l3');
+    const l4Btn = within(metaTile).getByTestId('mastery-pill-l4');
+    const l5Btn = within(metaTile).getByTestId('mastery-pill-l5');
+    expect(l3Btn).toHaveAttribute('aria-pressed', 'false');
+    expect(l3Btn).toHaveTextContent('Play-Along');
+    expect(l4Btn).toHaveAttribute('aria-pressed', 'false');
+    expect(l4Btn).toHaveTextContent('Drumless');
+    expect(l5Btn).toHaveAttribute('aria-pressed', 'false');
+    expect(l5Btn).toHaveTextContent('Recall');
+    expect(within(metaTile).queryByTestId('cold-recall-sm2-box')).not.toBeInTheDocument();
 
     // Rate Hotspot SM-2 as Easy inside Tempo Ladder -> dueDate becomes today + 4 days
     const ladder = screen.getByTestId('tempo-ladder-card');
@@ -141,14 +187,22 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
       expect(intro.sm2?.intervalDays).toBe(4);
     });
 
-    // Check L3, L4, L5 Mastery Gates -> badge updates to L5, promotes song to Mastered + 14d Cold Recall
-    await user.click(within(gatesPanel).getByLabelText(/L3 · Full Play-Along/i));
-    await user.click(within(gatesPanel).getByLabelText(/L4 · Drumless Lock/i));
-    await user.click(within(gatesPanel).getByLabelText(/L5 · Cold Recall/i));
+    // Toggle L3 -> reached, Cold Recall SM-2 strip stays hidden
+    await user.click(l3Btn);
+    await waitFor(() => expect(l3Btn).toHaveAttribute('aria-pressed', 'true'));
+    expect(l3Btn).toHaveClass('is-reached');
+    expect(within(metaTile).queryByTestId('cold-recall-sm2-box')).not.toBeInTheDocument();
+
+    // Toggle L4 -> Cold Recall SM-2 strip becomes visible; toggle L5 -> promotes song to Mastered + 14d SM-2
+    await user.click(l4Btn);
+    await waitFor(() => expect(within(metaTile).getByTestId('cold-recall-sm2-box')).toBeInTheDocument());
+    await user.click(l5Btn);
 
     const expectedRecallDue = addDaysToDateKey(toLocalDateKey(), 14);
     await waitFor(async () => {
-      expect(within(gatesPanel).getByTestId('mastery-level-badge')).toHaveTextContent('L5');
+      expect(l5Btn).toHaveAttribute('aria-pressed', 'true');
+      expect(l5Btn).toHaveClass('is-reached');
+      expect(within(metaTile).getByLabelText('Status for Holiday')).toHaveValue('mastered');
       const songs = await repo.getAllSongs();
       const holiday = songs.find((s) => s.id === 'song-holiday')!;
       expect(holiday.l3PlayAlong).toBe(true);
@@ -160,7 +214,7 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
     });
 
     // Rate whole-song Cold Recall SM-2 as Good -> scales forward from 14d to 35d (not collapsing to 1d!)
-    await user.click(within(gatesPanel).getByRole('button', { name: 'Good' }));
+    await user.click(within(metaTile).getByRole('button', { name: 'Good' }));
     const expectedGoodDue = addDaysToDateKey(toLocalDateKey(), 35);
     await waitFor(async () => {
       const songs = await repo.getAllSongs();
@@ -170,7 +224,7 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
     });
 
     // Rate Hard -> resets to 1-day interval
-    await user.click(within(gatesPanel).getByRole('button', { name: 'Hard' }));
+    await user.click(within(metaTile).getByRole('button', { name: 'Hard' }));
     const expectedHardDue = addDaysToDateKey(toLocalDateKey(), 1);
     await waitFor(async () => {
       const songs = await repo.getAllSongs();
@@ -178,6 +232,110 @@ describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
       expect(holiday.sm2?.intervalDays).toBe(1);
       expect(holiday.sm2?.dueDate).toBe(expectedHardDue);
     });
+
+    // Turning off L4 and L5 hides the Cold Recall SM-2 strip again
+    await user.click(l4Btn);
+    await waitFor(() => expect(l4Btn).toHaveAttribute('aria-pressed', 'false'));
+    expect(within(metaTile).getByTestId('cold-recall-sm2-box')).toBeInTheDocument();
+    await user.click(l5Btn);
+    await waitFor(() => expect(within(metaTile).queryByTestId('cold-recall-sm2-box')).not.toBeInTheDocument());
+  });
+
+  // @rule F1-R3 (guard)
+  it('shows 0/0 unreached pills for empty songs and all-sections fallback labels when no Hotspots are flagged', async () => {
+    const user = userEvent.setup();
+    const repo = makeRepo('mastery-fallback');
+    await repo.init();
+    await repo.putSong({
+      id: 'song-empty-test',
+      title: 'Empty Groove',
+      artist: 'Test Band',
+      bpm: 120,
+      status: 'backlog',
+      externalLinks: {},
+      l3PlayAlong: false,
+      l4Drumless: false,
+      l5ColdRecall: false,
+      updatedAt: new Date().toISOString(),
+    });
+
+    render(<App repository={repo} />);
+    await screen.findByRole('heading', { name: /Holiday/i });
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
+    await user.click(within(nav).getByRole('button', { name: 'Songs' }));
+    await user.click(screen.getByRole('button', { name: /Open Studio for Empty Groove/i }));
+    await screen.findByTestId('song-studio');
+
+    const metaTile = screen.getByTestId('song-metadata-tile');
+    const l1Pill = within(metaTile).getByTestId('mastery-pill-l1');
+    const l2Pill = within(metaTile).getByTestId('mastery-pill-l2');
+    expect(l1Pill).toHaveTextContent('0/0');
+    expect(l1Pill).toHaveAttribute('data-reached', 'false');
+    expect(l1Pill).toHaveAttribute('aria-label', expect.stringMatching(/add sections to track/i));
+    expect(l2Pill).toHaveTextContent('0/0');
+    expect(l2Pill).toHaveAttribute('data-reached', 'false');
+    expect(within(metaTile).queryByTestId('cold-recall-sm2-box')).not.toBeInTheDocument();
+
+    // Add a non-Hotspot section and set bestCleanBpm to 100% target (120) -> both L1 & L2 reach green via all-sections fallback
+    await user.click(screen.getByRole('button', { name: /Add Section/i }));
+    const ladder = await screen.findByTestId('tempo-ladder-card');
+    const bestInput = within(ladder).getByLabelText('Best Clean BPM');
+    await user.clear(bestInput);
+    await user.type(bestInput, '120{Enter}');
+
+    await waitFor(() => {
+      expect(l1Pill).toHaveTextContent('1/1');
+      expect(l1Pill).toHaveAttribute('data-reached', 'true');
+      expect(l1Pill).toHaveAttribute('aria-label', expect.stringMatching(/all-sections fallback/i));
+      expect(l1Pill).toHaveAttribute('title', expect.stringMatching(/all-sections fallback/i));
+      expect(l2Pill).toHaveTextContent('1/1');
+      expect(l2Pill).toHaveAttribute('data-reached', 'true');
+      expect(l2Pill).toHaveAttribute('aria-label', expect.stringMatching(/all-sections fallback/i));
+    });
+  });
+
+  // @rule F1-R3 (guard)
+  it('guards L3-L5 mastery pill toggles against concurrent double-taps while pending', async () => {
+    const user = userEvent.setup();
+    let resolvePatch!: (value: boolean) => void;
+    const onPatchSong = vi.fn(
+      () =>
+        new Promise<boolean>((resolve) => {
+          resolvePatch = resolve;
+        }),
+    );
+
+    render(
+      <SongMetadataTile
+        song={{
+          id: 'song-guard',
+          title: 'Guard Check',
+          artist: 'Tester',
+          bpm: 120,
+          status: 'active',
+          externalLinks: {},
+          l3PlayAlong: false,
+          l4Drumless: false,
+          l5ColdRecall: false,
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        }}
+        sections={[]}
+        onBack={vi.fn()}
+        onEditSong={vi.fn()}
+        onDeleteSong={vi.fn()}
+        onChangeStatus={vi.fn()}
+        onPatchSong={onPatchSong}
+      />,
+    );
+
+    const l3Btn = screen.getByTestId('mastery-pill-l3');
+    await user.click(l3Btn);
+    expect(l3Btn).toBeDisabled();
+    await user.click(l3Btn);
+    expect(onPatchSong).toHaveBeenCalledTimes(1);
+
+    resolvePatch(true);
+    await waitFor(() => expect(l3Btn).not.toBeDisabled());
   });
 
   // @rule F1-R3
