@@ -18,6 +18,7 @@ import type {
   StickingMark,
 } from './types';
 import { resolveStatusTransition, sanitizeHttpUrl } from './songStudio';
+import { normalizeRepeatCount } from './drumNotation';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 export const MAX_BACKUP_FILE_BYTES = 50 * 1024 * 1024;
@@ -256,6 +257,7 @@ function validateSection(raw: unknown, idx: number): Section {
   }
   const tags = raw.tags.filter((t): t is string => typeof t === 'string' && t.trim().length > 0);
   const pattern = validatePattern(raw.pattern, ctx);
+  const repeatCount = normalizeRepeatCount(raw.repeatCount);
   const screenshots = validateScreenshots(raw.screenshots, ctx);
   const sm2 = validateSm2(raw.sm2, ctx);
   const safeLink = typeof raw.link === 'string' ? sanitizeHttpUrl(raw.link) : undefined;
@@ -277,6 +279,7 @@ function validateSection(raw: unknown, idx: number): Section {
     ...(typeof raw.note === 'string' && raw.note.length > 0 ? { note: raw.note } : {}),
     ...(safeLink ? { link: safeLink } : {}),
     ...(pattern ? { pattern } : {}),
+    ...(repeatCount !== undefined ? { repeatCount } : {}),
     screenshots,
     ...(sm2 ? { sm2 } : {}),
     updatedAt: raw.updatedAt,

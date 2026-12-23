@@ -274,6 +274,58 @@ describe('analyzeTabTrack segmentation, grooves, tags, and hotspots', () => {
     expect(analysis.sections.map((s) => s.name)).toEqual(['Part 1', 'Part 2']);
     expect(analysis.sections[1].tags).toContain('Ride Control');
   });
+
+  // @rule F4-R4 (guard)
+  it('auto-computes repeatCount from sectionBarSpan / patternBars (rounding and clamping 1..64)', () => {
+    // 1) 4-bar 1-bar-groove section -> repeatCount = 4
+    // 2) 8-bar alternating 2-bar-groove section -> pattern.bars = 2, repeatCount = 4
+    // 3) 70-bar marathon section -> clamped to 64
+    const barA = (idx: number, marker?: string) => makeRockBar(idx, { marker });
+    const barB = (idx: number) =>
+      makeRockBar(idx, {
+        extraHits: [{ posInBar: 0.375, voice: 'kick', hit: 'hit' }],
+      });
+
+    const bars: ParsedTabBar[] = [
+      makeRockBar(0, { marker: 'Verse' }),
+      makeRockBar(1),
+      makeRockBar(2),
+      makeRockBar(3),
+      barA(4, 'Alternating Chorus'),
+      barB(5),
+      barA(6),
+      barB(7),
+      barA(8),
+      barB(9),
+      barA(10),
+      barB(11),
+      ...Array.from({ length: 70 }, (_, k) =>
+        makeRockBar(12 + k, { marker: k === 0 ? 'Marathon Vamp' : undefined, useRide: true }),
+      ),
+    ];
+
+    const score: ParsedTabScore = {
+      title: 'Repeat Math',
+      artist: 'Test Band',
+      defaultBpm: 140,
+      tracks: [{ index: 0, name: 'Drums', noteCount: 500, bars }],
+    };
+
+    const analysis = analyzeTabTrack(score, 0);
+    expect(analysis.sections[0].pattern?.bars).toBe(1);
+    expect(analysis.sections[0].repeatCount).toBe(4);
+    expect(analysis.sections[1].pattern?.bars).toBe(2);
+    expect(analysis.sections[1].repeatCount).toBe(4);
+    expect(analysis.sections[2].pattern?.bars).toBe(1);
+    expect(analysis.sections[2].repeatCount).toBe(64);
+
+    const built = buildSectionsFromTabDrafts({
+      songId: 'song-repeat',
+      drafts: analysis.sections,
+      offsetSec: 0,
+    });
+    expect(built.map((s) => s.repeatCount)).toEqual([4, 4, 64]);
+  });
 });
 
 describe('parseTabFileBytes real MusicXML & Guitar Pro (.gp) parsing', () => {

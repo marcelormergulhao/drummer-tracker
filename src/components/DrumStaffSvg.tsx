@@ -1,3 +1,4 @@
+/** Renders a dark-mode 5-line SVG drum staff with optional musical repeat barlines, ×N badge, and active playhead. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DrumPattern } from '../domain/types';
 import { buildDrumStaffLayout, computeResponsiveDisplayBars } from '../domain/drumNotation';
@@ -8,6 +9,10 @@ interface DrumStaffSvgProps {
   title?: string;
   /** When true (read-only practice staves), visually repeats phrases to fill wider tablet/desktop layouts. */
   responsiveMeasures?: boolean;
+  /** When > 1, frames the staff with standard musical repeat barlines (|: / :|) and a crisp ×N badge. */
+  repeatCount?: number;
+  /** Optional custom test ID (defaults to 'drum-staff-svg'). */
+  testId?: string;
 }
 
 export function DrumStaffSvg({
@@ -15,6 +20,8 @@ export function DrumStaffSvg({
   activeStep = null,
   title = 'Drum notation staff',
   responsiveMeasures = false,
+  repeatCount,
+  testId = 'drum-staff-svg',
 }: DrumStaffSvgProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [containerWidth, setContainerWidth] = useState<number>(() =>
@@ -52,8 +59,8 @@ export function DrumStaffSvg({
     : pattern.bars;
 
   const layout = useMemo(
-    () => buildDrumStaffLayout(pattern, { displayBars }),
-    [pattern, displayBars],
+    () => buildDrumStaffLayout(pattern, { displayBars, repeatCount }),
+    [pattern, displayBars, repeatCount],
   );
   const staffStartX = layout.barlines[0].x;
   const staffEndX = layout.barlines[layout.barlines.length - 1].x;
@@ -67,11 +74,12 @@ export function DrumStaffSvg({
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         role="img"
         aria-label={title}
-        data-testid="drum-staff-svg"
+        data-testid={testId}
         data-bars={pattern.bars}
         data-display-bars={displayBars}
         data-subdivision={pattern.subdivision}
         data-note-count={layout.noteheads.length}
+        data-repeat-count={layout.repeat?.count}
       >
         {/* Active playhead step highlight */}
         {activeStep !== null && layout.stepColumns[activeStep] && (
@@ -114,14 +122,37 @@ export function DrumStaffSvg({
           />
         ))}
 
-        {/* Barlines */}
-        {layout.barlines.map((bar, idx) =>
-          bar.kind === 'end' ? (
-            <g key={`bar-${idx}`} className="staff-barline-end">
-              <line x1={bar.x - 5} y1={topStaffY} x2={bar.x - 5} y2={bottomStaffY} strokeWidth={1.5} />
-              <line x1={bar.x} y1={topStaffY} x2={bar.x} y2={bottomStaffY} strokeWidth={4} />
-            </g>
-          ) : (
+        {/* Barlines & Musical Repeat Signs */}
+        {layout.barlines.map((bar, idx) => {
+          if (bar.kind === 'repeat-start' && layout.repeat) {
+            return (
+              <g key={`bar-${idx}`} className="staff-repeat-barline" data-testid="staff-repeat-start">
+                <line x1={bar.x} y1={topStaffY} x2={bar.x} y2={bottomStaffY} strokeWidth={4} />
+                <line x1={bar.x + 5} y1={topStaffY} x2={bar.x + 5} y2={bottomStaffY} strokeWidth={1.5} />
+                <circle className="staff-repeat-dot" cx={bar.x + 11} cy={layout.repeat.dotTopY} r={2.8} />
+                <circle className="staff-repeat-dot" cx={bar.x + 11} cy={layout.repeat.dotBottomY} r={2.8} />
+              </g>
+            );
+          }
+          if (bar.kind === 'repeat-end' && layout.repeat) {
+            return (
+              <g key={`bar-${idx}`} className="staff-repeat-barline" data-testid="staff-repeat-end">
+                <circle className="staff-repeat-dot" cx={bar.x - 11} cy={layout.repeat.dotTopY} r={2.8} />
+                <circle className="staff-repeat-dot" cx={bar.x - 11} cy={layout.repeat.dotBottomY} r={2.8} />
+                <line x1={bar.x - 5} y1={topStaffY} x2={bar.x - 5} y2={bottomStaffY} strokeWidth={1.5} />
+                <line x1={bar.x} y1={topStaffY} x2={bar.x} y2={bottomStaffY} strokeWidth={4} />
+              </g>
+            );
+          }
+          if (bar.kind === 'end') {
+            return (
+              <g key={`bar-${idx}`} className="staff-barline-end">
+                <line x1={bar.x - 5} y1={topStaffY} x2={bar.x - 5} y2={bottomStaffY} strokeWidth={1.5} />
+                <line x1={bar.x} y1={topStaffY} x2={bar.x} y2={bottomStaffY} strokeWidth={4} />
+              </g>
+            );
+          }
+          return (
             <line
               key={`bar-${idx}`}
               className="staff-barline"
@@ -130,7 +161,27 @@ export function DrumStaffSvg({
               x2={bar.x}
               y2={bottomStaffY}
             />
-          ),
+          );
+        })}
+
+        {/* Repeat Count Badge (×N) */}
+        {layout.repeat && (
+          <g className="staff-repeat-badge" data-testid="staff-repeat-badge">
+            <rect
+              x={layout.repeat.badge.x}
+              y={layout.repeat.badge.y}
+              width={layout.repeat.badge.width}
+              height={layout.repeat.badge.height}
+              rx={6}
+            />
+            <text
+              x={layout.repeat.badge.textX}
+              y={layout.repeat.badge.textY}
+              textAnchor="middle"
+            >
+              {layout.repeat.badge.label}
+            </text>
+          </g>
         )}
 
         {/* Neutral Percussion Clef */}

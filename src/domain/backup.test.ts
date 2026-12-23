@@ -91,6 +91,39 @@ describe('Pure Domain: Backup Validation, Smart Merge & Starter Restore', () => 
     }
   });
 
+  // @rule F4-R4 (guard)
+  it('validates and clamps section repeatCount (1..64) while staying backwards-compatible when omitted', () => {
+    const rawPayload = {
+      schemaVersion: BACKUP_SCHEMA_VERSION,
+      exportedAt: '2026-06-02T12:00:00.000Z',
+      songs: [makeSong({ status: 'active' })],
+      sections: [
+        makeSection({ id: 'sec-legacy' }),
+        { ...makeSection({ id: 'sec-valid', order: 1 }), repeatCount: 8 },
+        { ...makeSection({ id: 'sec-low', order: 2 }), repeatCount: 0 },
+        { ...makeSection({ id: 'sec-neg', order: 3 }), repeatCount: -4 },
+        { ...makeSection({ id: 'sec-high', order: 4 }), repeatCount: 250 },
+        { ...makeSection({ id: 'sec-float', order: 5 }), repeatCount: 3.6 },
+        { ...makeSection({ id: 'sec-bad', order: 6 }), repeatCount: 'eight' },
+      ],
+      feeders: [],
+      practiceLogs: [],
+    };
+
+    const parsed = parseAndValidateBackup(JSON.stringify(rawPayload));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      const byId = Object.fromEntries(parsed.payload.sections.map((s) => [s.id, s]));
+      expect(byId['sec-legacy'].repeatCount).toBeUndefined();
+      expect(byId['sec-valid'].repeatCount).toBe(8);
+      expect(byId['sec-low'].repeatCount).toBe(1);
+      expect(byId['sec-neg'].repeatCount).toBe(1);
+      expect(byId['sec-high'].repeatCount).toBe(64);
+      expect(byId['sec-float'].repeatCount).toBe(4);
+      expect(byId['sec-bad'].repeatCount).toBeUndefined();
+    }
+  });
+
   // @rule F6-R1 (guard)
   it('rejects malformed JSON, unsupported schemaVersion, missing arrays, and unsafe SVG data URLs', () => {
     expect(parseAndValidateBackup('{not json').ok).toBe(false);

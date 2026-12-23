@@ -243,4 +243,49 @@ describe('drumNotation pure domain engine', () => {
     };
     expect(buildDrumStaffLayout(twoBar, { displayBars: 1 }).totalSteps).toBe(32);
   });
+
+  // @rule F4-R4 (guard)
+  it('adds repeat barlines (|: / :|) and non-overlapping ×N badge only when repeatCount > 1', () => {
+    const tripletPattern: DrumPattern = {
+      bars: 1,
+      subdivision: 'triplet',
+      rows: {
+        crash: Array.from({ length: 12 }, (_, i) => (i === 11 ? 'hit' : null)),
+        hihat: Array.from({ length: 12 }, (_, i) => (i === 11 ? 'open' : null)),
+        snare: Array.from({ length: 12 }, (_, i) => (i === 11 ? 'accent' : i === 9 ? 'hit' : null)),
+      },
+    };
+
+    // Omitted or 1 -> zero repeat marks
+    expect(buildDrumStaffLayout(tripletPattern).repeat).toBeUndefined();
+    expect(buildDrumStaffLayout(tripletPattern, { repeatCount: 1 }).repeat).toBeUndefined();
+    expect(buildDrumStaffLayout(tripletPattern, { repeatCount: 1 }).barlines.map((b) => b.kind)).toEqual([
+      'start',
+      'end',
+    ]);
+
+    // repeatCount > 1 -> left repeat-start after time sig, right repeat-end, dots in spaces 2 & 3, crisp ×N badge
+    const repeated = buildDrumStaffLayout(tripletPattern, { repeatCount: 8 });
+    expect(repeated.repeat).toBeDefined();
+    expect(repeated.repeat?.count).toBe(8);
+    expect(repeated.repeat?.badge.label).toBe('×8');
+    expect(repeated.barlines.map((b) => b.kind)).toEqual(['start', 'repeat-start', 'repeat-end']);
+
+    // Repeat start sits between time signature and first notehead; dots sit in spaces 2 & 3
+    expect(repeated.repeat!.startX).toBeGreaterThan(repeated.timeSignature.x + 8);
+    expect(repeated.stepColumns[0].x).toBeGreaterThan(repeated.repeat!.startX + 18);
+    expect(repeated.repeat!.dotTopY).toBe((repeated.staffLines[1] + repeated.staffLines[2]) / 2);
+    expect(repeated.repeat!.dotBottomY).toBe((repeated.staffLines[2] + repeated.staffLines[3]) / 2);
+
+    // ×N badge stays clear of the last triplet bracket, crash ledger line, and staff top line
+    const lastBracket = repeated.tripletBrackets[repeated.tripletBrackets.length - 1]!;
+    const lastCrash = repeated.noteheads.find((n) => n.voice === 'crash')!;
+    expect(repeated.repeat!.badge.x).toBeGreaterThan(lastBracket.x2);
+    expect(repeated.repeat!.badge.x).toBeGreaterThan(lastCrash.x + 10);
+    expect(repeated.repeat!.badge.y + repeated.repeat!.badge.height).toBeLessThan(repeated.staffLines[0]);
+    expect(repeated.repeat!.badge.x + repeated.repeat!.badge.width).toBeLessThanOrEqual(repeated.width);
+
+    // Clamps repeatCount above 64 cleanly
+    expect(buildDrumStaffLayout(tripletPattern, { repeatCount: 120 }).repeat?.count).toBe(64);
+  });
 });
