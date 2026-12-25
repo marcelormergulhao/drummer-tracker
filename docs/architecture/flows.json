@@ -10,7 +10,7 @@
       "screen": "songs",
       "summary": "Transactional read-modify-write loop when logging clean or missed reps, updating Mastery Gates (L0-L5), and scheduling SM-2 reviews.",
       "userNeed": "Drummers often speed up messy passages too early and forget songs weeks after learning them. They need a disciplined rep counter that only raises BPM after consistent clean takes, tracks clear song mastery milestones, and automatically schedules spaced reviews.",
-      "implementationOverview": "Tapping Clean Rep builds a 5-rep streak; hitting 5/5 advances working BPM (+3 or +5), raises best clean BPM, resets the streak, and seeds SM-2 review once a hotspot reaches 70% speed, while Missed drops working BPM (-5) without erasing best clean BPM. Mastery Gates (L0-L5) auto-compute section readiness alongside manual play-along/drumless/cold-recall checkboxes, promoting the song to Mastered with a 14-day cold-recall SM-2 schedule at L5.",
+      "implementationOverview": "Tapping Clean Rep builds a 5-rep streak; hitting 5/5 advances working BPM (+3 or +5), raises best clean BPM, resets the streak, and seeds SM-2 review once a hotspot reaches 70% speed, while Missed drops working BPM (-5) without erasing best clean BPM. The full-width top Song Metadata tile integrates compact L1-L5 mastery pills (auto L1/L2 progress counters plus 1-tap L3 Play-Along, L4 Drumless, and L5 Recall toggles), promoting the song to Mastered with a conditional inline 14-day Cold Recall SM-2 strip once L4 or L5 is reached.",
       "rules": [
         {
           "id": "F1-R1",
@@ -24,13 +24,13 @@
         },
         {
           "id": "F1-R3",
-          "rule": "Mastery Gates (L0-L5) compute readiness and promote the song to Mastered + 14-day Cold Recall SM-2 at L5; Hard/Good/Easy reschedules reviews.",
-          "guard": "0-section songs stay L0, <70% hotspots stay excluded from SM-2, and at most 2 most-overdue items surface per day."
+          "rule": "Consolidated top Song Metadata tile renders auto L1-L2 and 1-tap L3-L5 mastery pills, promotes the song to Mastered + 14-day Cold Recall SM-2 at L5, reveals the Cold Recall strip only in L4/L5, and reschedules reviews on Hard/Good/Easy.",
+          "guard": "0-section songs stay L0 (0/0 unreached), all-sections fallback is explained when zero Hotspots are flagged, <70% hotspots stay excluded from SM-2, L3-L5 toggles guard concurrent double-taps, and at most 2 most-overdue items surface per day."
         }
       ],
       "modules": [
         "src/components/TempoLadderCard.tsx",
-        "src/components/MasteryGatesPanel.tsx",
+        "src/components/SongMetadataTile.tsx",
         "src/components/Sm2RatingButtons.tsx",
         "src/domain/practiceEngine.ts",
         "src/storage/db.ts",
@@ -103,7 +103,7 @@
       "screen": "songs",
       "summary": "Enforces the single-Active focus song invariant transactionally in IndexedDB, imports chapters or Guitar Pro/MusicXML drum tabs, and renders a full-width concatenated Song Drum Chart with repeats and bidirectional tap-to-select navigation.",
       "userNeed": "Juggling too many half-learned songs stalls progress, slicing a track into sections by hand is tedious, and drummers need a single full-width lead sheet showing all parts and repeat counts across the song—even when label YouTube videos block embedding or the tablet is offline.",
-      "implementationOverview": "Users add songs (with optional YouTube URL, external handoff links, or Guitar Pro/MusicXML import) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, a full-width collapsible Concatenated Song Drum Chart sits above the split-pane workspace, wrapping each section's 5-line drum staff with musical repeat barlines (|: / :|) + ×N badges, inline placeholders for pattern-less sections, Hotspot cues, and bidirectional tap-to-select sync with the Sections list, Tempo Ladder, and YouTube A-B loop.",
+      "implementationOverview": "Users add songs (with optional YouTube URL, external handoff links, or Guitar Pro/MusicXML import) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, a consolidated full-width top SongMetadataTile (with compact L1-L5 mastery pills and conditional Cold Recall SM-2 strip) sits directly above the collapsible Concatenated Song Drum Chart and split-pane workspace, wrapping each section's 5-line drum staff with musical repeat barlines (|: / :|) + ×N badges, inline placeholders for pattern-less sections, Hotspot cues, and bidirectional tap-to-select sync with the Sections list, Tempo Ladder, and YouTube A-B loop.",
       "rules": [
         {
           "id": "F4-R1",
@@ -131,6 +131,7 @@
         "src/components/SongFormModal.tsx",
         "src/components/TabImportModal.tsx",
         "src/components/SongStudio.tsx",
+        "src/components/SongMetadataTile.tsx",
         "src/components/SongDrumChart.tsx",
         "src/components/DrumStaffSvg.tsx",
         "src/components/YouTubePlayer.tsx",

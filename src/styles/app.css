@@ -1902,35 +1902,180 @@ h3 {
   margin-top: 2px;
 }
 
-/* Right Pane: Song Header & Sections List */
-.studio-header-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
+/* Shared Studio / Feeder Header Actions */
 .studio-header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.studio-title-block {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+/* Consolidated Top Song Metadata Tile (#31) */
+.song-metadata-tile {
+  grid-column: 1 / -1;
+  padding: 12px 16px;
+  gap: 10px;
 }
 
-.studio-song-meta {
+.song-meta-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.song-meta-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.song-meta-back-btn {
+  flex-shrink: 0;
+}
+
+.song-meta-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.song-meta-title {
   margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-meta-sub {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   color: var(--text-secondary);
-  font-size: 0.94rem;
+  font-size: 0.88rem;
+}
+
+.song-meta-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mastery-pills-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.mastery-pill {
+  min-width: 66px;
+  min-height: 46px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1.1;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.mastery-pill.is-auto {
+  cursor: default;
+  border-style: dashed;
+  background: rgba(148, 163, 184, 0.06);
+}
+
+.mastery-pill.is-toggle {
+  cursor: pointer;
+  min-width: 72px;
+}
+
+.mastery-pill.is-toggle:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.mastery-pill.is-toggle:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .mastery-pill.is-toggle:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+}
+
+.mastery-pill.is-reached {
+  border-style: solid;
+  border-color: rgba(34, 197, 94, 0.62);
+  background: rgba(34, 197, 94, 0.16);
+  color: #bbf7d0;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.18);
+}
+
+@media (hover: hover) {
+  .mastery-pill.is-toggle.is-reached:hover:not(:disabled) {
+    border-color: rgba(34, 197, 94, 0.85);
+    background: rgba(34, 197, 94, 0.24);
+    color: #dcfce7;
+  }
+}
+
+.mastery-pill-code {
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mastery-pill.is-reached .mastery-pill-code {
+  color: #86efac;
+}
+
+.mastery-pill-caption {
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+.song-meta-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sm2-inline-box.cold-recall-strip {
+  padding: 8px 12px;
+  border-color: rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.cold-recall-strip-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
 }
 
 .studio-quick-actions {
@@ -3216,24 +3361,7 @@ h3 {
   }
 }
 
-/* Mastery Gates Panel & Badges */
-.mastery-gates-card {
-  gap: 10px;
-}
-
-.mastery-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.mastery-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
+/* Mastery Badges (Songs Shelf, Repertoire Card & Today) */
 .mastery-badge {
   padding: 3px 10px;
   border-radius: 999px;
@@ -3265,94 +3393,6 @@ h3 {
   background: var(--accent-pad-soft);
   border-color: rgba(56, 189, 248, 0.6);
   color: #7dd3fc;
-}
-
-.mastery-fallback-note {
-  margin: 0;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-amber-soft);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fde68a;
-  font-size: 0.8rem;
-}
-
-.mastery-gates-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.mastery-gate-row {
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.86rem;
-}
-
-.mastery-gate-row.is-met {
-  border-color: rgba(34, 197, 94, 0.4);
-  background: rgba(34, 197, 94, 0.09);
-}
-
-.mastery-gate-row.is-auto {
-  min-height: 38px;
-  padding: 6px 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.gate-status-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-  flex-shrink: 0;
-}
-
-.mastery-gate-row.is-met .gate-status-icon {
-  color: var(--accent-green);
-}
-
-.gate-checkbox-label {
-  min-height: 44px;
-  padding: 6px 12px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  width: 100%;
-}
-
-.gate-checkbox {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent-green);
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.gate-label {
-  font-weight: 600;
-  color: var(--text-primary);
-  flex: 1;
-}
-
-.gate-meta {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.cold-recall-box {
-  margin-top: 2px;
-  border-color: rgba(56, 189, 248, 0.4);
-  background: rgba(56, 189, 248, 0.08);
 }
 
 .due-review-list {
