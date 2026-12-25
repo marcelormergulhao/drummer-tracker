@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+/** Embedded YouTube video deck with speed presets, A-B looping, Mark Start/End, 1-tap section Listen handle, and offline/blocked fallback. */
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type FormEvent, type Ref } from 'react';
 import {
   AlertTriangle,
   ExternalLink,
@@ -97,10 +98,16 @@ function loadYouTubeIframeApi(): Promise<YTPlayerConstructor> {
   return ytApiPromise;
 }
 
+export interface YouTubePlayerHandle {
+  listenToSection: (startSec: number, endSec?: number) => boolean;
+}
+
 interface YouTubePlayerProps {
   song: Song;
   selectedSection: Section | null;
   isOnline: boolean;
+  controlRef?: Ref<YouTubePlayerHandle>;
+  onPlayerReadyChange?: (ready: boolean) => void;
   onSwapYoutubeUrl: (nextUrl: string | undefined) => Promise<void> | void;
   onSyncTitle: (title: string) => Promise<void> | void;
   onMarkStart: (seconds: number) => Promise<void> | void;
@@ -112,6 +119,8 @@ export function YouTubePlayer({
   song,
   selectedSection,
   isOnline,
+  controlRef,
+  onPlayerReadyChange,
   onSwapYoutubeUrl,
   onSyncTitle,
   onMarkStart,
@@ -120,8 +129,12 @@ export function YouTubePlayer({
 }: YouTubePlayerProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
+  const skipInitialLoopSeekRef = useRef(false);
+  const seekGraceUntilRef = useRef(0);
   const onDurationRef = useRef(onDurationDetected);
   onDurationRef.current = onDurationDetected;
+  const onReadyChangeRef = useRef(onPlayerReadyChange);
+  onReadyChangeRef.current = onPlayerReadyChange;
 
   const videoId = parseYouTubeVideoId(song.youtubeUrl);
 
@@ -154,21 +167,65 @@ export function YouTubePlayer({
     }
   }, [videoId, isOnline]);
 
+  const pauseForCoordinator = useCallback(() => {
+    setLoopActive(false);
+    try {
+      playerRef.current?.pauseVideo?.();
+    } catch {
+      // Ignore pause errors on partially torn-down YouTube iframes.
+    }
+    releaseAudioSource('youtube', pauseForCoordinator);
+  }, []);
+
+  useEffect(() => {
+    onReadyChangeRef.current?.(canEmbed && playerReady);
+  }, [canEmbed, playerReady]);
+
+  useEffect(
+    () => () => {
+      onReadyChangeRef.current?.(false);
+    },
+    [],
+  );
+
+  useImperativeHandle(
+    controlRef,
+    () => ({
+      listenToSection(startSec: number, endSec?: number): boolean {
+        const player = playerRef.current;
+        if (!canEmbed || !playerReady || !player) return false;
+        if (!Number.isFinite(startSec) || startSec < 0) return false;
+
+        claimAudioSource('youtube', pauseForCoordinator);
+        try {
+          player.seekTo(startSec, true);
+          player.playVideo();
+        } catch {
+          releaseAudioSource('youtube', pauseForCoordinator);
+          setLoopActive(false);
+          return false;
+        }
+        const shouldLoop = endSec !== undefined && endSec > startSec;
+        if (shouldLoop) {
+          skipInitialLoopSeekRef.current = true;
+          seekGraceUntilRef.current = Date.now() + 1200;
+        } else {
+          skipInitialLoopSeekRef.current = false;
+          seekGraceUntilRef.current = 0;
+        }
+        setLoopActive(shouldLoop);
+        return true;
+      },
+    }),
+    [canEmbed, playerReady, pauseForCoordinator],
+  );
+
   useEffect(() => {
     if (!canEmbed || !videoId) return;
 
     let cancelled = false;
     let createdPlayer: YTPlayerInstance | null = null;
     const currentVideoId = videoId;
-
-    const pauseForCoordinator = () => {
-      try {
-        playerRef.current?.pauseVideo?.();
-      } catch {
-        // Ignore pause errors on partially torn-down YouTube iframes.
-      }
-      releaseAudioSource('youtube', pauseForCoordinator);
-    };
 
     async function mountPlayer() {
       try {
@@ -245,7 +302,7 @@ export function YouTubePlayer({
         playerRef.current = null;
       }
     };
-  }, [canEmbed, videoId]);
+  }, [canEmbed, videoId, pauseForCoordinator]);
 
   const loopStart = selectedSection?.startSec;
   const loopEnd = selectedSection?.endSec;
@@ -268,15 +325,28 @@ export function YouTubePlayer({
     const player = playerRef.current;
     if (!player) return;
 
-    const now = player.getCurrentTime?.();
-    if (typeof now === 'number' && (now < loopStart || now >= loopEnd)) {
-      player.seekTo(loopStart, true);
+    const skipInitialSeek = skipInitialLoopSeekRef.current;
+    skipInitialLoopSeekRef.current = false;
+
+    if (!skipInitialSeek) {
+      const now = player.getCurrentTime?.();
+      if (typeof now === 'number' && (now < loopStart || now >= loopEnd)) {
+        player.seekTo(loopStart, true);
+      }
     }
 
     const timer = window.setInterval(() => {
       const current = playerRef.current?.getCurrentTime?.();
       if (typeof current !== 'number') return;
-      if (current >= loopEnd || current < loopStart - 0.5) {
+      if (current >= loopStart - 0.5 && current < loopEnd) {
+        seekGraceUntilRef.current = 0;
+        return;
+      }
+      if (
+        current >= loopEnd ||
+        (current < loopStart - 0.5 && Date.now() >= seekGraceUntilRef.current)
+      ) {
+        seekGraceUntilRef.current = Date.now() + 1200;
         playerRef.current?.seekTo(loopStart, true);
       }
     }, 250);

@@ -103,7 +103,7 @@
       "screen": "songs",
       "summary": "Enforces the single-Active focus song invariant transactionally in IndexedDB, imports chapters or Guitar Pro/MusicXML drum tabs, and renders a full-width concatenated Song Drum Chart with repeats and bidirectional tap-to-select navigation.",
       "userNeed": "Juggling too many half-learned songs stalls progress, slicing a track into sections by hand is tedious, and drummers need a single full-width lead sheet showing all parts and repeat counts across the song—even when label YouTube videos block embedding or the tablet is offline.",
-      "implementationOverview": "Users add songs (with optional YouTube URL, external handoff links, or Guitar Pro/MusicXML import) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, a consolidated full-width top SongMetadataTile (with compact L1-L5 mastery pills and conditional Cold Recall SM-2 strip) sits directly above the collapsible Concatenated Song Drum Chart and split-pane workspace, wrapping each section's 5-line drum staff with musical repeat barlines (|: / :|) + ×N badges, inline placeholders for pattern-less sections, Hotspot cues, and bidirectional tap-to-select sync with the Sections list, Tempo Ladder, and YouTube A-B loop.",
+      "implementationOverview": "Users add songs (with optional YouTube URL, external handoff links, or Guitar Pro/MusicXML import) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, a consolidated full-width top SongMetadataTile (with compact L1-L5 mastery pills and conditional Cold Recall SM-2 strip) sits directly above the collapsible Concatenated Song Drum Chart and split-pane workspace, wrapping each section's 5-line drum staff with musical repeat barlines (|: / :|) + ×N badges, inline placeholders for pattern-less sections, Hotspot cues, and bidirectional tap-to-select sync with the Sections list, Tempo Ladder, and YouTube A-B loop. The Selected Section card keeps Section Name, 1-tap Listen (YouTube seek/play/A-B loop with audio coordinator hand-off), Hotspot, a compact metadata summary line, Drum Notation, and any attached screenshot thumbnails front-and-center while collapsing secondary details (Start/End, Repeats, Tags, Notes, Reference Link, screenshot uploader) below the staff by default and preserving the toggle across section switches.",
       "rules": [
         {
           "id": "F4-R1",
@@ -124,6 +124,11 @@
           "id": "F4-R4",
           "rule": "Song Studio displays a full-width, 1-tap collapsible Concatenated Song Drum Chart above the workspace with musical repeat barlines (|: / :|) + ×N badges when repeatCount > 1, inline pattern-less placeholders, Hotspot cues, manual Repeats (×) editing, and bidirectional tap-to-select sync.",
           "guard": "repeatCount clamps to integer 1..64 across manual edits, tab imports, and JSON backups while remaining backwards-compatible when omitted; repeat marks omit at <= 1 and never collide with triplet brackets or articulations."
+        },
+        {
+          "id": "F4-R5",
+          "rule": "Selected Section keeps Name, 1-tap Listen (YouTube seek/play/A-B loop), Hotspot, compact metadata summary, Drum Notation, and attached screenshot thumbnails front-and-center while collapsing secondary details below the staff by default and preserving toggle state across section switches.",
+          "guard": "Listen disables cleanly when offline, no YouTube URL is linked, startSec is unset, or player is not ready, and claims the playbackCoordinator mutex; empty screenshot uploader stays tucked inside Details and never duplicates thumbnails when expanded."
         }
       ],
       "modules": [
@@ -134,6 +139,7 @@
         "src/components/SongMetadataTile.tsx",
         "src/components/SongDrumChart.tsx",
         "src/components/DrumStaffSvg.tsx",
+        "src/components/SectionScreenshots.tsx",
         "src/components/YouTubePlayer.tsx",
         "src/domain/songStudio.ts",
         "src/domain/tabImport.ts",

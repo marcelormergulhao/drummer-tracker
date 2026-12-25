@@ -235,6 +235,7 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
     render(<App repository={repo} />);
     await openHolidayStudio(user);
 
+    await user.click(screen.getByRole('button', { name: /Show Details/i }));
     const fileInput = screen.getByLabelText(/Upload chart screenshots/i);
     const fakePng = new File(['fake-png-bytes'], 'holiday-chorus-tab.png', { type: 'image/png' });
     await user.upload(fileInput, fakePng);

@@ -173,7 +173,8 @@ test.describe('3-Way Drum Notation Studio & Custom Feeders (Redmi Pad 2 1280x800
     await page.getByTestId('drum-notation-editor').scrollIntoViewIfNeeded();
     await page.screenshot({ path: screenshotPath(testInfo, 'drum-grid-editor.png') });
 
-    // Attach a real chart PNG screenshot (1600px wide -> compressed client-side), tap to zoom lightbox
+    // Expand Details to attach a real chart PNG screenshot (1600px wide -> compressed client-side), tap to zoom lightbox
+    await page.getByRole('button', { name: /Show Details/i }).tap();
     const samplePngFile = await makeSampleChartPngFile(page);
     const fileInput = page.getByLabel('Upload chart screenshots');
     await fileInput.setInputFiles(samplePngFile);
