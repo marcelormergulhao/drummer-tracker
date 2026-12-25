@@ -76,7 +76,7 @@ test.describe('Today 30-Min Session Runner & Repertoire Progress (Redmi Pad 2 12
     expect(initialWarmup.length).toBeGreaterThan(0);
     await expect(warmup.getByTestId('drum-staff-svg')).toBeVisible();
     await expect(warmup.getByTestId('drum-staff-svg')).toHaveAttribute('data-display-bars', '2');
-    await expect(warmup.getByTestId('compact-metronome-bpm')).toContainText('BPM');
+    await expect(warmup.getByRole('button', { name: /Sync \d+ BPM/i })).toBeVisible();
     await warmup.getByRole('button', { name: /Next matched warm-up/i }).click();
     await expect(warmup.getByTestId('warmup-selected-name')).not.toHaveText(initialWarmup);
 
@@ -91,10 +91,11 @@ test.describe('Today 30-Min Session Runner & Repertoire Progress (Redmi Pad 2 12
     await warmup.getByRole('button', { name: 'Pause Warm-Up timer' }).tap();
     await expect(warmup.getByRole('button', { name: 'Start Warm-Up timer' })).toBeVisible();
 
-    // Block 3: inline Priority Hotspot Tempo Ladder (Bridge 108/148) + wider 2-bar Hotspot staff + compact metronome
+    // Block 3: inline Priority Hotspot Tempo Ladder (Bridge 108/148) + wider 2-bar Hotspot staff + 1-tap Sync BPM
     await expect(hotspot.getByTestId('drum-staff-svg')).toBeVisible();
     await expect(hotspot.getByTestId('drum-staff-svg')).toHaveAttribute('data-display-bars', '2');
-    await expect(hotspot.getByTestId('compact-metronome-bpm')).toHaveText('108 BPM');
+    await hotspot.getByRole('button', { name: /Sync 108 BPM/i }).tap();
+    await expect(page.getByTestId('nav-metronome-bpm')).toHaveText('108 BPM');
     await expect(hotspot).toContainText('108 BPM');
     const cleanBtn = hotspot.getByRole('button', { name: /Clean Rep/i });
     await cleanBtn.tap();
@@ -104,7 +105,7 @@ test.describe('Today 30-Min Session Runner & Repertoire Progress (Redmi Pad 2 12
 
     // Verify tablet layout & touch targets on weekday view
     await assertNoHorizontalOverflow(page);
-    await assertMinTouchTargets(page, '.hero-actions button, .block-done-toggle, .timer-btn', 44);
+    await assertMinTouchTargets(page, '.hero-actions button, .block-done-toggle, .timer-btn, .sync-bpm-btn', 44);
     await assertMinTouchTargets(page, '[data-testid="today-block-hotspot"] .ladder-actions button', 48);
 
     await page.evaluate(() => window.scrollTo(0, 0));

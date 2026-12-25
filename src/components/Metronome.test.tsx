@@ -121,7 +121,7 @@ interface MockYTPlayer {
   getVideoData: ReturnType<typeof vi.fn>;
 }
 
-describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () => {
+describe('Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI', () => {
   const openRepos: DrummerRepository[] = [];
   const originalAudioContext = Object.getOwnPropertyDescriptor(window, 'AudioContext');
 
@@ -273,7 +273,11 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     });
     expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('250');
 
-    // Toggling subdivision while running must NOT clobber Auto-Ladder's stepped BPM (250)
+    // Toggling subdivision or focusing/blurring BPM input without editing must NOT clobber Auto-Ladder's stepped BPM (250)
+    await user.click(bpmInput);
+    await user.tab();
+    expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('250');
+    expect(bpmInput).toHaveValue(250);
     await user.click(screen.getByRole('button', { name: '1/8' }));
     expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('250');
 
@@ -309,13 +313,16 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     delete (window as unknown as { AudioContext?: unknown }).AudioContext;
     const repo = makeRepo('no-audio');
     const { unmount } = render(<App repository={repo} />);
-    await openMetronomeTab(user);
+    await screen.findByRole('heading', { name: /Holiday/i });
 
-    await user.click(screen.getByRole('button', { name: /Start Metronome/i }));
+    // Start from nav bar on Today tab when AudioContext is unavailable -> dismissible alert
+    await user.click(within(screen.getByTestId('nav-metronome-bar')).getByRole('button', { name: /Start click/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Web Audio API is unavailable/i);
+    await user.click(screen.getByRole('button', { name: /Dismiss metronome error/i }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     unmount();
 
-    // Suspended context whose resume() rejects
+    // Suspended context whose resume() rejects on Metronome tab
     installFakeAudioContext({ state: 'suspended', rejectResume: true });
     render(<App repository={makeRepo('resume-reject')} />);
     await openMetronomeTab(user);
@@ -325,8 +332,8 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     expect(screen.getByRole('button', { name: /Start Metronome/i })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  // @rule F2-R1
-  it('syncs compact metronome in Song Studio & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth', async () => {
+  // @rule F2-R1, F2-R2
+  it('syncs persistent nav-bar metronome in Song Studio (sections + Tempo Ladder) & Feeders and enforces mutual audio hand-off across YouTube, Metronome, and Drum Synth', async () => {
     const user = userEvent.setup();
     installFakeAudioContext();
 
@@ -361,21 +368,33 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
     render(<App repository={repo} />);
     await screen.findByRole('heading', { name: /Holiday/i });
     const nav = screen.getByRole('navigation', { name: 'Primary' });
+    const navMetro = screen.getByTestId('nav-metronome-bar');
+
     await user.click(within(nav).getByRole('button', { name: 'Songs' }));
     await user.click(await screen.findByRole('button', { name: /Open Studio for Holiday/i }));
     await screen.findByTestId('song-studio');
 
-    // Compact metronome auto-syncs to Intro & Tom March workingBpm (118 BPM)
-    const compactBar = screen.getByTestId('compact-metronome-bar');
-    expect(within(compactBar).getByTestId('compact-metronome-bpm')).toHaveTextContent('118 BPM');
+    // No redundant inline compact-metronome-bar exists; nav-bar auto-syncs to Intro & Tom March workingBpm (118 BPM)
+    expect(screen.queryByTestId('compact-metronome-bar')).not.toBeInTheDocument();
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('118 BPM');
 
     // Manual nudge (-5 -> 113) resets when switching to Chorus & Crash-Ride Drive which also has workingBpm 118 (syncKey)
-    await user.click(within(compactBar).getByRole('button', { name: 'Decrease metronome BPM by 5' }));
-    expect(within(compactBar).getByTestId('compact-metronome-bpm')).toHaveTextContent('113 BPM');
+    await user.click(within(navMetro).getByRole('button', { name: 'Decrease tempo by 5 BPM' }));
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('113 BPM');
     await user.click(screen.getByRole('button', { name: /^3 Chorus & Crash-Ride Drive/i }));
-    expect(within(compactBar).getByTestId('compact-metronome-bpm')).toHaveTextContent('118 BPM');
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('118 BPM');
     await user.click(screen.getByRole('button', { name: /^1 Intro & Tom March/i }));
-    expect(within(compactBar).getByTestId('compact-metronome-bpm')).toHaveTextContent('118 BPM');
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('118 BPM');
+
+    // Stepping up Tempo Ladder (5/5 Clean Reps -> +5 BPM: 118 -> 123 BPM) auto-syncs nav-bar BPM
+    const ladderCard = screen.getByTestId('tempo-ladder-card');
+    const cleanBtn = within(ladderCard).getByRole('button', { name: /Clean Rep/i });
+    for (let i = 0; i < 5; i += 1) {
+      await user.click(cleanBtn);
+    }
+    await waitFor(() => {
+      expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('123 BPM');
+    });
 
     // Wait for mock YouTube player to mount and trigger PLAYING (state = 1)
     await waitFor(() => expect(capturedEvents?.onReady).toBeDefined());
@@ -384,19 +403,19 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
       capturedEvents?.onStateChange?.({ data: 1, target: mockPlayer });
     });
 
-    // 1. Starting compact Metronome pauses playing YouTube
-    await user.click(within(compactBar).getByRole('button', { name: /Start Click/i }));
-    expect(within(compactBar).getByRole('button', { name: /Stop Click/i })).toHaveAttribute('aria-pressed', 'true');
+    // 1. Starting nav-bar Metronome pauses playing YouTube
+    await user.click(within(navMetro).getByRole('button', { name: /Start click/i }));
+    expect(within(navMetro).getByRole('button', { name: /Stop click/i })).toHaveAttribute('aria-pressed', 'true');
     expect(mockPlayer.pauseVideo).toHaveBeenCalledTimes(1);
 
     // 2. Starting Drum Synth preview stops running Metronome
     await user.click(screen.getByRole('button', { name: /Play Preview/i }));
     expect(screen.getByRole('button', { name: /Stop Preview/i })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(compactBar).getByRole('button', { name: /Start Click/i })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(navMetro).getByRole('button', { name: /Start click/i })).toHaveAttribute('aria-pressed', 'false');
 
-    // 3. Starting compact Metronome again stops Drum Synth
-    await user.click(within(compactBar).getByRole('button', { name: /Start Click/i }));
-    expect(within(compactBar).getByRole('button', { name: /Stop Click/i })).toHaveAttribute('aria-pressed', 'true');
+    // 3. Starting nav-bar Metronome again stops Drum Synth
+    await user.click(within(navMetro).getByRole('button', { name: /Start click/i }));
+    expect(within(navMetro).getByRole('button', { name: /Stop click/i })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: /Play Preview/i })).toHaveAttribute('aria-pressed', 'false');
 
     // 4. YouTube entering PLAYING state stops running Metronome
@@ -404,18 +423,103 @@ describe('Precision Metronome, Compact Bar & Audio Hand-Off Behavioral UI', () =
       capturedEvents?.onStateChange?.({ data: 1, target: mockPlayer });
     });
     await waitFor(() => {
-      expect(within(compactBar).getByRole('button', { name: /Start Click/i })).toHaveAttribute('aria-pressed', 'false');
+      expect(within(navMetro).getByRole('button', { name: /Start click/i })).toHaveAttribute('aria-pressed', 'false');
     });
 
-    // Switch to Feeders tab -> compact metronome bar syncs to first feeder's defaultBpm (Crash-Ride Drive = 132 BPM)
+    // Switch to Feeders tab -> nav-bar metronome auto-syncs to first feeder's defaultBpm (Crash-Ride Drive = 132 BPM)
     await user.click(within(nav).getByRole('button', { name: 'Feeders' }));
     await screen.findByTestId('feeders-view');
-    const feederMetro = screen.getByTestId('compact-metronome-bar');
-    expect(within(feederMetro).getByTestId('compact-metronome-bpm')).toHaveTextContent('132 BPM');
+    expect(screen.queryByTestId('compact-metronome-bar')).not.toBeInTheDocument();
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('132 BPM');
 
     // Select another feeder -> BPM auto-syncs to Single-Pedal Kick Doubles (104 BPM)
     await user.click(screen.getByRole('button', { name: /Single-Pedal Kick Doubles/i }));
-    expect(within(feederMetro).getByTestId('compact-metronome-bpm')).toHaveTextContent('104 BPM');
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('104 BPM');
+  });
+
+  // @rule F2-R2
+  it('persists shared metronome settings & live playback across tab switches and supports nav-bar nudges, Gap toggle, and muted-bar pulse', async () => {
+    const user = userEvent.setup();
+    const { createdOscillators, contexts } = installFakeAudioContext();
+    const repo = makeRepo('shared-across-tabs');
+    render(<App repository={repo} />);
+
+    await openMetronomeTab(user);
+    const nav = screen.getByRole('navigation', { name: 'Primary' });
+    const navMetro = screen.getByTestId('nav-metronome-bar');
+    const accentsCard = screen.getByTestId('metronome-accent-pattern');
+
+    // Configure 1/8 subdivision, mute Beat 1, accent Beat 1 (&), enable Gap Click (1 ON / 1 MUTE) at 240 BPM
+    await user.click(screen.getByRole('button', { name: '1/8' }));
+    await user.click(within(accentsCard).getByRole('button', { name: 'Beat 1 (1): accent' }));
+    await user.click(within(accentsCard).getByRole('button', { name: 'Beat 1 (&): normal' }));
+    await user.click(screen.getByRole('button', { name: /Gap Click Off/i }));
+    const barsOnInput = screen.getByRole('spinbutton', { name: 'Gap Click bars on' });
+    await user.clear(barsOnInput);
+    await user.type(barsOnInput, '1{Enter}');
+    const bpmInput = screen.getByRole('spinbutton', { name: 'Metronome BPM' });
+    await user.clear(bpmInput);
+    await user.type(bpmInput, '240{Enter}');
+
+    // Nav bar immediately reflects 240 BPM and Gap On
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('240 BPM');
+    expect(within(navMetro).getByRole('button', { name: /Gap mode on/i })).toHaveAttribute('aria-pressed', 'true');
+
+    // Switch to Today tab -> settings persist without resetting!
+    await user.click(within(nav).getByRole('button', { name: 'Today' }));
+    await screen.findByTestId('today-view');
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('240 BPM');
+    expect(within(navMetro).getByRole('button', { name: /Gap mode on/i })).toHaveAttribute('aria-pressed', 'true');
+
+    // Test nav-bar -5, -1, +1, +5 nudges live (240 -> 235 -> 234 -> 235 -> 240)
+    await user.click(within(navMetro).getByRole('button', { name: 'Decrease tempo by 5 BPM' }));
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('235 BPM');
+    await user.click(within(navMetro).getByRole('button', { name: 'Decrease tempo by 1 BPM' }));
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('234 BPM');
+    await user.click(within(navMetro).getByRole('button', { name: 'Increase tempo by 1 BPM' }));
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('235 BPM');
+    await user.click(within(navMetro).getByRole('button', { name: 'Increase tempo by 5 BPM' }));
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('240 BPM');
+
+    // Start from nav bar on Today -> Beat 1 is muted (0 oscillators at t=0), Beat 1 (&) accent fires 1200 Hz
+    await user.click(within(navMetro).getByRole('button', { name: /Start click/i }));
+    expect(within(navMetro).getByRole('button', { name: /Stop click/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(createdOscillators.length).toBe(0);
+
+    act(() => {
+      contexts[0].currentTime = 0.12;
+    });
+    await waitFor(() => expect(createdOscillators.length).toBeGreaterThanOrEqual(1));
+    expect(createdOscillators[0].frequency.setValueAtTime).toHaveBeenCalledWith(1200, expect.any(Number));
+
+    // Switching tabs keeps the metronome running and preserves all settings
+    await user.click(within(nav).getByRole('button', { name: 'Songs' }));
+    await screen.findByRole('heading', { name: 'Repertoire Shelf' });
+    expect(within(navMetro).getByRole('button', { name: /Stop click/i })).toHaveAttribute('aria-pressed', 'true');
+
+    // Advance into Bar 2 (muted Gap bar at 240 BPM = 1.0s/bar) -> nav-bar beat pulse signals muted bar
+    for (const t of [0.35, 0.65, 0.95, 1.15]) {
+      await act(async () => {
+        contexts[0].currentTime = t;
+        await new Promise((r) => setTimeout(r, 35));
+      });
+    }
+    await waitFor(() => {
+      expect(within(navMetro).getByTestId('nav-metronome-pulse')).toHaveAttribute('data-muted-bar', 'true');
+    });
+
+    // Toggle Gap off from nav bar -> immediately clears muted-bar state without waiting for next bar
+    await user.click(within(navMetro).getByRole('button', { name: /Gap mode on/i }));
+    expect(within(navMetro).getByTestId('nav-metronome-pulse')).toHaveAttribute('data-muted-bar', 'false');
+    await user.click(within(nav).getByRole('button', { name: 'Metronome' }));
+    await screen.findByTestId('metronome-view');
+    expect(screen.getByRole('button', { name: /Stop Metronome/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '1/8' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /Gap Click Off/i })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Beat 1 (&): accent' })).toBeInTheDocument();
+
+    await user.click(within(navMetro).getByRole('button', { name: /Stop click/i }));
+    expect(screen.getByRole('button', { name: /Start Metronome/i })).toHaveAttribute('aria-pressed', 'false');
   });
 
   // @rule F2-R2

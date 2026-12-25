@@ -44,7 +44,7 @@
       "screen": "metronome",
       "summary": "Single-active audio mutex ensuring YouTube, Web Audio Metronome, and Drum Synth cleanly silence each other on tablets.",
       "userNeed": "When practicing on a tablet with YouTube play-alongs, a precision click, and drum notation audio previews in the same workspace, overlapping audio streams ruin focus and create jarring noise between takes.",
-      "implementationOverview": "A shared playback coordinator enforces a single active audio source across YouTube, the Web Audio lookahead metronome, and the drum synth—starting any source immediately silences the previous one. The metronome schedules clicks on a 25ms Web Audio lookahead clock supporting subdivisions, Tap Tempo, Gap Click muted bars (keeping visual flashers active), and Auto-Ladder BPM stepping, with instant master-gain silencing on stop.",
+      "implementationOverview": "A shared playback coordinator enforces a single active audio source across YouTube, the Web Audio lookahead metronome, and the drum synth—starting any source immediately silences the previous one. A single shared metronome controller (useSharedMetronome in App.tsx) powers both the always-visible sticky navigation bar tool (Start/Stop, -5/-1/+1/+5 BPM, Gap toggle, 4-dot beat pulse) and the full Metronome tab (subdivisions, per-step accents, Tap Tempo, Auto-Ladder, Gap Click bar counts), persisting settings and live playback seamlessly across tab switches while auto-syncing BPM in Song Studio & Feeders and offering 1-tap Sync BPM buttons on Today.",
       "rules": [
         {
           "id": "F2-R1",
@@ -53,8 +53,8 @@
         },
         {
           "id": "F2-R2",
-          "rule": "Lookahead metronome plays subdivisions, configurable per-beat and per-subdivision accents (Normal / Accent / Mute + Beat 1 & 2&4 presets), Tap Tempo, Auto-Ladder BPM steps, and Gap Click muted bars with live visual beat flasher.",
-          "guard": "Tap Tempo clamps 30-300 BPM and resets after >2.5s idle; Auto-Ladder respects maxBpm/300 cap; subdivision switches preserve main-beat accents; muted steps silence audio without stopping visual ticks; missing or rejected AudioContext shows an alert."
+          "rule": "Persistent sticky nav-bar metronome and Metronome tab share one live lookahead engine supporting subdivisions, configurable per-beat/subdivision accents (Normal / Accent / Mute + Beat 1 & 2&4 presets), Tap Tempo, Auto-Ladder BPM steps, Gap Click muted bars with sky-blue beat pulse, auto BPM sync in Song Studio & Feeders, and 1-tap Sync BPM on Today.",
+          "guard": "Tab switches never stop or reset shared metronome settings; syncContextBpm preserves manual nudges until section/feeder/BPM changes; Tap Tempo clamps 30-300 BPM and resets after >2.5s idle; Auto-Ladder respects maxBpm/300 cap; subdivision switches preserve main-beat accents; missing or rejected AudioContext surfaces a dismissible alert."
         }
       ],
       "modules": [
@@ -62,11 +62,12 @@
         "src/audio/metronomeEngine.ts",
         "src/audio/drumSynth.ts",
         "src/domain/metronome.ts",
+        "src/hooks/useSharedMetronome.ts",
+        "src/components/NavMetronomeBar.tsx",
         "src/components/MetronomeView.tsx",
-        "src/components/CompactMetronomeBar.tsx",
         "src/components/YouTubePlayer.tsx"
       ],
-      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant YT as YouTubePlayer\n    participant Coord as playbackCoordinator.ts\n    participant Bar as CompactMetronomeBar\n    participant Engine as metronomeEngine.ts\n    participant WebAudio as Web Audio API\n\n    User->>YT: Starts A-B loop playback\n    YT->>Coord: claimAudioSource(\"youtube\", pauseYouTube)\n    User->>Bar: Taps Start Metronome\n    Bar->>Engine: start(config, callbacks)\n    Engine->>WebAudio: Ensure AudioContext & resume()\n    alt AudioContext unavailable or resume() rejects\n        Engine-->>Bar: onError -> visible alert\n    else AudioContext running\n        Engine->>Coord: claimAudioSource(\"metronome\", stopMetronome)\n        Coord->>YT: Invokes pauseYouTube()\n        Engine->>WebAudio: Create master sessionGain -> destination\n        loop Every 25ms lookahead (100ms ahead)\n            Engine->>WebAudio: Schedule clicks (muted on Gap Click mute bars)\n            Engine-->>Bar: Schedule visual beat flasher\n        end\n    end\n    User->>Bar: Taps Stop\n    Engine->>WebAudio: Cancel scheduled gain, set gain=0, disconnect\n    Engine->>Coord: releaseAudioSource(\"metronome\")"
+      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant YT as YouTubePlayer\n    participant Coord as playbackCoordinator.ts\n    participant Nav as NavMetronomeBar / MetronomeView\n    participant Hook as useSharedMetronome.ts\n    participant Engine as metronomeEngine.ts\n    participant WebAudio as Web Audio API\n\n    User->>YT: Starts A-B loop playback\n    YT->>Coord: claimAudioSource(\"youtube\", pauseYouTube)\n    User->>Nav: Taps Start Click in sticky nav bar\n    Nav->>Hook: togglePlay()\n    Hook->>Engine: start(sharedConfig, callbacks)\n    Engine->>WebAudio: Ensure AudioContext & resume()\n    alt AudioContext unavailable or resume() rejects\n        Engine-->>Hook: onError -> dismissible App alert\n    else AudioContext running\n        Engine->>Coord: claimAudioSource(\"metronome\", stopMetronome)\n        Coord->>YT: Invokes pauseYouTube()\n        Engine->>WebAudio: Create master sessionGain -> destination\n        loop Every 25ms lookahead (100ms ahead)\n            Engine->>WebAudio: Schedule clicks (muted on Gap Click mute bars)\n            Engine-->>Nav: Update 4-dot nav pulse & MetronomeView pads\n        end\n    end\n    User->>Nav: Taps Stop\n    Engine->>WebAudio: Cancel scheduled gain, set gain=0, disconnect\n    Engine->>Coord: releaseAudioSource(\"metronome\")"
     },
     {
       "id": "F3-today-runner",
@@ -74,11 +75,11 @@
       "screen": "today",
       "summary": "Derives matched warm-up feeders, SM-2 review queue, priority hotspots, and session logs from StoreSnapshot + local calendar date.",
       "userNeed": "With only 30 minutes on a weekday, deciding what to warm up on, what to review, and which song section to drill wastes valuable kit time—and quiet days need a frictionless switch to practice pad work.",
-      "implementationOverview": "Opening Today builds a flexible 4-block plan for the single Active song: tag-matched warm-up feeders with inline staff and metronome, up to 2 due SM-2 reviews, priority hotspots sorted by lowest progress with inline Clean/Miss controls, and play-along links. Users can run optional block timers with a soft chime, toggle Pad-Only Day to adapt blocks for quiet practice, and log Kit/Pad minutes to update practice streaks and the 12-month Repertoire Shelf.",
+      "implementationOverview": "Opening Today builds a flexible 4-block plan for the single Active song: tag-matched warm-up feeders with inline staff and 1-tap Sync BPM to the persistent nav-bar metronome, up to 2 due SM-2 reviews, priority hotspots sorted by lowest progress with inline Clean/Miss controls and 1-tap Sync BPM, and play-along links. Users can run optional block timers with a soft chime, toggle Pad-Only Day to adapt blocks for quiet practice, and log Kit/Pad minutes to update practice streaks and the 12-month Repertoire Shelf.",
       "rules": [
         {
           "id": "F3-R1",
-          "rule": "Today displays a single-column top-to-bottom 4-block weekday plan wired to the single Active song with wider multi-measure read-only staves (Block 1 Warm-Up & Block 3 Hotspot), Block 3 compact metronome, <=2 SM-2 reviews, and auto-collapsing completed blocks.",
+          "rule": "Today displays a single-column top-to-bottom 4-block weekday plan wired to the single Active song with wider multi-measure read-only staves (Block 1 Warm-Up & Block 3 Hotspot), 1-tap Sync BPM buttons targeting the sticky nav-bar metronome, <=2 SM-2 reviews, and auto-collapsing completed blocks.",
           "guard": "Empty state prompts to activate a song when none is Active; falls back to all feeders pad-first when zero hotspot tags match; responsive displayBars always stay in musical phrase multiples (1->2->4, 2->2->4) while interactive editors remain 1:1."
         },
         {

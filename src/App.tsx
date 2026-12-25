@@ -1,3 +1,4 @@
+/** Root application shell managing navigation, sticky nav-bar metronome, IndexedDB hydration, Wake Lock, and cross-tab views. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarCheck2,
@@ -29,9 +30,11 @@ import {
   type SongPatch,
   type StoreSnapshot,
 } from './storage/db';
+import { useSharedMetronome } from './hooks/useSharedMetronome';
 import { useWakeLock } from './hooks/useWakeLock';
 import { FeedersView } from './components/FeedersView';
 import { MetronomeView } from './components/MetronomeView';
+import { NavMetronomeBar } from './components/NavMetronomeBar';
 import { SettingsModal } from './components/SettingsModal';
 import { SongsView } from './components/SongsView';
 import { TodayView } from './components/TodayView';
@@ -122,6 +125,8 @@ export function App({ repository = drummerRepository }: AppProps) {
     () => snapshot.songs.find((song) => song.status === 'active') ?? null,
     [snapshot.songs],
   );
+
+  const metronome = useSharedMetronome(loading ? undefined : (activeSong?.bpm ?? 120));
 
   const dueReviewItems = useMemo(
     () => getDueReviewItems(snapshot.songs, snapshot.sections, todayKey),
@@ -323,25 +328,42 @@ export function App({ repository = drummerRepository }: AppProps) {
       </header>
 
       <nav className="tab-nav" aria-label="Primary">
-        {NAV_TABS.map(({ id, label, icon: Icon }) => {
-          const selected = activeTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-current={selected ? 'page' : undefined}
-              className={`tab-button ${selected ? 'is-selected' : ''}`}
-              onClick={() => {
-                if (id === 'songs') setSelectedSongId(null);
-                setActiveTab(id);
-              }}
-            >
-              <Icon size={18} aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          );
-        })}
+        <div className="tab-nav-tabs">
+          {NAV_TABS.map(({ id, label, icon: Icon }) => {
+            const selected = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-current={selected ? 'page' : undefined}
+                className={`tab-button ${selected ? 'is-selected' : ''}`}
+                onClick={() => {
+                  if (id === 'songs') setSelectedSongId(null);
+                  setActiveTab(id);
+                }}
+              >
+                <Icon size={18} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <NavMetronomeBar metronome={metronome} />
       </nav>
+
+      {metronome.audioError && (
+        <div className="wake-error-banner" role="alert">
+          <span>Metronome audio error: {metronome.audioError}</span>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Dismiss metronome error"
+            onClick={metronome.clearAudioError}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {wakeLock.error && (
         <div className="wake-error-banner" role="alert">
@@ -394,6 +416,7 @@ export function App({ repository = drummerRepository }: AppProps) {
             onRateDueReview={handleRateDueReview}
             onSavePracticeLog={handleSavePracticeLog}
             onDeletePracticeLog={handleDeletePracticeLog}
+            onSyncMetronomeBpm={metronome.syncContextBpm}
           />
         ) : activeTab === 'songs' ? (
           <SongsView
@@ -412,6 +435,7 @@ export function App({ repository = drummerRepository }: AppProps) {
             onPutSections={handlePutSections}
             onReplaceSongSections={handleReplaceSongSections}
             onDeleteSection={handleDeleteSection}
+            onSyncMetronomeBpm={metronome.syncContextBpm}
           />
         ) : activeTab === 'feeders' ? (
           <FeedersView
@@ -421,9 +445,10 @@ export function App({ repository = drummerRepository }: AppProps) {
             onSaveFeeder={handleSaveFeeder}
             onPatchFeeder={handlePatchFeeder}
             onDeleteFeeder={handleDeleteFeeder}
+            onSyncMetronomeBpm={metronome.syncContextBpm}
           />
         ) : (
-          <MetronomeView initialBpm={activeSong?.bpm ?? 120} />
+          <MetronomeView metronome={metronome} />
         )}
       </main>
 

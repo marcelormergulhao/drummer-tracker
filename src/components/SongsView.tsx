@@ -33,6 +33,7 @@ interface SongsViewProps {
   onPutSections: (sections: Section[]) => Promise<boolean>;
   onReplaceSongSections: (songId: string, sections: Section[]) => Promise<boolean>;
   onDeleteSection: (sectionId: string) => Promise<boolean>;
+  onSyncMetronomeBpm?: (bpm: number, syncKey?: string) => void;
 }
 
 export function SongsView({
@@ -51,6 +52,7 @@ export function SongsView({
   onPutSections,
   onReplaceSongSections,
   onDeleteSection,
+  onSyncMetronomeBpm,
 }: SongsViewProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [editingSong, setEditingSong] = useState<Song | null>(null);
@@ -166,6 +168,7 @@ export function SongsView({
           onPutSections={onPutSections}
           onReplaceSongSections={(next) => onReplaceSongSections(selectedSong.id, next)}
           onDeleteSection={onDeleteSection}
+          onSyncMetronomeBpm={onSyncMetronomeBpm}
         />
       ) : (
         <div className="songs-layout">

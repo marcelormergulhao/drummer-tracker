@@ -35,24 +35,27 @@ describe('Today Session Runner & Repertoire Progress Behavioral UI', () => {
     render(<App repository={repo} />);
     await screen.findByRole('heading', { name: /Holiday/i });
 
-    // Block 1: Song-Linked Warm-Up picks a matched feeder + inline SVG staff + synced metronome, and Next Match cycles
+    // Block 1: Song-Linked Warm-Up picks a matched feeder + inline SVG staff + 1-tap Sync BPM (no duplicate inline metronome)
+    const navMetro = screen.getByTestId('nav-metronome-bar');
+    expect(screen.queryByTestId('compact-metronome-bar')).not.toBeInTheDocument();
     const warmupBlock = screen.getByTestId('today-block-warmup');
     const initialFeederName = within(warmupBlock).getByTestId('warmup-selected-name').textContent ?? '';
     expect(initialFeederName.length).toBeGreaterThan(0);
     expect(within(warmupBlock).getByTestId('drum-staff-svg')).toBeInTheDocument();
-    expect(within(warmupBlock).getByTestId('compact-metronome-bpm')).toHaveTextContent(/\d+ BPM/);
+    expect(within(warmupBlock).getByRole('button', { name: /Sync \d+ BPM/i })).toBeInTheDocument();
 
     await user.click(within(warmupBlock).getByRole('button', { name: /Next matched warm-up/i }));
     expect(within(warmupBlock).getByTestId('warmup-selected-name').textContent).not.toBe(
       initialFeederName,
     );
 
-    // Switch warm-up feeder via picker -> updates staff & synced metronome BPM
+    // Switch warm-up feeder via picker & tap Sync 132 BPM -> snaps nav-bar metronome to 132 BPM
     await user.selectOptions(
       within(warmupBlock).getByLabelText('Select warm-up feeder'),
       'feeder-crash-ride-drive',
     );
-    expect(within(warmupBlock).getByTestId('compact-metronome-bpm')).toHaveTextContent('132 BPM');
+    await user.click(within(warmupBlock).getByRole('button', { name: /Sync 132 BPM/i }));
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('132 BPM');
 
     // Mark Block 1 done -> auto-collapses body with 1-tap Show peek & uncheck re-expand
     await user.click(within(warmupBlock).getByLabelText(/Mark Warm-Up done/i));
@@ -71,10 +74,11 @@ describe('Today Session Runner & Repertoire Progress Behavioral UI', () => {
     );
     await user.click(within(reviewBlock).getByLabelText(/Mark Spaced Review done/i));
 
-    // Block 3: Hotspot Tempo Ladder selects lowest-progress priority Hotspot (Bridge 108/148) with inline staff & compact metronome
+    // Block 3: Hotspot Tempo Ladder selects lowest-progress priority Hotspot (Bridge 108/148) with inline staff & 1-tap Sync 108 BPM
     const hotspotBlock = screen.getByTestId('today-block-hotspot');
     expect(within(hotspotBlock).getByTestId('drum-staff-svg')).toBeInTheDocument();
-    expect(within(hotspotBlock).getByTestId('compact-metronome-bpm')).toHaveTextContent('108 BPM');
+    await user.click(within(hotspotBlock).getByRole('button', { name: /Sync 108 BPM/i }));
+    expect(within(navMetro).getByTestId('nav-metronome-bpm')).toHaveTextContent('108 BPM');
     expect(within(hotspotBlock).getByText('108 BPM', { selector: 'strong' })).toBeInTheDocument();
     expect(within(hotspotBlock).getByText('0 / 5')).toBeInTheDocument();
 

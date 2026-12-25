@@ -465,12 +465,12 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
     expect(player.playVideo).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('button', { name: /A–B Loop/i })).toHaveAttribute('aria-pressed', 'true');
 
-    // Starting Compact Metronome claims audio -> pauses YouTube and clears A–B Loop so switching sections won't seek paused iframe
-    const compactBar = screen.getByTestId('compact-metronome-bar');
-    await user.click(within(compactBar).getByRole('button', { name: /Start Click/i }));
+    // Starting persistent nav-bar Metronome claims audio -> pauses YouTube and clears A–B Loop so switching sections won't seek paused iframe
+    const navMetro = screen.getByTestId('nav-metronome-bar');
+    await user.click(within(navMetro).getByRole('button', { name: /Start click/i }));
     expect(player.pauseVideo).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: /A–B Loop/i })).toHaveAttribute('aria-pressed', 'false');
-    await user.click(within(compactBar).getByRole('button', { name: /Stop Click/i }));
+    await user.click(within(navMetro).getByRole('button', { name: /Stop click/i }));
 
     // Switch to Verse (startSec=24, no endSec) -> Listen seeks & plays without activating A-B loop
     player.seekTo.mockClear();

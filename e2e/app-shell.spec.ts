@@ -57,6 +57,7 @@ test.describe('Drummer Tracker App Shell (Redmi Pad 2 1280x800)', () => {
 
     const nav = page.getByRole('navigation', { name: 'Primary' });
     await expect(nav.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('nav-metronome-bar')).toBeVisible();
 
     // Touch targets & layout check on Today
     await assertNoHorizontalOverflow(page);

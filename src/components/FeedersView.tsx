@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+/** Technique Feeders library with surface/tag/search filters, live drum notation studio, and automatic nav-bar metronome BPM sync. */
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Music2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import type { DrumPattern, Feeder, FeederSurface, Section } from '../domain/types';
 import type { FeederPatch } from '../storage/db';
 import { collectTechniqueTags } from '../domain/songStudio';
 import { createEmptyPattern } from '../domain/drumNotation';
 import { useDialog } from '../hooks/useDialog';
-import { CompactMetronomeBar } from './CompactMetronomeBar';
 import { DrumNotationEditor } from './DrumNotationEditor';
 import { FeederFormModal, type FeederFormValues } from './FeederFormModal';
 
@@ -16,6 +16,7 @@ interface FeedersViewProps {
   onSaveFeeder: (feeder: Feeder) => Promise<boolean>;
   onPatchFeeder: (feederId: string, patch: FeederPatch) => Promise<boolean>;
   onDeleteFeeder: (feederId: string) => Promise<boolean>;
+  onSyncMetronomeBpm?: (bpm: number, syncKey?: string) => void;
 }
 
 type SurfaceFilter = 'all' | FeederSurface;
@@ -27,6 +28,7 @@ export function FeedersView({
   onSaveFeeder,
   onPatchFeeder,
   onDeleteFeeder,
+  onSyncMetronomeBpm,
 }: FeedersViewProps) {
   const [surfaceFilter, setSurfaceFilter] = useState<SurfaceFilter>('all');
   const [tagFilter, setTagFilter] = useState<string>('all');
@@ -88,6 +90,15 @@ export function FeedersView({
     () => filteredFeeders.find((f) => f.id === selectedFeederId) ?? null,
     [filteredFeeders, selectedFeederId],
   );
+
+  // Auto-sync shared nav-bar metronome BPM whenever selected feeder or its defaultBpm changes
+  const syncScopeId = useId();
+  const syncedFeederId = selectedFeeder?.id;
+  const syncedFeederBpm = selectedFeeder?.defaultBpm;
+  useEffect(() => {
+    if (!syncedFeederId || syncedFeederBpm === undefined) return;
+    onSyncMetronomeBpm?.(syncedFeederBpm, `${syncScopeId}:${syncedFeederId}`);
+  }, [onSyncMetronomeBpm, syncedFeederId, syncedFeederBpm, syncScopeId]);
 
   const [draftName, setDraftName] = useState('');
 
@@ -369,8 +380,6 @@ export function FeedersView({
               )}
 
               {selectedFeeder.notes && <p className="muted-text">{selectedFeeder.notes}</p>}
-
-              <CompactMetronomeBar syncedBpm={selectedFeeder.defaultBpm} syncKey={selectedFeeder.id} />
 
               {selectedFeeder.pattern ? (
                 <DrumNotationEditor
