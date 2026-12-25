@@ -1,6 +1,6 @@
 /** Pure Guitar Pro / MusicXML drum-track analyzer: sections, 4/4 grooves, technique tags, hotspots, and YouTube offset math. */
 import type { DrumHit, DrumPattern, DrumSubdivision, DrumVoice, Section } from './types';
-import { DRUM_VOICES, getStepsPerBar } from './drumNotation';
+import { DRUM_VOICES, clampRepeatCount, getStepsPerBar } from './drumNotation';
 import { BUILT_IN_TECHNIQUE_TAGS, makeSectionRecord } from './songStudio';
 
 export const SUPPORTED_TAB_EXTENSIONS = [
@@ -62,6 +62,7 @@ export interface ImportedSectionCandidate {
   hotspotReasons: string[];
   tags: string[];
   pattern?: DrumPattern;
+  repeatCount: number;
   meterNote?: string;
   included: boolean;
 }
@@ -724,6 +725,10 @@ export function analyzeTabTrack(score: ParsedTabScore, trackIndex: number): TabI
       meterNote,
     );
 
+    const sectionBarSpan = seg.bars.length;
+    const patternBars = pattern?.bars ?? 1;
+    const repeatCount = clampRepeatCount(Math.max(1, Math.round(sectionBarSpan / patternBars)));
+
     return {
       id: `imp-${idx + 1}`,
       name: seg.name,
@@ -737,6 +742,7 @@ export function analyzeTabTrack(score: ParsedTabScore, trackIndex: number): TabI
       hotspotReasons: tech.reasons,
       tags: tech.tags,
       pattern,
+      repeatCount,
       meterNote,
       included: true,
     };
@@ -811,10 +817,12 @@ export function buildSectionsFromTabDrafts(params: {
 
       const barLabel = `Bars ${draft.barStart}–${draft.barEnd}`;
       const note = draft.meterNote ? `${draft.meterNote} (${barLabel})` : barLabel;
+      const repeatCount = clampRepeatCount(draft.repeatCount);
 
       return {
         ...base,
         note,
+        repeatCount,
         ...(draft.pattern ? { pattern: draft.pattern } : {}),
       };
     });

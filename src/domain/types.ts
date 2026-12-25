@@ -78,6 +78,7 @@ export interface Section {
   note?: string;
   link?: string;
   pattern?: DrumPattern;
+  repeatCount?: number;
   screenshots: ScreenshotAttachment[];
   sm2?: Sm2State;
   updatedAt: string;

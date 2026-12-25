@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+/** Split-pane Song Studio workspace combining the Full-Song Drum Chart, YouTube A-B loop deck, Tempo Ladder, notation editor, and sections manager. */
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
   ArrowDown,
   ArrowLeft,
@@ -27,7 +28,12 @@ import {
   sanitizeHttpUrl,
   type GenrePreset,
 } from '../domain/songStudio';
-import { createEmptyPattern } from '../domain/drumNotation';
+import {
+  MAX_REPEAT_COUNT,
+  MIN_REPEAT_COUNT,
+  clampRepeatCount,
+  createEmptyPattern,
+} from '../domain/drumNotation';
 import { computeSongMastery, ensureHotspotSm2 } from '../domain/practiceEngine';
 import { useDialog } from '../hooks/useDialog';
 import type { TabImportMode } from '../domain/tabImport';
@@ -35,6 +41,7 @@ import { CompactMetronomeBar } from './CompactMetronomeBar';
 import { DrumNotationEditor } from './DrumNotationEditor';
 import { MasteryGatesPanel } from './MasteryGatesPanel';
 import { SectionScreenshots } from './SectionScreenshots';
+import { SongDrumChart } from './SongDrumChart';
 import { TabImportModal } from './TabImportModal';
 import { TempoLadderCard } from './TempoLadderCard';
 import { YouTubePlayer } from './YouTubePlayer';
@@ -113,8 +120,15 @@ export function SongStudio({
   const [draftEnd, setDraftEnd] = useState(() =>
     selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '',
   );
+  const [draftRepeats, setDraftRepeats] = useState(() =>
+    String(clampRepeatCount(selectedSection?.repeatCount ?? MIN_REPEAT_COUNT)),
+  );
   const [draftNote, setDraftNote] = useState(() => selectedSection?.note ?? '');
   const [draftLink, setDraftLink] = useState(() => selectedSection?.link ?? '');
+  const notationSectionRef = useRef<HTMLDivElement | null>(null);
+  const repeatsInputRef = useRef<HTMLInputElement | null>(null);
+  const selectedSectionIdRef = useRef<string | null>(selectedSection?.id ?? null);
+  selectedSectionIdRef.current = selectedSection?.id ?? null;
 
   // Sync all text/number drafts only when switching the selected section
   useEffect(() => {
@@ -123,6 +137,7 @@ export function SongStudio({
     setDraftEnd(selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '');
     setDraftNote(selectedSection?.note ?? '');
     setDraftLink(selectedSection?.link ?? '');
+    setAutoOpenGridSectionId((prev) => (prev && prev !== selectedSection?.id ? null : prev));
     // Intentionally keyed only on selectedSection?.id so live timing updates never wipe unsaved text drafts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSection?.id]);
@@ -132,6 +147,20 @@ export function SongStudio({
     setDraftStart(selectedSection?.startSec !== undefined ? String(selectedSection.startSec) : '');
     setDraftEnd(selectedSection?.endSec !== undefined ? String(selectedSection.endSec) : '');
   }, [selectedSection?.startSec, selectedSection?.endSec]);
+
+  // Sync repeats draft on section switch, or on external updates when input isn't actively focused
+  const prevRepeatsSectionIdRef = useRef<string | null>(selectedSection?.id ?? null);
+  useEffect(() => {
+    const switchedSection = prevRepeatsSectionIdRef.current !== (selectedSection?.id ?? null);
+    prevRepeatsSectionIdRef.current = selectedSection?.id ?? null;
+    const isFocused =
+      typeof document !== 'undefined' &&
+      repeatsInputRef.current !== null &&
+      document.activeElement === repeatsInputRef.current;
+    if (switchedSection || !isFocused) {
+      setDraftRepeats(String(clampRepeatCount(selectedSection?.repeatCount ?? MIN_REPEAT_COUNT)));
+    }
+  }, [selectedSection?.id, selectedSection?.repeatCount]);
 
   function commitSectionPatch(patch: SectionPatch): Promise<boolean> {
     if (!selectedSection) return Promise.resolve(false);
@@ -171,6 +200,49 @@ export function SongStudio({
     const parsed = parseOptionalSeconds(draftEnd);
     if (parsed !== selectedSection.endSec) {
       commitSectionPatch({ endSec: parsed });
+    }
+  }
+
+  async function commitRepeats(raw: string) {
+    if (!selectedSection) return;
+    const targetId = selectedSection.id;
+    const trimmed = raw.trim();
+    const fallback = clampRepeatCount(selectedSection.repeatCount ?? MIN_REPEAT_COUNT);
+    const parsed = trimmed === '' ? NaN : Number(trimmed);
+    if (!Number.isFinite(parsed)) {
+      setDraftRepeats(String(fallback));
+      return;
+    }
+    const clamped = clampRepeatCount(parsed);
+    setDraftRepeats(String(clamped));
+    if (clamped !== fallback) {
+      const ok = await commitSectionPatch({ repeatCount: clamped });
+      if (!ok && selectedSectionIdRef.current === targetId) {
+        setDraftRepeats(String(fallback));
+      }
+    }
+  }
+
+  function handleRepeatsKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      void commitRepeats(draftRepeats);
+    }
+  }
+
+  function handleRequestAddPattern(sectionId: string) {
+    const target = orderedSections.find((s) => s.id === sectionId);
+    if (!target) return;
+    setSelectedSectionId(sectionId);
+    if (!target.pattern) {
+      setAutoOpenGridSectionId(sectionId);
+      void onPatchSection(sectionId, (cur) =>
+        cur.pattern ? cur : { ...cur, pattern: createEmptyPattern(1, '16th') },
+      );
+    }
+    const el = notationSectionRef.current;
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
 
@@ -343,6 +415,16 @@ export function SongStudio({
 
   return (
     <div className="studio-layout" data-testid="song-studio">
+      {/* Full-Width Concatenated Song Drum Chart */}
+      <SongDrumChart
+        songTitle={song.title}
+        songBpm={song.bpm}
+        sections={orderedSections}
+        selectedSectionId={selectedSection?.id ?? null}
+        onSelectSection={setSelectedSectionId}
+        onRequestAddPattern={handleRequestAddPattern}
+      />
+
       {/* Left Pane: YouTube Player + Tempo Ladder + Selected Section Reference */}
       <div className="studio-left">
         <YouTubePlayer
@@ -420,6 +502,22 @@ export function SongStudio({
                     onChange={(e) => setDraftEnd(e.target.value)}
                     onBlur={handleEndBlur}
                     placeholder="30"
+                  />
+                </label>
+
+                <label className="form-field">
+                  <span>Repeats (×)</span>
+                  <input
+                    ref={repeatsInputRef}
+                    type="number"
+                    min={MIN_REPEAT_COUNT}
+                    max={MAX_REPEAT_COUNT}
+                    className="text-input"
+                    value={draftRepeats}
+                    onChange={(e) => setDraftRepeats(e.target.value)}
+                    onBlur={() => void commitRepeats(draftRepeats)}
+                    onKeyDown={handleRepeatsKeyDown}
+                    placeholder="1"
                   />
                 </label>
 
@@ -514,7 +612,7 @@ export function SongStudio({
                 </div>
               </div>
 
-              <div className="reference-notation-section">
+              <div className="reference-notation-section" ref={notationSectionRef}>
                 <div className="reference-subsection-header">
                   <Music2 size={16} aria-hidden="true" className="notation-placeholder-icon" />
                   <strong>Built-in Drum Notation</strong>
@@ -526,6 +624,7 @@ export function SongStudio({
                     pattern={selectedSection.pattern}
                     bpm={selectedSection.workingBpm || song.bpm}
                     title={selectedSection.name}
+                    repeatCount={selectedSection.repeatCount}
                     defaultGridOpen={autoOpenGridSectionId === selectedSection.id}
                     onChange={(updater) =>
                       commitSectionPatch((cur) => ({

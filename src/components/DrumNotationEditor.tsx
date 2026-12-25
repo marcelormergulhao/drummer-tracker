@@ -26,6 +26,7 @@ interface DrumNotationEditorProps {
   pattern: DrumPattern;
   bpm: number;
   title: string;
+  repeatCount?: number;
   defaultGridOpen?: boolean;
   onChange: (updater: (current: DrumPattern) => DrumPattern) => Promise<boolean> | void;
 }
@@ -53,6 +54,7 @@ export function DrumNotationEditor({
   pattern,
   bpm,
   title,
+  repeatCount,
   defaultGridOpen = false,
   onChange,
 }: DrumNotationEditorProps) {
@@ -337,7 +339,12 @@ export function DrumNotationEditor({
         </div>
       )}
 
-      <DrumStaffSvg pattern={localPattern} activeStep={activeStep} title={`${title} drum staff`} />
+      <DrumStaffSvg
+        pattern={localPattern}
+        activeStep={activeStep}
+        repeatCount={repeatCount}
+        title={`${title} drum staff`}
+      />
 
       {gridOpen && (
         <div className="drum-grid-panel" data-testid="drum-grid-panel">

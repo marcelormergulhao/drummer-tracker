@@ -99,11 +99,11 @@
     },
     {
       "id": "F4-song-intake",
-      "title": "Song Intake, Single-Active Invariant & Chapter Import",
+      "title": "Song Intake, Single-Active Invariant, Chapter/Tab Import & Full-Song Drum Chart",
       "screen": "songs",
-      "summary": "Enforces the single-Active focus song invariant transactionally in IndexedDB and parses pasted YouTube chapter lists into ordered sections.",
-      "userNeed": "Juggling too many half-learned songs stalls progress, and slicing a track into playable sections by hand is tedious—especially when label YouTube videos block embedding or the tablet is offline.",
-      "implementationOverview": "Users add songs (with optional YouTube URL and external handoff links) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, users slice sections via genre presets, live Mark Start/End A-B looping, or 1-click YouTube chapter paste, flag Hotspots with technique tags, and fall back cleanly to external links or a quick URL swap when offline or embed-blocked.",
+      "summary": "Enforces the single-Active focus song invariant transactionally in IndexedDB, imports chapters or Guitar Pro/MusicXML drum tabs, and renders a full-width concatenated Song Drum Chart with repeats and bidirectional tap-to-select navigation.",
+      "userNeed": "Juggling too many half-learned songs stalls progress, slicing a track into sections by hand is tedious, and drummers need a single full-width lead sheet showing all parts and repeat counts across the song—even when label YouTube videos block embedding or the tablet is offline.",
+      "implementationOverview": "Users add songs (with optional YouTube URL, external handoff links, or Guitar Pro/MusicXML import) and activate one focus song at a time; IndexedDB atomically demotes any prior Active song to Review (if practiced) or Backlog (if unstarted). Inside Song Studio, a full-width collapsible Concatenated Song Drum Chart sits above the split-pane workspace, wrapping each section's 5-line drum staff with musical repeat barlines (|: / :|) + ×N badges, inline placeholders for pattern-less sections, Hotspot cues, and bidirectional tap-to-select sync with the Sections list, Tempo Ladder, and YouTube A-B loop.",
       "rules": [
         {
           "id": "F4-R1",
@@ -119,6 +119,11 @@
           "id": "F4-R3",
           "rule": "Guided Guitar Pro / MusicXML import extracts drum tracks into chronological sections (markers or groove-change auto-segmentation), 4/4 DrumPatterns, technique tags, top candidate Hotspots with reason pills, and offset-shifted YouTube timestamps in New Song and Song Studio.",
           "guard": "Rejects unsupported extensions, empty/>10MB files, and drumless scores; leaves non-4/4 staves blank with a meter note; defaults to Append instead of Replace when existing sections already have logged BPM progress or screenshots."
+        },
+        {
+          "id": "F4-R4",
+          "rule": "Song Studio displays a full-width, 1-tap collapsible Concatenated Song Drum Chart above the workspace with musical repeat barlines (|: / :|) + ×N badges when repeatCount > 1, inline pattern-less placeholders, Hotspot cues, manual Repeats (×) editing, and bidirectional tap-to-select sync.",
+          "guard": "repeatCount clamps to integer 1..64 across manual edits, tab imports, and JSON backups while remaining backwards-compatible when omitted; repeat marks omit at <= 1 and never collide with triplet brackets or articulations."
         }
       ],
       "modules": [
@@ -126,13 +131,15 @@
         "src/components/SongFormModal.tsx",
         "src/components/TabImportModal.tsx",
         "src/components/SongStudio.tsx",
+        "src/components/SongDrumChart.tsx",
+        "src/components/DrumStaffSvg.tsx",
         "src/components/YouTubePlayer.tsx",
         "src/domain/songStudio.ts",
         "src/domain/tabImport.ts",
         "src/domain/tabFileLoader.ts",
         "src/storage/db.ts"
       ],
-      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant Songs as SongsView / SongStudio\n    participant App as App.tsx\n    participant Repo as db.ts\n    participant Domain as songStudio.ts\n\n    User->>Songs: Sets backlog song to Active\n    Songs->>App: onChangeSongStatus(songId, \"active\")\n    App->>Repo: setSongStatus(songId, \"active\")\n    Repo->>Domain: resolveStatusTransition(allSongs, sectionsBySong)\n    Note over Domain: Demotes prior Active song (practiced -> review, unstarted -> backlog)\n    Repo-->>App: Atomic write + refreshSnapshot\n    User->>Songs: Pastes YouTube chapters in Song Studio\n    Songs->>Domain: parseChaptersText(raw)\n    Songs->>App: onPutSections(parsedSections)\n    App->>Repo: Batch write sections to IndexedDB"
+      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant Songs as SongsView / SongStudio\n    participant Chart as SongDrumChart\n    participant App as App.tsx\n    participant Repo as db.ts\n    participant Domain as songStudio.ts\n\n    User->>Songs: Sets backlog song to Active\n    Songs->>App: onChangeSongStatus(songId, \"active\")\n    App->>Repo: setSongStatus(songId, \"active\")\n    Repo->>Domain: resolveStatusTransition(allSongs, sectionsBySong)\n    Note over Domain: Demotes prior Active song (practiced -> review, unstarted -> backlog)\n    Repo-->>App: Atomic write + refreshSnapshot\n    User->>Chart: Taps chart block or edits Repeats (×)\n    Chart->>Songs: Syncs selectedSectionId & highlights active block\n    Songs->>App: onPatchSection(id, { repeatCount })\n    App->>Repo: Transactional patchSection in IndexedDB"
     },
     {
       "id": "F5-drum-notation",

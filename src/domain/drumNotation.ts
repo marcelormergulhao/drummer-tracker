@@ -1,4 +1,19 @@
+/** Pure drum notation step-grid transforms, repeat-count clamping, and 5-line SVG staff geometry builder. */
 import type { DrumHit, DrumPattern, DrumSubdivision, DrumVoice, StickingMark } from './types';
+
+export const MIN_REPEAT_COUNT = 1;
+export const MAX_REPEAT_COUNT = 64;
+
+export function clampRepeatCount(value: number): number {
+  if (!Number.isFinite(value)) return MIN_REPEAT_COUNT;
+  return Math.max(MIN_REPEAT_COUNT, Math.min(MAX_REPEAT_COUNT, Math.round(value)));
+}
+
+export function normalizeRepeatCount(value: unknown): number | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  return clampRepeatCount(value);
+}
 
 export interface DrumVoiceSpec {
   id: DrumVoice;
@@ -227,7 +242,24 @@ export function computeResponsiveDisplayBars(
 
 export interface StaffBarline {
   x: number;
-  kind: 'start' | 'measure' | 'end';
+  kind: 'start' | 'measure' | 'end' | 'repeat-start' | 'repeat-end';
+}
+
+export interface StaffRepeatInfo {
+  count: number;
+  startX: number;
+  endX: number;
+  dotTopY: number;
+  dotBottomY: number;
+  badge: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    textX: number;
+    textY: number;
+    label: string;
+  };
 }
 
 export interface StaffStepColumn {
@@ -298,6 +330,7 @@ export interface DrumStaffLayout {
   stems: StaffStem[];
   beams: StaffBeam[];
   tripletBrackets: StaffTripletBracket[];
+  repeat?: StaffRepeatInfo;
   hasSticking: boolean;
   beatLabelY: number;
   stickingY: number;
@@ -319,8 +352,12 @@ const STICKING_Y = 210;
 const LEFT_MARGIN = 16;
 const CLEF_X = 28;
 const TIME_SIG_X = 50;
+const REPEAT_START_X = 66;
 const FIRST_NOTE_OFFSET = 78;
+const FIRST_NOTE_OFFSET_REPEAT = 96;
 const RIGHT_PADDING = 24;
+const RIGHT_PADDING_REPEAT = 38;
+const REPEAT_END_EXTRA_GAP = 14;
 const BAR_GAP = 22;
 
 function addLayerBeams(
@@ -384,6 +421,8 @@ function addLayerBeams(
 export interface DrumStaffLayoutOptions {
   /** Optional visual display bar count (in phrase multiples of pattern.bars) for wide read-only staves. */
   displayBars?: 1 | 2 | 4;
+  /** Optional section repeat count; when > 1, frames the staff with |: / :| repeat barlines and ×N badge. */
+  repeatCount?: number;
 }
 
 export function buildDrumStaffLayout(
@@ -400,6 +439,12 @@ export function buildDrumStaffLayout(
       : pattern.bars;
   const totalSteps = effectiveBars * stepsPerBar;
   const labels = getStepLabels(effectiveBars, pattern.subdivision);
+  const clampedRepeat =
+    options?.repeatCount !== undefined && Number.isFinite(options.repeatCount)
+      ? clampRepeatCount(options.repeatCount)
+      : MIN_REPEAT_COUNT;
+  const effectiveRepeatCount = clampedRepeat > 1 ? clampedRepeat : undefined;
+  const hasRepeat = effectiveRepeatCount !== undefined;
 
   const stepSpacing =
     effectiveBars >= 2
@@ -412,6 +457,7 @@ export function buildDrumStaffLayout(
 
   const staffLines = Array.from({ length: 5 }, (_, i) => STAFF_TOP_Y + i * STAFF_LINE_GAP);
   const hasSticking = Boolean(pattern.sticking?.some((m) => m !== null));
+  const firstNoteOffset = hasRepeat ? FIRST_NOTE_OFFSET_REPEAT : FIRST_NOTE_OFFSET;
 
   const stepColumns: StaffStepColumn[] = [];
   for (let stepIndex = 0; stepIndex < totalSteps; stepIndex += 1) {
@@ -419,7 +465,7 @@ export function buildDrumStaffLayout(
     const inBar = stepIndex % stepsPerBar;
     const beatIndex = Math.floor(inBar / stepsPerBeat);
     const subIndex = inBar % stepsPerBeat;
-    const x = FIRST_NOTE_OFFSET + stepIndex * stepSpacing + barIndex * BAR_GAP;
+    const x = firstNoteOffset + stepIndex * stepSpacing + barIndex * BAR_GAP;
     const sourceStep = stepIndex % sourceTotalSteps;
 
     stepColumns.push({
@@ -436,18 +482,45 @@ export function buildDrumStaffLayout(
     });
   }
 
-  const lastX = stepColumns[stepColumns.length - 1]?.x ?? FIRST_NOTE_OFFSET;
-  const endBarX = lastX + Math.round(stepSpacing * 0.65);
-  const width = endBarX + RIGHT_PADDING;
+  const lastX = stepColumns[stepColumns.length - 1]?.x ?? firstNoteOffset;
+  const endBarX = lastX + Math.round(stepSpacing * 0.65) + (hasRepeat ? REPEAT_END_EXTRA_GAP : 0);
+  const width = endBarX + (hasRepeat ? RIGHT_PADDING_REPEAT : RIGHT_PADDING);
   const height = hasSticking ? 224 : 204;
 
   const barlines: StaffBarline[] = [{ x: LEFT_MARGIN, kind: 'start' }];
+  if (hasRepeat) {
+    barlines.push({ x: REPEAT_START_X, kind: 'repeat-start' });
+  }
   for (let bar = 1; bar < effectiveBars; bar += 1) {
     const prevBarEnd = stepColumns[bar * stepsPerBar - 1].x;
     const nextBarStart = stepColumns[bar * stepsPerBar].x;
     barlines.push({ x: Math.round((prevBarEnd + nextBarStart) / 2), kind: 'measure' });
   }
-  barlines.push({ x: endBarX, kind: 'end' });
+  barlines.push({ x: endBarX, kind: hasRepeat ? 'repeat-end' : 'end' });
+
+  let repeat: StaffRepeatInfo | undefined;
+  if (hasRepeat) {
+    const badgeWidth = effectiveRepeatCount >= 10 ? 40 : 34;
+    const badgeHeight = 22;
+    const badgeX = endBarX - 10;
+    const badgeY = 56;
+    repeat = {
+      count: effectiveRepeatCount,
+      startX: REPEAT_START_X,
+      endX: endBarX,
+      dotTopY: (staffLines[1] + staffLines[2]) / 2,
+      dotBottomY: (staffLines[2] + staffLines[3]) / 2,
+      badge: {
+        x: badgeX,
+        y: badgeY,
+        width: badgeWidth,
+        height: badgeHeight,
+        textX: badgeX + badgeWidth / 2,
+        textY: badgeY + 15,
+        label: `×${effectiveRepeatCount}`,
+      },
+    };
+  }
 
   const noteheads: StaffNotehead[] = [];
   const stems: StaffStem[] = [];
@@ -592,6 +665,7 @@ export function buildDrumStaffLayout(
     stems,
     beams,
     tripletBrackets,
+    ...(repeat ? { repeat } : {}),
     hasSticking,
     beatLabelY: BEAT_LABEL_Y,
     stickingY: STICKING_Y,
