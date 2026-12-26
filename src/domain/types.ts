@@ -113,6 +113,13 @@ export interface PracticeLog {
   updatedAt: string;
 }
 
+export interface BackupTombstones {
+  songs?: Record<string, string>;
+  sections?: Record<string, string>;
+  feeders?: Record<string, string>;
+  practiceLogs?: Record<string, string>;
+}
+
 export interface BackupPayload {
   schemaVersion: number;
   exportedAt: string;
@@ -120,6 +127,7 @@ export interface BackupPayload {
   sections: Section[];
   feeders: Feeder[];
   practiceLogs: PracticeLog[];
+  tombstones?: BackupTombstones;
 }
 
 export type AppTab = 'today' | 'songs' | 'feeders' | 'metronome';

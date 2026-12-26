@@ -413,4 +413,91 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(snap.songs.filter((s) => s.status === 'active').map((s) => s.id)).toEqual(['song-custom-only']);
     expect(snap.songs.find((s) => s.id === 'song-holiday')?.status).toBe('backlog');
   });
+
+  // @rule F6-R4 (guard)
+  it('records deletion tombstones (including cascade sections), applies incoming tombstones on merge, and clears tombstones on Reload Starter Samples', async () => {
+    const repo = makeRepo('tombstones');
+    await repo.init();
+
+    const initial = await repo.getSnapshot();
+    const holidaySections = initial.sections.filter((s) => s.songId === 'song-holiday');
+    const firstFeeder = initial.feeders[0];
+    await repo.putPracticeLog({
+      id: 'log-tombstone-test',
+      date: '2026-06-01',
+      mode: 'weekday',
+      kitMinutes: 20,
+      padMinutes: 10,
+      completedBlocks: ['warmup'],
+      updatedAt: '2026-06-01T10:00:00.000Z',
+    });
+
+    // Delete song (cascade sections), feeder, and practice log -> tombstones recorded in meta
+    await repo.deleteSong('song-holiday');
+    await repo.deleteFeeder(firstFeeder.id);
+    await repo.deletePracticeLog('log-tombstone-test');
+
+    let snap = await repo.getSnapshot();
+    expect(snap.tombstones?.songs?.['song-holiday']).toBeTruthy();
+    for (const sec of holidaySections) {
+      expect(snap.tombstones?.sections?.[sec.id]).toBeTruthy();
+    }
+    expect(snap.tombstones?.feeders?.[firstFeeder.id]).toBeTruthy();
+    expect(snap.tombstones?.practiceLogs?.['log-tombstone-test']).toBeTruthy();
+
+    // Merging an older remote backup containing the deleted song does NOT resurrect it
+    const staleRemote = createBackupPayload({
+      songs: initial.songs,
+      sections: initial.sections,
+      feeders: initial.feeders,
+      practiceLogs: [],
+    });
+    await repo.importBackup(staleRemote, 'merge');
+    snap = await repo.getSnapshot();
+    expect(snap.songs.some((s) => s.id === 'song-holiday')).toBe(false);
+    expect(snap.feeders.some((f) => f.id === firstFeeder.id)).toBe(false);
+
+    // Reload Starter Samples restores Holiday & firstFeeder, clears their tombstones, and stamps fresh updatedAt
+    const restored = await repo.reloadStarterSamples();
+    expect(restored.songsAdded).toBe(1);
+    expect(restored.feedersAdded).toBe(1);
+
+    snap = await repo.getSnapshot();
+    expect(snap.songs.some((s) => s.id === 'song-holiday')).toBe(true);
+    expect(snap.tombstones?.songs?.['song-holiday']).toBeUndefined();
+    expect(snap.tombstones?.feeders?.[firstFeeder.id]).toBeUndefined();
+
+    // Merging a recent-but-older remote tombstone (e.g. from another device before restore) keeps restored Holiday!
+    const recentBeforeRestore = new Date(Date.now() - 60_000).toISOString();
+    const oldRemoteTombstonePayload = createBackupPayload({
+      songs: [],
+      sections: [],
+      feeders: [],
+      practiceLogs: [],
+      tombstones: {
+        songs: { 'song-holiday': recentBeforeRestore },
+      },
+    });
+    expect(oldRemoteTombstonePayload.tombstones?.songs?.['song-holiday']).toBe(recentBeforeRestore);
+    await repo.importBackup(oldRemoteTombstonePayload, 'merge');
+    snap = await repo.getSnapshot();
+    expect(snap.songs.some((s) => s.id === 'song-holiday')).toBe(true);
+    expect(snap.tombstones?.songs?.['song-holiday']).toBeUndefined();
+
+    // Incoming newer tombstone deletes an existing local song from IndexedDB
+    const deleteLockedOutPayload = createBackupPayload({
+      songs: [],
+      sections: [],
+      feeders: [],
+      practiceLogs: [],
+      tombstones: {
+        songs: { 'song-locked-out-of-heaven': '2099-01-01T00:00:00.000Z' },
+      },
+    });
+    const mergeSummary = await repo.importBackup(deleteLockedOutPayload, 'merge');
+    expect(mergeSummary.songsDeleted).toBe(1);
+    snap = await repo.getSnapshot();
+    expect(snap.songs.some((s) => s.id === 'song-locked-out-of-heaven')).toBe(false);
+    expect(snap.sections.some((s) => s.songId === 'song-locked-out-of-heaven')).toBe(false);
+  });
 });

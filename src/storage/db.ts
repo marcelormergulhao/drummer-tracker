@@ -1,12 +1,23 @@
+/** IndexedDB repository managing songs, sections, feeders, practice logs, deletion tombstones, and transactional backup merges. */
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { BackupPayload, Feeder, PracticeLog, Section, Song, SongStatus } from '../domain/types';
+import type {
+  BackupPayload,
+  BackupTombstones,
+  Feeder,
+  PracticeLog,
+  Section,
+  Song,
+  SongStatus,
+} from '../domain/types';
 import {
   computeMissingStarterSamples,
   mergeBackupSmart,
   prepareFullReplace,
+  pruneTombstones,
   type BackupImportMode,
   type BackupMergeSummary,
   type StarterRestoreSummary,
+  type TombstoneBucket,
 } from '../domain/backup';
 import { resolveStatusTransition } from '../domain/songStudio';
 import { FEEDER_CATALOG_VERSION, createStarterSeed } from './seedData';
@@ -15,10 +26,11 @@ const DEFAULT_DB_NAME = 'drummer-tracker';
 const DB_VERSION = 1;
 const SEED_META_KEY = 'starterSeeded';
 const FEEDER_CATALOG_VERSION_KEY = 'feederCatalogVersion';
+const TOMBSTONES_META_KEY = 'tombstones';
 
 interface MetaRecord {
   key: string;
-  value: boolean | string | number;
+  value: boolean | string | number | BackupTombstones;
 }
 
 interface DrummerDbSchema extends DBSchema {
@@ -51,6 +63,7 @@ export interface StoreSnapshot {
   sections: Section[];
   feeders: Feeder[];
   practiceLogs: PracticeLog[];
+  tombstones?: BackupTombstones;
 }
 
 export type SongPatch = Partial<Omit<Song, 'id'>> | ((current: Song) => Song);
@@ -115,6 +128,44 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
       });
     }
     return dbPromise;
+  }
+
+  function extractTombstones(record: MetaRecord | undefined): BackupTombstones | undefined {
+    if (!record || typeof record.value !== 'object' || record.value === null) return undefined;
+    return record.value as BackupTombstones;
+  }
+
+  function applyTombstoneUpdates(
+    existing: BackupTombstones | undefined,
+    updates: Partial<Record<TombstoneBucket, { record?: string[]; clear?: string[] }>>,
+    now: string,
+  ): BackupTombstones | undefined {
+    const next: BackupTombstones = {
+      ...(existing?.songs ? { songs: { ...existing.songs } } : {}),
+      ...(existing?.sections ? { sections: { ...existing.sections } } : {}),
+      ...(existing?.feeders ? { feeders: { ...existing.feeders } } : {}),
+      ...(existing?.practiceLogs ? { practiceLogs: { ...existing.practiceLogs } } : {}),
+    };
+
+    for (const [bucketKey, change] of Object.entries(updates) as [
+      TombstoneBucket,
+      { record?: string[]; clear?: string[] } | undefined,
+    ][]) {
+      if (!change) continue;
+      if (change.clear?.length && next[bucketKey]) {
+        for (const id of change.clear) {
+          delete next[bucketKey]![id];
+        }
+      }
+      if (change.record?.length) {
+        const map = (next[bucketKey] ??= {});
+        for (const id of change.record) {
+          map[id] = now;
+        }
+      }
+    }
+
+    return pruneTombstones(next, now);
   }
 
   return {
@@ -184,19 +235,22 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async getSnapshot() {
       const db = await getDb();
-      const tx = db.transaction(['songs', 'sections', 'feeders', 'practiceLogs'], 'readonly');
-      const [songs, sections, feeders, practiceLogs] = await Promise.all([
+      const tx = db.transaction(['songs', 'sections', 'feeders', 'practiceLogs', 'meta'], 'readonly');
+      const [songs, sections, feeders, practiceLogs, tombstonesMeta] = await Promise.all([
         tx.objectStore('songs').getAll(),
         tx.objectStore('sections').getAll(),
         tx.objectStore('feeders').getAll(),
         tx.objectStore('practiceLogs').getAll(),
+        tx.objectStore('meta').get(TOMBSTONES_META_KEY),
       ]);
       await tx.done;
+      const tombstones = pruneTombstones(extractTombstones(tombstonesMeta));
       return {
         songs,
         sections: sections.sort((a, b) => a.order - b.order),
         feeders,
         practiceLogs,
+        ...(tombstones ? { tombstones } : {}),
       };
     },
 
@@ -207,16 +261,30 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async putSong(song) {
       const db = await getDb();
+      const now = new Date().toISOString();
       if (song.status !== 'active') {
-        await db.put('songs', song);
+        const tx = db.transaction(['songs', 'meta'], 'readwrite');
+        await tx.objectStore('songs').put(song);
+        const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+        const current = extractTombstones(existingMeta);
+        if (current?.songs?.[song.id]) {
+          const next = applyTombstoneUpdates(current, { songs: { clear: [song.id] } }, now);
+          if (next) {
+            await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+          } else {
+            await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
+          }
+        }
+        await tx.done;
         return;
       }
 
-      const tx = db.transaction(['songs', 'sections'], 'readwrite');
+      const tx = db.transaction(['songs', 'sections', 'meta'], 'readwrite');
       const songStore = tx.objectStore('songs');
-      const [allSongs, allSections] = await Promise.all([
+      const [allSongs, allSections, existingMeta] = await Promise.all([
         songStore.getAll(),
         tx.objectStore('sections').getAll(),
+        tx.objectStore('meta').get(TOMBSTONES_META_KEY),
       ]);
 
       const sectionsBySong: Record<string, Section[]> = {};
@@ -234,6 +302,15 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
         const prev = allSongs.find((s) => s.id === item.id);
         if (item.id === song.id || !prev || prev.status !== item.status) {
           await songStore.put(item);
+        }
+      }
+      const current = extractTombstones(existingMeta);
+      if (current?.songs?.[song.id]) {
+        const next = applyTombstoneUpdates(current, { songs: { clear: [song.id] } }, now);
+        if (next) {
+          await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+        } else {
+          await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
         }
       }
       await tx.done;
@@ -307,12 +384,25 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async deleteSong(songId) {
       const db = await getDb();
-      const tx = db.transaction(['songs', 'sections'], 'readwrite');
+      const now = new Date().toISOString();
+      const tx = db.transaction(['songs', 'sections', 'meta'], 'readwrite');
       await tx.objectStore('songs').delete(songId);
       const sectionStore = tx.objectStore('sections');
       const linkedIds = await sectionStore.index('by-songId').getAllKeys(songId);
       for (const id of linkedIds) {
         await sectionStore.delete(id);
+      }
+      const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+      const next = applyTombstoneUpdates(
+        extractTombstones(existingMeta),
+        {
+          songs: { record: [songId] },
+          ...(linkedIds.length > 0 ? { sections: { record: linkedIds } } : {}),
+        },
+        now,
+      );
+      if (next) {
+        await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
       }
       await tx.done;
     },
@@ -331,7 +421,20 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async putSection(section) {
       const db = await getDb();
-      await db.put('sections', section);
+      const now = new Date().toISOString();
+      const tx = db.transaction(['sections', 'meta'], 'readwrite');
+      await tx.objectStore('sections').put(section);
+      const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+      const current = extractTombstones(existingMeta);
+      if (current?.sections?.[section.id]) {
+        const next = applyTombstoneUpdates(current, { sections: { clear: [section.id] } }, now);
+        if (next) {
+          await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+        } else {
+          await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
+        }
+      }
+      await tx.done;
     },
 
     async patchSection(sectionId, patch) {
@@ -355,29 +458,76 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
     async putSections(sections) {
       if (sections.length === 0) return;
       const db = await getDb();
-      const tx = db.transaction('sections', 'readwrite');
+      const now = new Date().toISOString();
+      const tx = db.transaction(['sections', 'meta'], 'readwrite');
+      const sectionStore = tx.objectStore('sections');
       for (const section of sections) {
-        await tx.store.put(section);
+        await sectionStore.put(section);
+      }
+      const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+      const current = extractTombstones(existingMeta);
+      if (current?.sections) {
+        const idsToClear = sections.map((s) => s.id).filter((id) => Boolean(current.sections?.[id]));
+        if (idsToClear.length > 0) {
+          const next = applyTombstoneUpdates(current, { sections: { clear: idsToClear } }, now);
+          if (next) {
+            await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+          } else {
+            await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
+          }
+        }
       }
       await tx.done;
     },
 
     async replaceSectionsForSong(songId, sections) {
       const db = await getDb();
-      const tx = db.transaction('sections', 'readwrite');
-      const existingIds = await tx.store.index('by-songId').getAllKeys(songId);
+      const now = new Date().toISOString();
+      const tx = db.transaction(['sections', 'meta'], 'readwrite');
+      const sectionStore = tx.objectStore('sections');
+      const existingIds = await sectionStore.index('by-songId').getAllKeys(songId);
+      const incomingIds = new Set(sections.map((s) => s.id));
+      const removedIds = existingIds.filter((id) => !incomingIds.has(id));
       for (const id of existingIds) {
-        await tx.store.delete(id);
+        await sectionStore.delete(id);
       }
       for (const section of sections) {
-        await tx.store.put(section);
+        await sectionStore.put(section);
+      }
+      const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+      const next = applyTombstoneUpdates(
+        extractTombstones(existingMeta),
+        {
+          sections: {
+            record: removedIds,
+            clear: sections.map((s) => s.id),
+          },
+        },
+        now,
+      );
+      if (next) {
+        await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+      } else {
+        await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
       }
       await tx.done;
     },
 
     async deleteSection(sectionId) {
       const db = await getDb();
-      await db.delete('sections', sectionId);
+      const now = new Date().toISOString();
+      const tx = db.transaction(['sections', 'meta'], 'readwrite');
+      await tx.objectStore('sections').delete(sectionId);
+      const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+      const next = applyTombstoneUpdates(
+        extractTombstones(existingMeta),
+        { sections: { record: [sectionId] } },
+        now,
+      );
+      if (next) {
+        await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+      }
+      await tx.done;
     },
 
     async getAllFeeders() {
@@ -387,7 +537,20 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async putFeeder(feeder) {
       const db = await getDb();
-      await db.put('feeders', feeder);
+      const now = new Date().toISOString();
+      const tx = db.transaction(['feeders', 'meta'], 'readwrite');
+      await tx.objectStore('feeders').put(feeder);
+      const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+      const current = extractTombstones(existingMeta);
+      if (current?.feeders?.[feeder.id]) {
+        const next = applyTombstoneUpdates(current, { feeders: { clear: [feeder.id] } }, now);
+        if (next) {
+          await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+        } else {
+          await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
+        }
+      }
+      await tx.done;
     },
 
     async patchFeeder(feederId, patch) {
@@ -410,7 +573,19 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async deleteFeeder(feederId) {
       const db = await getDb();
-      await db.delete('feeders', feederId);
+      const now = new Date().toISOString();
+      const tx = db.transaction(['feeders', 'meta'], 'readwrite');
+      await tx.objectStore('feeders').delete(feederId);
+      const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+      const next = applyTombstoneUpdates(
+        extractTombstones(existingMeta),
+        { feeders: { record: [feederId] } },
+        now,
+      );
+      if (next) {
+        await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+      }
+      await tx.done;
     },
 
     async getAllPracticeLogs() {
@@ -420,12 +595,37 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async putPracticeLog(log) {
       const db = await getDb();
-      await db.put('practiceLogs', log);
+      const now = new Date().toISOString();
+      const tx = db.transaction(['practiceLogs', 'meta'], 'readwrite');
+      await tx.objectStore('practiceLogs').put(log);
+      const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+      const current = extractTombstones(existingMeta);
+      if (current?.practiceLogs?.[log.id]) {
+        const next = applyTombstoneUpdates(current, { practiceLogs: { clear: [log.id] } }, now);
+        if (next) {
+          await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+        } else {
+          await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
+        }
+      }
+      await tx.done;
     },
 
     async deletePracticeLog(logId) {
       const db = await getDb();
-      await db.delete('practiceLogs', logId);
+      const now = new Date().toISOString();
+      const tx = db.transaction(['practiceLogs', 'meta'], 'readwrite');
+      await tx.objectStore('practiceLogs').delete(logId);
+      const existingMeta = await tx.objectStore('meta').get(TOMBSTONES_META_KEY);
+      const next = applyTombstoneUpdates(
+        extractTombstones(existingMeta),
+        { practiceLogs: { record: [logId] } },
+        now,
+      );
+      if (next) {
+        await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+      }
+      await tx.done;
     },
 
     async importBackup(payload, mode) {
@@ -444,25 +644,61 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
         for (const section of data.sections) await tx.objectStore('sections').put(section);
         for (const feeder of data.feeders) await tx.objectStore('feeders').put(feeder);
         for (const log of data.practiceLogs) await tx.objectStore('practiceLogs').put(log);
+        if (data.tombstones) {
+          await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: data.tombstones });
+        } else {
+          await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
+        }
         await tx.objectStore('meta').put({ key: SEED_META_KEY, value: true });
         await tx.done;
         return summary;
       }
 
-      const [songs, sections, feeders, practiceLogs] = await Promise.all([
+      const [songs, sections, feeders, practiceLogs, tombstonesMeta] = await Promise.all([
         tx.objectStore('songs').getAll(),
         tx.objectStore('sections').getAll(),
         tx.objectStore('feeders').getAll(),
         tx.objectStore('practiceLogs').getAll(),
+        tx.objectStore('meta').get(TOMBSTONES_META_KEY),
       ]);
       const { merged, summary } = mergeBackupSmart(
-        { songs, sections, feeders, practiceLogs },
+        {
+          songs,
+          sections,
+          feeders,
+          practiceLogs,
+          tombstones: extractTombstones(tombstonesMeta),
+        },
         payload,
       );
+
+      const keepSongIds = new Set(merged.songs.map((s) => s.id));
+      const keepSectionIds = new Set(merged.sections.map((s) => s.id));
+      const keepFeederIds = new Set(merged.feeders.map((f) => f.id));
+      const keepLogIds = new Set(merged.practiceLogs.map((l) => l.id));
+
+      for (const song of songs) {
+        if (!keepSongIds.has(song.id)) await tx.objectStore('songs').delete(song.id);
+      }
+      for (const section of sections) {
+        if (!keepSectionIds.has(section.id)) await tx.objectStore('sections').delete(section.id);
+      }
+      for (const feeder of feeders) {
+        if (!keepFeederIds.has(feeder.id)) await tx.objectStore('feeders').delete(feeder.id);
+      }
+      for (const log of practiceLogs) {
+        if (!keepLogIds.has(log.id)) await tx.objectStore('practiceLogs').delete(log.id);
+      }
+
       for (const song of merged.songs) await tx.objectStore('songs').put(song);
       for (const section of merged.sections) await tx.objectStore('sections').put(section);
       for (const feeder of merged.feeders) await tx.objectStore('feeders').put(feeder);
       for (const log of merged.practiceLogs) await tx.objectStore('practiceLogs').put(log);
+      if (merged.tombstones) {
+        await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: merged.tombstones });
+      } else {
+        await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
+      }
       await tx.objectStore('meta').put({ key: SEED_META_KEY, value: true });
       await tx.done;
       return summary;
@@ -470,17 +706,43 @@ export function createRepository(dbName = DEFAULT_DB_NAME): DrummerRepository {
 
     async reloadStarterSamples() {
       const db = await getDb();
+      const now = new Date().toISOString();
       const seed = createStarterSeed();
       const tx = db.transaction(['songs', 'sections', 'feeders', 'meta'], 'readwrite');
-      const [songs, sections, feeders] = await Promise.all([
+      const [songs, sections, feeders, tombstonesMeta] = await Promise.all([
         tx.objectStore('songs').getAll(),
         tx.objectStore('sections').getAll(),
         tx.objectStore('feeders').getAll(),
+        tx.objectStore('meta').get(TOMBSTONES_META_KEY),
       ]);
       const missing = computeMissingStarterSamples({ songs, sections, feeders }, seed);
-      for (const song of missing.songs) await tx.objectStore('songs').put(song);
-      for (const section of missing.sections) await tx.objectStore('sections').put(section);
-      for (const feeder of missing.feeders) await tx.objectStore('feeders').put(feeder);
+      // Stamp restored starter records with `now` and clear their tombstones so restorations beat older remote tombstones.
+      for (const song of missing.songs) {
+        await tx.objectStore('songs').put({ ...song, updatedAt: now });
+      }
+      for (const section of missing.sections) {
+        await tx.objectStore('sections').put({ ...section, updatedAt: now });
+      }
+      for (const feeder of missing.feeders) {
+        await tx.objectStore('feeders').put({ ...feeder, updatedAt: now });
+      }
+      const currentTombstones = extractTombstones(tombstonesMeta);
+      if (currentTombstones) {
+        const next = applyTombstoneUpdates(
+          currentTombstones,
+          {
+            songs: { clear: missing.songs.map((s) => s.id) },
+            sections: { clear: missing.sections.map((s) => s.id) },
+            feeders: { clear: missing.feeders.map((f) => f.id) },
+          },
+          now,
+        );
+        if (next) {
+          await tx.objectStore('meta').put({ key: TOMBSTONES_META_KEY, value: next });
+        } else {
+          await tx.objectStore('meta').delete(TOMBSTONES_META_KEY);
+        }
+      }
       await tx.objectStore('meta').put({ key: SEED_META_KEY, value: true });
       await tx.done;
       return {
