@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   BACKUP_SCHEMA_VERSION,
+  TOMBSTONE_MAX_AGE_DAYS,
   computeMissingStarterSamples,
   createBackupPayload,
   enforceSingleActiveSong,
   mergeBackupSmart,
   parseAndValidateBackup,
   prepareFullReplace,
+  pruneTombstones,
   type BackupStoreData,
 } from './backup';
 import { createStarterSeed } from '../storage/seedData';
@@ -246,5 +248,143 @@ describe('Pure Domain: Backup Validation, Smart Merge & Starter Restore', () => 
     expect(missing.songs[0].status).toBe('backlog');
     expect(missing.sections.every((s) => s.songId === 'song-holiday')).toBe(true);
     expect(missing.feeders.length).toBe(seed.feeders.length - 1);
+  });
+
+  // @rule F6-R4 (guard)
+  it('validates optional tombstones in schemaVersion 1 backups and rejects malformed tombstone timestamps', () => {
+    const valid = createBackupPayload(
+      {
+        songs: [],
+        sections: [],
+        feeders: [],
+        practiceLogs: [],
+        tombstones: {
+          songs: { 'song-deleted': '2026-06-01T10:00:00.000Z' },
+          sections: { 'sec-deleted': '2026-06-01T10:00:00.000Z' },
+        },
+      },
+      '2026-06-02T10:00:00.000Z',
+    );
+    const parsed = parseAndValidateBackup(JSON.stringify(valid));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.payload.tombstones?.songs?.['song-deleted']).toBe('2026-06-01T10:00:00.000Z');
+      expect(parsed.payload.tombstones?.sections?.['sec-deleted']).toBe('2026-06-01T10:00:00.000Z');
+    }
+
+    const badTombstones = parseAndValidateBackup(
+      JSON.stringify({
+        schemaVersion: BACKUP_SCHEMA_VERSION,
+        exportedAt: '2026-06-02T10:00:00.000Z',
+        songs: [],
+        sections: [],
+        feeders: [],
+        practiceLogs: [],
+        tombstones: { songs: { 'song-bad': 'not-a-timestamp' } },
+      }),
+    );
+    expect(badTombstones.ok).toBe(false);
+  });
+
+  // @rule F6-R4 (guard)
+  it('merges tombstones: older records are suppressed, newer edits beat & clear tombstones, and >90-day tombstones prune', () => {
+    const now = '2026-06-15T12:00:00.000Z';
+    const expiredIso = '2026-03-01T00:00:00.000Z'; // > 90 days before now
+    const recentDeleteIso = '2026-06-10T12:00:00.000Z';
+
+    const local: BackupStoreData = {
+      songs: [
+        makeSong({ id: 'song-deleted-remotely', updatedAt: '2026-06-05T00:00:00.000Z' }),
+        makeSong({ id: 'song-edited-newer', title: 'Edited After Delete', updatedAt: '2026-06-12T00:00:00.000Z' }),
+      ],
+      sections: [
+        makeSection({ id: 'sec-of-deleted', songId: 'song-deleted-remotely', updatedAt: '2026-06-05T00:00:00.000Z' }),
+      ],
+      feeders: [],
+      practiceLogs: [makeLog({ id: 'log-local-keep', updatedAt: '2026-06-12T00:00:00.000Z' })],
+      tombstones: {
+        songs: {
+          'song-deleted-locally': recentDeleteIso,
+          'song-expired': expiredIso,
+        },
+        practiceLogs: {
+          'log-deleted-locally': recentDeleteIso,
+        },
+      },
+    };
+
+    const incoming: BackupPayload = {
+      schemaVersion: BACKUP_SCHEMA_VERSION,
+      exportedAt: now,
+      songs: [
+        makeSong({ id: 'song-deleted-locally', updatedAt: '2026-06-01T00:00:00.000Z' }),
+        makeSong({ id: 'song-resurrected-after-90d', updatedAt: '2026-02-01T00:00:00.000Z' }),
+      ],
+      sections: [],
+      feeders: [],
+      practiceLogs: [
+        makeLog({ id: 'log-deleted-locally', updatedAt: '2026-06-10T12:00:00.000Z' }), // equal timestamp -> tombstone wins
+      ],
+      tombstones: {
+        songs: {
+          'song-deleted-remotely': recentDeleteIso,
+          'song-edited-newer': recentDeleteIso,
+          'song-resurrected-after-90d': expiredIso,
+        },
+      },
+    };
+
+    const { merged, summary } = mergeBackupSmart(local, incoming, now);
+
+    // Incoming tombstone deleted local older song (and orphan section stripped)
+    expect(merged.songs.some((s) => s.id === 'song-deleted-remotely')).toBe(false);
+    expect(merged.sections.some((s) => s.id === 'sec-of-deleted')).toBe(false);
+    expect(summary.songsDeleted).toBe(1);
+
+    // Local tombstone suppressed older incoming song & equal-timestamp incoming log
+    expect(merged.songs.some((s) => s.id === 'song-deleted-locally')).toBe(false);
+    expect(merged.practiceLogs.some((l) => l.id === 'log-deleted-locally')).toBe(false);
+
+    // Newer local edit beat remote tombstone and cleared it
+    expect(merged.songs.find((s) => s.id === 'song-edited-newer')?.title).toBe('Edited After Delete');
+    expect(merged.tombstones?.songs?.['song-edited-newer']).toBeUndefined();
+
+    // Tombstones older than 90 days pruned and no longer suppress
+    expect(TOMBSTONE_MAX_AGE_DAYS).toBe(90);
+    expect(merged.tombstones?.songs?.['song-expired']).toBeUndefined();
+    expect(merged.tombstones?.songs?.['song-resurrected-after-90d']).toBeUndefined();
+    expect(merged.songs.some((s) => s.id === 'song-resurrected-after-90d')).toBe(true);
+
+    // Active tombstones remain persisted
+    expect(merged.tombstones?.songs?.['song-deleted-remotely']).toBe(recentDeleteIso);
+    expect(merged.tombstones?.songs?.['song-deleted-locally']).toBe(recentDeleteIso);
+
+    // Direct pruneTombstones check
+    expect(pruneTombstones({ songs: { old: expiredIso } }, now)).toBeUndefined();
+  });
+
+  // @rule F6-R3 (guard)
+  it('createBackupPayload excludes any non-backup fields such as sync credentials', () => {
+    const withExtra = {
+      songs: [makeSong()],
+      sections: [],
+      feeders: [],
+      practiceLogs: [],
+      token: 'ghp_secret_should_never_leak',
+      gistId: 'gist_123',
+    } as unknown as BackupStoreData;
+
+    const payload = createBackupPayload(withExtra, '2026-06-15T12:00:00.000Z');
+    const serialized = JSON.stringify(payload);
+    expect(serialized).not.toContain('ghp_secret_should_never_leak');
+    expect(serialized).not.toContain('gist_123');
+    expect(Object.keys(payload).sort()).toEqual([
+      'exportedAt',
+      'feeders',
+      'practiceLogs',
+      'schemaVersion',
+      'sections',
+      'songs',
+    ]);
   });
 });

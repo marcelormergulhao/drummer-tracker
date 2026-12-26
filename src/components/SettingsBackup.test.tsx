@@ -3,6 +3,12 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
 import { createBackupPayload } from '../domain/backup';
+import {
+  SYNC_GIST_FILENAME,
+  clearGistSyncConfig,
+  decodePairingCode,
+  loadGistSyncConfig,
+} from '../domain/gistSync';
 import { createRepository, type DrummerRepository } from '../storage/db';
 
 const openRepos: DrummerRepository[] = [];
@@ -18,6 +24,7 @@ function makeRepo(tag: string) {
 afterEach(async () => {
   URL.createObjectURL = origCreateObjectURL;
   URL.revokeObjectURL = origRevokeObjectURL;
+  clearGistSyncConfig();
   vi.restoreAllMocks();
   while (openRepos.length > 0) {
     await openRepos.pop()?.close();
@@ -141,5 +148,137 @@ describe('Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Resto
     expect(afterRestore.some((s) => s.id === 'song-only-one' && s.status === 'active')).toBe(true);
     expect(afterRestore.some((s) => s.id === 'song-holiday' && s.status === 'backlog')).toBe(true);
     expect(afterRestore.some((s) => s.id === 'song-locked-out-of-heaven')).toBe(true);
+  });
+
+  // @rule F6-R3, F6-R4
+  it('supports Cloud Sync setup (Create Private Sync Gist, Copy/Paste Pairing Code), top-bar 1-tap Sync, Disconnect Sync, and 401 error handling', async () => {
+    const user = userEvent.setup();
+    const repo = makeRepo('cloud-sync');
+    await repo.init();
+
+    let remoteGistContent = '';
+    let failNextWith401 = false;
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      if (failNextWith401) {
+        return new Response(JSON.stringify({ message: 'Bad credentials' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (init?.method === 'POST') {
+        const body = JSON.parse(String(init.body)) as { files: Record<string, { content: string }> };
+        remoteGistContent = body.files[SYNC_GIST_FILENAME].content;
+        return new Response(JSON.stringify({ id: 'gist_ui_123' }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (init?.method === 'GET') {
+        return new Response(
+          JSON.stringify({
+            id: 'gist_ui_123',
+            files: {
+              [SYNC_GIST_FILENAME]: {
+                truncated: false,
+                content: remoteGistContent,
+              },
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      if (init?.method === 'PATCH') {
+        const body = JSON.parse(String(init.body)) as { files: Record<string, { content: string }> };
+        remoteGistContent = body.files[SYNC_GIST_FILENAME].content;
+        return new Response(JSON.stringify({ id: 'gist_ui_123' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('{}', { status: 404 });
+    });
+
+    render(<App repository={repo} />);
+    await screen.findByRole('heading', { name: 'Holiday' });
+
+    // Top-bar Sync button is hidden until configured, and zero auto-sync calls happen on mount
+    expect(screen.queryByRole('button', { name: /^Sync$/i })).not.toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    // Open Settings -> Cloud Sync -> Create Private Sync Gist
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    const modal = within(dialog);
+
+    await user.type(modal.getByLabelText(/GitHub Token/i), 'github_pat_test_secret');
+    await user.click(modal.getByRole('button', { name: /Create Private Sync Gist/i }));
+
+    expect(await modal.findByRole('status')).toHaveTextContent(/Private Sync Gist created/i);
+    expect(modal.getByText('gist_ui_123')).toBeInTheDocument();
+    expect(remoteGistContent).not.toContain('github_pat_test_secret');
+
+    // Copy Pairing Code reveals valid base64 pairing code with security notice
+    await user.click(modal.getByRole('button', { name: /Copy Pairing Code/i }));
+    const preview = await modal.findByTestId('pairing-code-preview');
+    const codeInput = within(preview).getByRole('textbox') as HTMLInputElement;
+    const pairingCode = codeInput.value;
+    expect(decodePairingCode(pairingCode)).toEqual({
+      ok: true,
+      token: 'github_pat_test_secret',
+      gistId: 'gist_ui_123',
+    });
+
+    // Close Settings -> Top-bar 1-tap Sync button is now visible
+    await user.click(modal.getByRole('button', { name: 'Close settings' }));
+    const topBarSyncBtn = screen.getByRole('button', { name: /^Sync$/i });
+    expect(topBarSyncBtn).toBeVisible();
+
+    // Simulate another device adding a song and deleting Locked Out of Heaven via tombstone in remote Gist
+    const remoteParsed = JSON.parse(remoteGistContent);
+    remoteParsed.songs.push({
+      id: 'song-from-tablet',
+      title: 'Back in Black',
+      artist: 'AC/DC',
+      bpm: 94,
+      status: 'backlog',
+      externalLinks: {},
+      l3PlayAlong: false,
+      l4Drumless: false,
+      l5ColdRecall: false,
+      updatedAt: '2029-05-01T00:00:00.000Z',
+    });
+    remoteParsed.tombstones = {
+      songs: { 'song-locked-out-of-heaven': '2029-05-01T00:00:00.000Z' },
+    };
+    remoteGistContent = JSON.stringify(remoteParsed);
+
+    await user.click(topBarSyncBtn);
+    expect(await screen.findByTestId('sync-feedback-banner')).toHaveTextContent(/Synced/i);
+
+    await waitFor(async () => {
+      const songs = await repo.getAllSongs();
+      expect(songs.some((s) => s.id === 'song-from-tablet')).toBe(true);
+      expect(songs.some((s) => s.id === 'song-locked-out-of-heaven')).toBe(false);
+    });
+
+    // Disconnect Sync clears stored credentials and hides top-bar Sync button
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    const dialog2 = await screen.findByRole('dialog', { name: 'Settings' });
+    const modal2 = within(dialog2);
+    await user.click(modal2.getByRole('button', { name: /Disconnect Sync/i }));
+    expect(await modal2.findByRole('status')).toHaveTextContent(/disconnected/i);
+    expect(loadGistSyncConfig()).toBeNull();
+
+    // Paste Pairing Code reconnects cleanly
+    await user.type(modal2.getByLabelText(/Paste Pairing Code/i), pairingCode);
+    await user.click(modal2.getByRole('button', { name: /Apply Pairing Code/i }));
+    expect(await modal2.findByRole('status')).toHaveTextContent(/Pairing code applied/i);
+
+    // 401 error surfaces alert without losing local data
+    failNextWith401 = true;
+    await user.click(modal2.getByRole('button', { name: /Sync Now/i }));
+    expect(await modal2.findByRole('alert')).toHaveTextContent(/401 Unauthorized/i);
+    expect((await repo.getAllSongs()).some((s) => s.id === 'song-from-tablet')).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 {
   "c4": {
-    "contextMermaid": "flowchart LR\n    user[\"Person: Drummer (Tablet 1280x800 or Desktop)\"]\n    subgraph systemBoundary [\"Drummer Tracker System\"]\n        pwa[\"Software System: Drummer Tracker PWA (Offline-First React SPA)\"]\n    end\n    browser[\"Browser Platform (IndexedDB, Web Audio API, Service Worker, Screen Wake Lock)\"]\n    youtube[\"External System: YouTube IFrame API (Optional video + A-B loop)\"]\n    extTools[\"External Systems: Songsterr / Moises / Soundslice / Groove Scribe\"]\n\n    user -->|\"Practicing, logging reps, editing notation\"| pwa\n    pwa -->|\"Persists data, synthesizes audio, caches assets, keeps screen awake\"| browser\n    pwa -.->|\"Loads player script & controls playback when online\"| youtube\n    user -.->|\"Opens external charts/stems in new tab\"| extTools",
+    "contextMermaid": "flowchart LR\n    user[\"Person: Drummer (Tablet 1280x800 or Desktop)\"]\n    subgraph systemBoundary [\"Drummer Tracker System\"]\n        pwa[\"Software System: Drummer Tracker PWA (Offline-First React SPA)\"]\n    end\n    browser[\"Browser Platform (IndexedDB, localStorage, Web Audio API, Service Worker, Screen Wake Lock)\"]\n    youtube[\"External System: YouTube IFrame API (Optional video + A-B loop)\"]\n    gist[\"External System: GitHub Gist REST API (Optional manual private sync)\"]\n    extTools[\"External Systems: Songsterr / Moises / Soundslice / Groove Scribe\"]\n\n    user -->|\"Practicing, logging reps, editing notation\"| pwa\n    pwa -->|\"Persists data, synthesizes audio, caches assets, keeps screen awake\"| browser\n    pwa -.->|\"Loads player script & controls playback when online\"| youtube\n    pwa -.->|\"Manual 1-tap private Gist sync when configured\"| gist\n    user -.->|\"Opens external charts/stems in new tab\"| extTools",
     "containerMermaid": "flowchart TD\n    subgraph device [\"User Browser / Tablet PWA\"]\n        sw[\"Container: Service Worker (vite-plugin-pwa precache)\"]\n        spa[\"Container: React SPA (UI + Domain + Audio Engines)\"]\n        idb[(\"Container: IndexedDB 'drummer-tracker' (songs, sections, feeders, practiceLogs, meta)\")]\n    end\n    subgraph testing [\"Verification Containers\"]\n        vitest[\"Container: Vitest + jsdom + fake-indexeddb\"]\n        pw[\"Container: Playwright Chromium 1280x800 Touch\"]\n    end\n\n    sw -->|\"Serves cached assets offline\"| spa\n    spa <-->|\"Transactional async read/write via idb\"| idb\n    vitest -->|\"Imports src/ & injects isolated DrummerRepository\"| spa\n    pw -->|\"Drives built vite preview + real IndexedDB\"| sw"
   },
   "flows": [
@@ -186,11 +186,11 @@
     },
     {
       "id": "F6-backup-sync",
-      "title": "Portable JSON Backup, Smart Merge & Starter Sample Restore",
+      "title": "Portable JSON Backup, 1-Tap GitHub Gist Cloud Sync, Tombstones & Starter Restore",
       "screen": "settings",
-      "summary": "Exports self-contained JSON backups (including base64 chart screenshots), validates imports at the trust boundary, and merges or replaces IndexedDB atomically while preserving the single-Active song invariant.",
-      "userNeed": "Because Drummer Tracker runs 100% offline with no cloud account, drummers need a safe, reliable way to back up progress and sync songs, BPM logs, and chart screenshots between their PC and tablet without losing edits.",
-      "implementationOverview": "Settings lets users export a single self-contained versioned JSON file (including base64 chart screenshots) and import backups via Smart Merge (default: unions items by ID, newest updatedAt wins, preserves the single-Active song invariant) or Full Replace, both running atomically in IndexedDB. Users can also reload missing Starter Samples at any time without wiping custom songs or overriding their current Active focus song.",
+      "summary": "Exports/imports self-contained JSON backups and provides manual 1-tap Desktop <-> Tablet sync via a private GitHub Gist using Smart Merge, 90-day deletion tombstones, and device-local credentials.",
+      "userNeed": "Because Drummer Tracker runs 100% offline with zero backend server, drummers need both portable JSON backups and a fast, zero-friction 1-tap way to sync songs, BPM logs, SM-2 schedules, Feeders, deletions, and chart screenshots between Desktop and Tablet.",
+      "implementationOverview": "Settings offers both Portable JSON Backup (export/import with Smart Merge or Full Replace) and manual 1-tap Cloud Sync via a private GitHub Gist (drummer-tracker-sync.json) using a fine-grained Gists PAT stored strictly in device-local storage (excluded from backups and Gist payloads). Users can create a private Sync Gist in 1 tap, copy/paste a compact base64 Pairing Code to link a second device, trigger manual Pull -> Validate -> Merge -> Save Local -> Push from Settings or the top header bar Sync shortcut (hidden until configured), and disconnect to wipe local credentials. Lightweight 90-day deletion tombstones in IndexedDB meta propagate deletions cleanly across devices while letting newer edits or Reload Starter Samples beat and clear older tombstones.",
       "rules": [
         {
           "id": "F6-R1",
@@ -201,17 +201,28 @@
           "id": "F6-R2",
           "rule": "Reload Starter Samples restores missing starter songs, sections, and feeders without overwriting custom user songs.",
           "guard": "Preserves any existing Active focus song by demoting a restored starter Holiday to backlog."
+        },
+        {
+          "id": "F6-R3",
+          "rule": "Manual 1-tap Cloud Sync via private GitHub Gist (drummer-tracker-sync.json) supports Create Private Sync Gist, Copy/Paste Pairing Code, Settings Sync Now, top-bar 1-tap Sync (hidden until configured), and Disconnect Sync using Pull -> Validate -> Merge -> Save Local -> Push.",
+          "guard": "Runs only on explicit user tap (never automatically); fetches raw_url when truncated is true; skips PATCH when remote already matches merged state; warns >8 MB and blocks >10 MB; blocks offline and surfaces 401/404/rate-limit/corrupt-JSON errors without mutating local IndexedDB; excludes credentials from exported JSON backups and Gist payloads."
+        },
+        {
+          "id": "F6-R4",
+          "rule": "90-day deletion tombstones propagate song (with cascade sections), section, feeder, and practice log deletions across devices via Smart Merge while staying backwards-compatible with schemaVersion 1 backups.",
+          "guard": "Tombstones suppress older records (deletedAt >= updatedAt), newer edits or Reload Starter Samples beat and clear tombstones (updatedAt > deletedAt), and tombstones older than 90 days are automatically pruned on merge and export."
         }
       ],
       "modules": [
         "src/components/SettingsModal.tsx",
         "src/domain/backup.ts",
+        "src/domain/gistSync.ts",
         "src/domain/songStudio.ts",
         "src/storage/db.ts",
         "src/storage/seedData.ts",
         "src/App.tsx"
       ],
-      "mermaid": "flowchart LR\n    export[\"SettingsModal: Export JSON\"] --> build[\"backup.ts: createBackupPayload -> Blob download\"]\n    pick[\"SettingsModal: Choose .json file\"] --> parse[\"backup.ts: parseAndValidateBackup (schema, types, raster dataUrl)\"]\n    parse -->|Invalid| alert[\"Show role=alert error without touching IndexedDB\"]\n    parse -->|Valid| mode{\"Confirm Mode\"}\n    mode -->|Smart Merge| merge[\"db.ts: importBackup('merge') -> mergeBackupSmart (newest updatedAt + single-Active)\"]\n    mode -->|Full Replace| replace[\"db.ts: importBackup('replace') -> clear + atomic put + single-Active\"]\n    merge --> refresh[\"App.refreshSnapshot()\"]\n    replace --> refresh\n    reload[\"Reload Starter Samples\"] --> missing[\"db.ts: reloadStarterSamples -> computeMissingStarterSamples (keeps custom songs)\"]\n    missing --> refresh"
+      "mermaid": "flowchart LR\n    setup[\"SettingsModal: Token / Create Gist / Pairing Code\"] --> creds[\"gistSync.ts: Device-local localStorage (never in payload)\"]\n    tap[\"Top-Bar Sync or Settings Sync Now\"] --> pull[\"gistSync.ts: GET /gists/{id} (+ raw_url if truncated)\"]\n    pull --> parse[\"backup.ts: parseAndValidateBackup (schema, raster dataUrl, tombstones)\"]\n    parse -->|Invalid| alert[\"Show role=alert without touching IndexedDB\"]\n    parse -->|Valid| merge[\"db.ts: importBackup('merge') -> mergeBackupSmart + 90-day tombstones\"]\n    merge --> diff{\"Remote == Merged?\"}\n    diff -->|Yes| done[\"Skip PATCH + App.refreshSnapshot()\"]\n    diff -->|No| size{\"Payload <= 10 MB?\"}\n    size -->|No| block[\"Block PATCH with actionable size error\"]\n    size -->|Yes| push[\"PATCH /gists/{id} (warn if > 8 MB)\"]\n    push --> done\n    export[\"SettingsModal: Export / Import JSON\"] --> parse\n    reload[\"Reload Starter Samples\"] --> clear[\"db.ts: restore missing + fresh updatedAt + clear tombstones\"]"
     }
   ]
 }

@@ -1,5 +1,7 @@
+/** Portable JSON backup validation, 90-day deletion tombstones, Smart Merge, Full Replace, and starter sample restore. */
 import type {
   BackupPayload,
+  BackupTombstones,
   DrumHit,
   DrumPattern,
   DrumSubdivision,
@@ -22,7 +24,10 @@ import { normalizeRepeatCount } from './drumNotation';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 export const MAX_BACKUP_FILE_BYTES = 50 * 1024 * 1024;
+export const TOMBSTONE_MAX_AGE_DAYS = 90;
+const TOMBSTONE_MAX_AGE_MS = TOMBSTONE_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 
+export type TombstoneBucket = keyof BackupTombstones;
 export type BackupImportMode = 'merge' | 'replace';
 
 export interface BackupStoreData {
@@ -30,18 +35,23 @@ export interface BackupStoreData {
   sections: Section[];
   feeders: Feeder[];
   practiceLogs: PracticeLog[];
+  tombstones?: BackupTombstones;
 }
 
 export interface BackupMergeSummary {
   mode: BackupImportMode;
   songsAdded: number;
   songsUpdated: number;
+  songsDeleted: number;
   sectionsAdded: number;
   sectionsUpdated: number;
+  sectionsDeleted: number;
   feedersAdded: number;
   feedersUpdated: number;
+  feedersDeleted: number;
   logsAdded: number;
   logsUpdated: number;
+  logsDeleted: number;
   activeSongId: string | null;
 }
 
@@ -346,10 +356,65 @@ function validatePracticeLog(raw: unknown, idx: number): PracticeLog {
   };
 }
 
+const TOMBSTONE_BUCKETS: TombstoneBucket[] = ['songs', 'sections', 'feeders', 'practiceLogs'];
+
+function validateTombstoneMap(raw: unknown, ctx: string): Record<string, string> | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!isRecord(raw)) throw new Error(`${ctx} must be an object`);
+  const clean: Record<string, string> = {};
+  for (const [id, deletedAt] of Object.entries(raw)) {
+    if (!id.trim()) continue;
+    if (!isNonEmptyString(deletedAt) || !Number.isFinite(Date.parse(deletedAt))) {
+      throw new Error(`${ctx}.${id} must be a valid ISO timestamp`);
+    }
+    clean[id] = deletedAt;
+  }
+  return Object.keys(clean).length > 0 ? clean : undefined;
+}
+
+function validateTombstones(raw: unknown): BackupTombstones | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (!isRecord(raw)) throw new Error('tombstones must be an object');
+  const out: BackupTombstones = {};
+  for (const bucket of TOMBSTONE_BUCKETS) {
+    const validated = validateTombstoneMap(raw[bucket], `tombstones.${bucket}`);
+    if (validated) out[bucket] = validated;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+export function pruneTombstones(
+  tombstones: BackupTombstones | undefined,
+  now = new Date().toISOString(),
+): BackupTombstones | undefined {
+  if (!tombstones) return undefined;
+  const nowMs = Date.parse(now);
+  const out: BackupTombstones = {};
+
+  for (const bucket of TOMBSTONE_BUCKETS) {
+    const entries = tombstones[bucket];
+    if (!entries) continue;
+    const kept: Record<string, string> = {};
+    for (const [id, deletedAt] of Object.entries(entries)) {
+      if (!id.trim() || typeof deletedAt !== 'string') continue;
+      const deletedMs = Date.parse(deletedAt);
+      if (!Number.isFinite(deletedMs)) continue;
+      if (Number.isFinite(nowMs) && nowMs - deletedMs > TOMBSTONE_MAX_AGE_MS) continue;
+      kept[id] = deletedAt;
+    }
+    if (Object.keys(kept).length > 0) {
+      out[bucket] = kept;
+    }
+  }
+
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 export function createBackupPayload(
   snapshot: BackupStoreData,
   exportedAt = new Date().toISOString(),
 ): BackupPayload {
+  const tombstones = pruneTombstones(snapshot.tombstones, exportedAt);
   return {
     schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt,
@@ -357,6 +422,7 @@ export function createBackupPayload(
     sections: snapshot.sections,
     feeders: snapshot.feeders,
     practiceLogs: snapshot.practiceLogs,
+    ...(tombstones ? { tombstones } : {}),
   };
 }
 
@@ -400,6 +466,7 @@ export function parseAndValidateBackup(rawText: string): BackupValidationResult 
     const sections = parsed.sections.map(validateSection);
     const feeders = parsed.feeders.map(validateFeeder);
     const practiceLogs = parsed.practiceLogs.map(validatePracticeLog);
+    const tombstones = validateTombstones(parsed.tombstones);
 
     return {
       ok: true,
@@ -410,6 +477,7 @@ export function parseAndValidateBackup(rawText: string): BackupValidationResult 
         sections,
         feeders,
         practiceLogs,
+        ...(tombstones ? { tombstones } : {}),
       },
     };
   } catch (err) {
@@ -429,30 +497,104 @@ function compareTimestamp(a: string, b: string): number {
   return a.localeCompare(b);
 }
 
+function mergeTombstoneBucket(
+  localMap: Record<string, string> | undefined,
+  incomingMap: Record<string, string> | undefined,
+): Record<string, string> {
+  const merged: Record<string, string> = {};
+  for (const [id, deletedAt] of Object.entries(localMap ?? {})) {
+    merged[id] = deletedAt;
+  }
+  for (const [id, deletedAt] of Object.entries(incomingMap ?? {})) {
+    const existing = merged[id];
+    if (!existing || compareTimestamp(deletedAt, existing) > 0) {
+      merged[id] = deletedAt;
+    }
+  }
+  return merged;
+}
+
 function mergeByIdNewestWins<T extends { id: string; updatedAt: string }>(
   local: T[],
   incoming: T[],
-): { items: T[]; added: number; updated: number } {
-  const map = new Map<string, T>();
+  localTombstones: Record<string, string> | undefined,
+  incomingTombstones: Record<string, string> | undefined,
+): {
+  items: T[];
+  tombstones: Record<string, string>;
+  added: number;
+  updated: number;
+  deleted: number;
+} {
+  const mergedTombstones = mergeTombstoneBucket(localTombstones, incomingTombstones);
+  const localMap = new Map<string, T>();
   for (const item of local) {
-    map.set(item.id, item);
+    localMap.set(item.id, item);
   }
 
+  const incomingMap = new Map<string, T>();
+  for (const item of incoming) {
+    const prev = incomingMap.get(item.id);
+    if (!prev || compareTimestamp(item.updatedAt, prev.updatedAt) > 0) {
+      incomingMap.set(item.id, item);
+    }
+  }
+
+  const allIds = new Set<string>([...localMap.keys(), ...incomingMap.keys()]);
+  const resultMap = new Map<string, T>();
   let added = 0;
   let updated = 0;
+  let deleted = 0;
 
-  for (const candidate of incoming) {
-    const existing = map.get(candidate.id);
-    if (!existing) {
-      map.set(candidate.id, candidate);
+  for (const id of allIds) {
+    const loc = localMap.get(id);
+    const inc = incomingMap.get(id);
+
+    let winner: T;
+    let source: 'local' | 'incoming';
+    if (loc && inc) {
+      if (compareTimestamp(inc.updatedAt, loc.updatedAt) > 0) {
+        winner = inc;
+        source = 'incoming';
+      } else {
+        winner = loc;
+        source = 'local';
+      }
+    } else if (inc) {
+      winner = inc;
+      source = 'incoming';
+    } else {
+      winner = loc!;
+      source = 'local';
+    }
+
+    const deletedAt = mergedTombstones[id];
+    if (deletedAt) {
+      if (compareTimestamp(winner.updatedAt, deletedAt) > 0) {
+        // Newer edit or restoration beats the tombstone and clears it.
+        delete mergedTombstones[id];
+      } else {
+        // Tombstone suppresses older record.
+        if (loc) deleted += 1;
+        continue;
+      }
+    }
+
+    resultMap.set(id, winner);
+    if (!loc && source === 'incoming') {
       added += 1;
-    } else if (compareTimestamp(candidate.updatedAt, existing.updatedAt) > 0) {
-      map.set(candidate.id, candidate);
+    } else if (loc && source === 'incoming') {
       updated += 1;
     }
   }
 
-  return { items: Array.from(map.values()), added, updated };
+  return {
+    items: Array.from(resultMap.values()),
+    tombstones: mergedTombstones,
+    added,
+    updated,
+    deleted,
+  };
 }
 
 export function enforceSingleActiveSong(
@@ -483,10 +625,33 @@ export function mergeBackupSmart(
   incoming: BackupPayload,
   now = new Date().toISOString(),
 ): { merged: BackupStoreData; summary: BackupMergeSummary } {
-  const songsRes = mergeByIdNewestWins(local.songs, incoming.songs);
-  const sectionsRes = mergeByIdNewestWins(local.sections, incoming.sections);
-  const feedersRes = mergeByIdNewestWins(local.feeders, incoming.feeders);
-  const logsRes = mergeByIdNewestWins(local.practiceLogs, incoming.practiceLogs);
+  const localPruned = pruneTombstones(local.tombstones, now);
+  const incomingPruned = pruneTombstones(incoming.tombstones, now);
+
+  const songsRes = mergeByIdNewestWins(
+    local.songs,
+    incoming.songs,
+    localPruned?.songs,
+    incomingPruned?.songs,
+  );
+  const sectionsRes = mergeByIdNewestWins(
+    local.sections,
+    incoming.sections,
+    localPruned?.sections,
+    incomingPruned?.sections,
+  );
+  const feedersRes = mergeByIdNewestWins(
+    local.feeders,
+    incoming.feeders,
+    localPruned?.feeders,
+    incomingPruned?.feeders,
+  );
+  const logsRes = mergeByIdNewestWins(
+    local.practiceLogs,
+    incoming.practiceLogs,
+    localPruned?.practiceLogs,
+    incomingPruned?.practiceLogs,
+  );
 
   const validSongIds = new Set(songsRes.items.map((s) => s.id));
   const cleanSections = sectionsRes.items
@@ -496,23 +661,38 @@ export function mergeBackupSmart(
   const normalizedSongs = enforceSingleActiveSong(songsRes.items, cleanSections, now);
   const activeSong = normalizedSongs.find((s) => s.status === 'active') ?? null;
 
+  const nextTombstones = pruneTombstones(
+    {
+      songs: songsRes.tombstones,
+      sections: sectionsRes.tombstones,
+      feeders: feedersRes.tombstones,
+      practiceLogs: logsRes.tombstones,
+    },
+    now,
+  );
+
   return {
     merged: {
       songs: normalizedSongs,
       sections: cleanSections,
       feeders: feedersRes.items,
       practiceLogs: logsRes.items,
+      ...(nextTombstones ? { tombstones: nextTombstones } : {}),
     },
     summary: {
       mode: 'merge',
       songsAdded: songsRes.added,
       songsUpdated: songsRes.updated,
+      songsDeleted: songsRes.deleted,
       sectionsAdded: sectionsRes.added,
       sectionsUpdated: sectionsRes.updated,
+      sectionsDeleted: sectionsRes.deleted,
       feedersAdded: feedersRes.added,
       feedersUpdated: feedersRes.updated,
+      feedersDeleted: feedersRes.deleted,
       logsAdded: logsRes.added,
       logsUpdated: logsRes.updated,
+      logsDeleted: logsRes.deleted,
       activeSongId: activeSong?.id ?? null,
     },
   };
@@ -522,34 +702,51 @@ export function prepareFullReplace(
   incoming: BackupPayload,
   now = new Date().toISOString(),
 ): { data: BackupStoreData; summary: BackupMergeSummary } {
-  const uniqueSongs = Array.from(new Map(incoming.songs.map((s) => [s.id, s])).values());
-  const validSongIds = new Set(uniqueSongs.map((s) => s.id));
-  const uniqueSections = Array.from(new Map(incoming.sections.map((s) => [s.id, s])).values())
+  const pruned = pruneTombstones(incoming.tombstones, now);
+  const songsRes = mergeByIdNewestWins([], incoming.songs, undefined, pruned?.songs);
+  const sectionsRes = mergeByIdNewestWins([], incoming.sections, undefined, pruned?.sections);
+  const feedersRes = mergeByIdNewestWins([], incoming.feeders, undefined, pruned?.feeders);
+  const logsRes = mergeByIdNewestWins([], incoming.practiceLogs, undefined, pruned?.practiceLogs);
+
+  const validSongIds = new Set(songsRes.items.map((s) => s.id));
+  const uniqueSections = sectionsRes.items
     .filter((sec) => validSongIds.has(sec.songId))
     .sort((a, b) => a.order - b.order);
-  const uniqueFeeders = Array.from(new Map(incoming.feeders.map((f) => [f.id, f])).values());
-  const uniqueLogs = Array.from(new Map(incoming.practiceLogs.map((l) => [l.id, l])).values());
 
-  const normalizedSongs = enforceSingleActiveSong(uniqueSongs, uniqueSections, now);
+  const normalizedSongs = enforceSingleActiveSong(songsRes.items, uniqueSections, now);
   const activeSong = normalizedSongs.find((s) => s.status === 'active') ?? null;
+  const nextTombstones = pruneTombstones(
+    {
+      songs: songsRes.tombstones,
+      sections: sectionsRes.tombstones,
+      feeders: feedersRes.tombstones,
+      practiceLogs: logsRes.tombstones,
+    },
+    now,
+  );
 
   return {
     data: {
       songs: normalizedSongs,
       sections: uniqueSections,
-      feeders: uniqueFeeders,
-      practiceLogs: uniqueLogs,
+      feeders: feedersRes.items,
+      practiceLogs: logsRes.items,
+      ...(nextTombstones ? { tombstones: nextTombstones } : {}),
     },
     summary: {
       mode: 'replace',
       songsAdded: normalizedSongs.length,
       songsUpdated: 0,
+      songsDeleted: 0,
       sectionsAdded: uniqueSections.length,
       sectionsUpdated: 0,
-      feedersAdded: uniqueFeeders.length,
+      sectionsDeleted: 0,
+      feedersAdded: feedersRes.items.length,
       feedersUpdated: 0,
-      logsAdded: uniqueLogs.length,
+      feedersDeleted: 0,
+      logsAdded: logsRes.items.length,
       logsUpdated: 0,
+      logsDeleted: 0,
       activeSongId: activeSong?.id ?? null,
     },
   };

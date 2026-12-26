@@ -1,10 +1,17 @@
+/** Settings modal for local storage status, GitHub Gist Cloud Sync, portable JSON backup/Smart Merge, and starter sample restore. */
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Cloud,
+  Copy,
   Database,
   Download,
+  ExternalLink,
+  KeyRound,
+  RefreshCw,
   RotateCcw,
+  Unplug,
   Upload,
   Wifi,
   WifiOff,
@@ -19,6 +26,15 @@ import {
   type BackupMergeSummary,
   type StarterRestoreSummary,
 } from '../domain/backup';
+import {
+  decodePairingCode,
+  encodePairingCode,
+  isGistSyncConfigured,
+  normalizeGistId,
+  type CreateGistResult,
+  type GistSyncConfig,
+  type GistSyncResult,
+} from '../domain/gistSync';
 import { toLocalDateKey } from '../domain/practiceEngine';
 import type { StoreSnapshot } from '../storage/db';
 import { useDialog } from '../hooks/useDialog';
@@ -28,6 +44,12 @@ interface SettingsModalProps {
   onClose: () => void;
   snapshot: StoreSnapshot;
   isOnline: boolean;
+  syncConfig: GistSyncConfig | null;
+  syncing: boolean;
+  onSaveSyncConfig: (config: GistSyncConfig) => GistSyncConfig;
+  onDisconnectSync: () => void;
+  onCreateSyncGist: (token: string) => Promise<CreateGistResult>;
+  onSyncNow: () => Promise<GistSyncResult>;
   onImportBackup: (
     payload: BackupPayload,
     mode: BackupImportMode,
@@ -57,6 +79,12 @@ export function SettingsModal({
   onClose,
   snapshot,
   isOnline,
+  syncConfig,
+  syncing,
+  onSaveSyncConfig,
+  onDisconnectSync,
+  onCreateSyncGist,
+  onSyncNow,
   onImportBackup,
   onReloadSamples,
 }: SettingsModalProps) {
@@ -70,6 +98,11 @@ export function SettingsModal({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const [tokenInput, setTokenInput] = useState('');
+  const [gistIdInput, setGistIdInput] = useState('');
+  const [pairingInput, setPairingInput] = useState('');
+  const [revealedPairingCode, setRevealedPairingCode] = useState<string | null>(null);
+
   useEffect(() => {
     if (!open) {
       setPendingImport(null);
@@ -77,10 +110,18 @@ export function SettingsModal({
       setStatusMessage(null);
       setErrorMessage(null);
       setBusy(false);
+      setPairingInput('');
+      setRevealedPairingCode(null);
+    } else {
+      setTokenInput(syncConfig?.token ?? '');
+      setGistIdInput(syncConfig?.gistId ?? '');
     }
-  }, [open]);
+  }, [open, syncConfig]);
 
   if (!open) return null;
+
+  const isConfigured = isGistSyncConfigured(syncConfig);
+  const controlsDisabled = busy || syncing;
 
   const swControlled =
     typeof navigator !== 'undefined' && Boolean(navigator.serviceWorker?.controller);
@@ -172,7 +213,7 @@ export function SettingsModal({
   }
 
   async function handleReloadSamples() {
-    if (busy) return;
+    if (controlsDisabled) return;
     setBusy(true);
     setErrorMessage(null);
     setStatusMessage(null);
@@ -193,6 +234,116 @@ export function SettingsModal({
     } finally {
       setBusy(false);
     }
+  }
+
+  async function handleCreatePrivateGist() {
+    if (controlsDisabled) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const trimmed = tokenInput.trim();
+    if (!trimmed) {
+      setErrorMessage('Enter your GitHub fine-grained token (Gists: Read & Write) first.');
+      return;
+    }
+    const result = await onCreateSyncGist(trimmed);
+    if (!result.ok) {
+      setErrorMessage(result.error);
+      return;
+    }
+    setGistIdInput(result.gistId);
+    setRevealedPairingCode(null);
+    setStatusMessage(
+      result.warning
+        ? `Private Sync Gist created (${result.gistId}). ${result.warning}`
+        : `Private Sync Gist created (${result.gistId}). Use Copy Pairing Code to link your tablet.`,
+    );
+  }
+
+  function handleSaveSyncSettings() {
+    if (controlsDisabled) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const trimmedToken = tokenInput.trim();
+    const normalizedGist = normalizeGistId(gistIdInput);
+    if (!trimmedToken) {
+      setErrorMessage('Enter your GitHub fine-grained token.');
+      return;
+    }
+    if (!normalizedGist) {
+      setErrorMessage('Enter a valid Gist ID (or gist.github.com URL), or tap Create Private Sync Gist.');
+      return;
+    }
+    const saved = onSaveSyncConfig({
+      token: trimmedToken,
+      gistId: normalizedGist,
+      ...(syncConfig?.lastSyncedAt ? { lastSyncedAt: syncConfig.lastSyncedAt } : {}),
+      ...(syncConfig?.lastSyncSummary ? { lastSyncSummary: syncConfig.lastSyncSummary } : {}),
+    });
+    setTokenInput(saved.token);
+    setGistIdInput(saved.gistId);
+    setRevealedPairingCode(null);
+    setStatusMessage('Cloud Sync connected on this device. Tap Sync Now whenever you want to sync.');
+  }
+
+  function handleApplyPairingCode() {
+    if (controlsDisabled) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const decoded = decodePairingCode(pairingInput);
+    if (!decoded.ok) {
+      setErrorMessage(decoded.error);
+      return;
+    }
+    const saved = onSaveSyncConfig({ token: decoded.token, gistId: decoded.gistId });
+    setTokenInput(saved.token);
+    setGistIdInput(saved.gistId);
+    setPairingInput('');
+    setRevealedPairingCode(null);
+    setStatusMessage('Pairing code applied. Tap Sync Now to merge your data from GitHub Gist.');
+  }
+
+  async function handleCopyPairingCode() {
+    if (!isConfigured || !syncConfig) return;
+    setErrorMessage(null);
+    const code = encodePairingCode(syncConfig);
+    setRevealedPairingCode(code);
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(code);
+        setStatusMessage(
+          'Pairing code copied to clipboard. Paste it into Settings → Cloud Sync on your other device, then delete it from messages.',
+        );
+        return;
+      }
+    } catch {
+      // Fallback to showing the pairing code box below.
+    }
+    setStatusMessage(
+      'Pairing code generated below. Copy it to your other device and keep it private.',
+    );
+  }
+
+  async function handleSyncNowClick() {
+    if (controlsDisabled) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
+    const result = await onSyncNow();
+    if (!result.ok) {
+      setErrorMessage(result.error);
+      return;
+    }
+    setStatusMessage(result.warning ? `${result.message} ${result.warning}` : result.message);
+  }
+
+  function handleDisconnectClick() {
+    if (controlsDisabled) return;
+    onDisconnectSync();
+    setTokenInput('');
+    setGistIdInput('');
+    setPairingInput('');
+    setRevealedPairingCode(null);
+    setErrorMessage(null);
+    setStatusMessage('Cloud Sync disconnected and credentials cleared from this device.');
   }
 
   return (
@@ -258,6 +409,188 @@ export function SettingsModal({
             </div>
           </section>
 
+          <section className="settings-card" data-testid="cloud-sync-card">
+            <div className="settings-card-title">
+              <Cloud size={18} aria-hidden="true" />
+              <h3>Cloud Sync (GitHub Gist)</h3>
+              {isConfigured && <span className="sync-connected-pill">Connected · Manual</span>}
+            </div>
+            <p className="muted-text">
+              Sync songs, BPM progress, SM-2 schedules, Feeders, logs, and chart screenshots between Desktop and Tablet via your own private GitHub Gist. Sync runs only when you tap <strong>Sync</strong>.
+            </p>
+            <p className="sync-setup-hint">
+              Create a fine-grained GitHub Personal Access Token scoped strictly to{' '}
+              <strong>Account permissions → Gists: Read &amp; Write</strong>.{' '}
+              <a
+                href="https://github.com/settings/personal-access-tokens/new"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sync-doc-link"
+              >
+                Create token on GitHub <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            </p>
+
+            {isConfigured && syncConfig ? (
+              <div className="sync-connected-box">
+                <div className="sync-meta-row">
+                  <span className="muted-text">Private Gist ID:</span>
+                  <code className="sync-gist-code">{syncConfig.gistId}</code>
+                </div>
+                <div className="sync-meta-row">
+                  <span className="muted-text">Last synced:</span>
+                  <span>
+                    {syncConfig.lastSyncedAt
+                      ? new Date(syncConfig.lastSyncedAt).toLocaleString()
+                      : 'Not synced yet'}
+                  </span>
+                </div>
+                {syncConfig.lastSyncSummary && (
+                  <p className="muted-text sync-last-summary">{syncConfig.lastSyncSummary}</p>
+                )}
+
+                <div className="settings-actions">
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={controlsDisabled}
+                    onClick={() => void handleSyncNowClick()}
+                  >
+                    <RefreshCw
+                      size={16}
+                      className={syncing ? 'is-spinning' : undefined}
+                      aria-hidden="true"
+                    />
+                    {syncing ? 'Syncing…' : 'Sync Now'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    disabled={controlsDisabled}
+                    onClick={() => void handleCopyPairingCode()}
+                  >
+                    <Copy size={16} aria-hidden="true" />
+                    Copy Pairing Code
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-danger-outline"
+                    disabled={controlsDisabled}
+                    onClick={handleDisconnectClick}
+                  >
+                    <Unplug size={16} aria-hidden="true" />
+                    Disconnect Sync
+                  </button>
+                </div>
+
+                {revealedPairingCode && (
+                  <div className="sync-pairing-preview" data-testid="pairing-code-preview">
+                    <label htmlFor="sync-pairing-readonly" className="sync-field-label">
+                      Pairing Code (for your other device)
+                    </label>
+                    <input
+                      id="sync-pairing-readonly"
+                      type="text"
+                      className="sync-input sync-code-input"
+                      readOnly
+                      value={revealedPairingCode}
+                      onFocus={(e) => e.currentTarget.select()}
+                    />
+                    <p className="sync-security-note">
+                      Contains your GitHub token — paste only on your own devices and delete it from chats afterward.
+                    </p>
+                  </div>
+                )}
+
+                <p className="sync-security-note">
+                  Credentials stay strictly on this device and are excluded from JSON exports and Gist uploads.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="sync-form-grid">
+                  <label className="sync-field" htmlFor="sync-github-token">
+                    <span className="sync-field-label">GitHub Token (Gists Read &amp; Write)</span>
+                    <input
+                      id="sync-github-token"
+                      type="password"
+                      className="sync-input"
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="github_pat_..."
+                      value={tokenInput}
+                      disabled={controlsDisabled}
+                      onChange={(e) => setTokenInput(e.target.value)}
+                    />
+                  </label>
+                  <label className="sync-field" htmlFor="sync-gist-id">
+                    <span className="sync-field-label">Gist ID (optional if creating new)</span>
+                    <input
+                      id="sync-gist-id"
+                      type="text"
+                      className="sync-input"
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="Leave blank to create a new private Gist"
+                      value={gistIdInput}
+                      disabled={controlsDisabled}
+                      onChange={(e) => setGistIdInput(e.target.value)}
+                    />
+                  </label>
+                </div>
+
+                <div className="settings-actions">
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={controlsDisabled}
+                    onClick={() => void handleCreatePrivateGist()}
+                  >
+                    <Cloud size={16} aria-hidden="true" />
+                    {syncing ? 'Creating…' : 'Create Private Sync Gist'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    disabled={controlsDisabled}
+                    onClick={handleSaveSyncSettings}
+                  >
+                    Save Sync Settings
+                  </button>
+                </div>
+
+                <div className="sync-pairing-box">
+                  <label className="sync-field" htmlFor="sync-pairing-code">
+                    <span className="sync-field-label">
+                      <KeyRound size={14} aria-hidden="true" /> Second Device? Paste Pairing Code
+                    </span>
+                    <input
+                      id="sync-pairing-code"
+                      type="text"
+                      className="sync-input sync-code-input"
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="Paste base64 pairing code copied from your first device"
+                      value={pairingInput}
+                      disabled={controlsDisabled}
+                      onChange={(e) => setPairingInput(e.target.value)}
+                    />
+                  </label>
+                  <div className="settings-actions">
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      disabled={controlsDisabled}
+                      onClick={handleApplyPairingCode}
+                    >
+                      Apply Pairing Code
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+
           <section className="settings-card">
             <div className="settings-card-title">
               <Download size={18} aria-hidden="true" />
@@ -270,7 +603,7 @@ export function SettingsModal({
               <button
                 type="button"
                 className="btn-secondary"
-                disabled={busy}
+                disabled={controlsDisabled}
                 onClick={handleExportJson}
               >
                 <Download size={16} aria-hidden="true" />
@@ -279,7 +612,7 @@ export function SettingsModal({
               <button
                 type="button"
                 className="btn-secondary"
-                disabled={busy}
+                disabled={controlsDisabled}
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Upload size={16} aria-hidden="true" />
@@ -336,7 +669,7 @@ export function SettingsModal({
                   <button
                     type="button"
                     className="btn-primary"
-                    disabled={busy}
+                    disabled={controlsDisabled}
                     onClick={() => void handleConfirmImport()}
                   >
                     Confirm Import
@@ -344,7 +677,7 @@ export function SettingsModal({
                   <button
                     type="button"
                     className="btn-secondary"
-                    disabled={busy}
+                    disabled={controlsDisabled}
                     onClick={() => setPendingImport(null)}
                   >
                     Cancel
@@ -366,7 +699,7 @@ export function SettingsModal({
               <button
                 type="button"
                 className="btn-secondary"
-                disabled={busy}
+                disabled={controlsDisabled}
                 onClick={() => void handleReloadSamples()}
               >
                 <RotateCcw size={16} aria-hidden="true" />

@@ -6,6 +6,7 @@ import {
   Gauge,
   ListMusic,
   Moon,
+  RefreshCw,
   Settings,
   Sliders,
   Sun,
@@ -13,6 +14,17 @@ import {
 } from 'lucide-react';
 import type { AppTab, BackupPayload, Feeder, PracticeLog, Section, Song, SongStatus } from './domain/types';
 import type { BackupImportMode, BackupMergeSummary, StarterRestoreSummary } from './domain/backup';
+import {
+  clearGistSyncConfig,
+  createPrivateSyncGist,
+  isGistSyncConfigured,
+  loadGistSyncConfig,
+  runGistSync,
+  saveGistSyncConfig,
+  type CreateGistResult,
+  type GistSyncConfig,
+  type GistSyncResult,
+} from './domain/gistSync';
 import {
   createInitialColdRecallSm2,
   createInitialHotspotSm2,
@@ -66,6 +78,13 @@ export function App({ repository = drummerRepository }: AppProps) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [writeError, setWriteError] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [syncConfig, setSyncConfig] = useState<GistSyncConfig | null>(() => loadGistSyncConfig());
+  const [syncing, setSyncing] = useState(false);
+  const [syncBanner, setSyncBanner] = useState<{
+    kind: 'success' | 'warning' | 'error';
+    text: string;
+  } | null>(null);
+  const syncingRef = useRef(false);
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
   );
@@ -249,6 +268,90 @@ export function App({ repository = drummerRepository }: AppProps) {
     }
   }
 
+  function handleSaveSyncConfig(next: GistSyncConfig): GistSyncConfig {
+    const saved = saveGistSyncConfig(next);
+    setSyncConfig(saved);
+    return saved;
+  }
+
+  function handleDisconnectSync() {
+    clearGistSyncConfig();
+    setSyncConfig(null);
+    setSyncBanner(null);
+  }
+
+  async function handleCreateSyncGist(token: string): Promise<CreateGistResult> {
+    if (syncingRef.current) {
+      return { ok: false, error: 'A sync operation is already in progress.' };
+    }
+    syncingRef.current = true;
+    setSyncing(true);
+    try {
+      const latestSnapshot = await repository.getSnapshot();
+      const result = await createPrivateSyncGist(token, latestSnapshot, undefined, isOnline);
+      if (result.ok) {
+        const now = new Date().toISOString();
+        const saved = saveGistSyncConfig({
+          token,
+          gistId: result.gistId,
+          lastSyncedAt: now,
+          lastSyncSummary: 'Created private Sync Gist and uploaded current data.',
+        });
+        setSyncConfig(saved);
+      }
+      return result;
+    } finally {
+      syncingRef.current = false;
+      setSyncing(false);
+    }
+  }
+
+  async function handleSyncNow(): Promise<GistSyncResult> {
+    if (!isGistSyncConfigured(syncConfig)) {
+      const errResult: GistSyncResult = {
+        ok: false,
+        error: 'Cloud Sync is not configured yet. Open Settings to connect a GitHub Gist.',
+      };
+      setSyncBanner({ kind: 'error', text: errResult.error });
+      return errResult;
+    }
+    if (syncingRef.current) {
+      return { ok: false, error: 'Sync is already running.' };
+    }
+    syncingRef.current = true;
+    setSyncing(true);
+    setSyncBanner(null);
+    try {
+      const result = await runGistSync({
+        config: syncConfig,
+        repository,
+        isOnline,
+      });
+      if (result.ok) {
+        await refreshSnapshot();
+        const updated = saveGistSyncConfig({
+          ...syncConfig,
+          lastSyncedAt: result.syncedAt,
+          lastSyncSummary: result.message,
+        });
+        setSyncConfig(updated);
+        setSyncBanner({
+          kind: result.warning ? 'warning' : 'success',
+          text: result.warning ? `${result.message} ${result.warning}` : result.message,
+        });
+      } else {
+        if (result.localUpdated) {
+          await refreshSnapshot();
+        }
+        setSyncBanner({ kind: 'error', text: result.error });
+      }
+      return result;
+    } finally {
+      syncingRef.current = false;
+      setSyncing(false);
+    }
+  }
+
   function handleOpenSongStudio(songId: string) {
     setSelectedSongId(songId);
     setActiveTab('songs');
@@ -296,6 +399,28 @@ export function App({ repository = drummerRepository }: AppProps) {
         </div>
 
         <div className="top-bar-actions">
+          {isGistSyncConfigured(syncConfig) && (
+            <button
+              type="button"
+              className={`sync-button ${syncing ? 'is-syncing' : ''}`}
+              disabled={syncing}
+              aria-busy={syncing}
+              title={
+                syncConfig.lastSyncedAt
+                  ? `Sync with GitHub Gist (last synced ${new Date(syncConfig.lastSyncedAt).toLocaleString()})`
+                  : 'Sync with GitHub Gist'
+              }
+              onClick={() => void handleSyncNow()}
+            >
+              <RefreshCw
+                size={18}
+                className={syncing ? 'is-spinning' : undefined}
+                aria-hidden="true"
+              />
+              <span>{syncing ? 'Syncing…' : 'Sync'}</span>
+            </button>
+          )}
+
           <button
             type="button"
             className={`wake-button ${wakeLock.active ? 'is-active' : ''}`}
@@ -350,6 +475,24 @@ export function App({ repository = drummerRepository }: AppProps) {
         </div>
         <NavMetronomeBar metronome={metronome} />
       </nav>
+
+      {!settingsOpen && syncBanner && (
+        <div
+          className={`sync-feedback-banner is-${syncBanner.kind}`}
+          data-testid="sync-feedback-banner"
+          role={syncBanner.kind === 'error' ? 'alert' : 'status'}
+        >
+          <span>{syncBanner.text}</span>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Dismiss sync status"
+            onClick={() => setSyncBanner(null)}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       {metronome.audioError && (
         <div className="wake-error-banner" role="alert">
@@ -457,6 +600,12 @@ export function App({ repository = drummerRepository }: AppProps) {
         onClose={() => setSettingsOpen(false)}
         snapshot={snapshot}
         isOnline={isOnline}
+        syncConfig={syncConfig}
+        syncing={syncing}
+        onSaveSyncConfig={handleSaveSyncConfig}
+        onDisconnectSync={handleDisconnectSync}
+        onCreateSyncGist={handleCreateSyncGist}
+        onSyncNow={handleSyncNow}
         onImportBackup={handleImportBackup}
         onReloadSamples={handleReloadSamples}
       />
