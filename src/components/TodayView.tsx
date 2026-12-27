@@ -26,7 +26,9 @@ import type {
   PracticeMode,
   Section,
   Song,
+  TimeSignature,
 } from '../domain/types';
+import { resolveTimeSignature } from '../domain/drumNotation';
 import type { SectionPatch } from '../storage/db';
 import {
   STREAK_TARGET,
@@ -68,7 +70,7 @@ interface TodayViewProps {
   onRateDueReview: (item: DueReviewItem, rating: Sm2Rating) => Promise<boolean>;
   onSavePracticeLog: (log: PracticeLog) => Promise<boolean>;
   onDeletePracticeLog: (logId: string) => Promise<boolean>;
-  onSyncMetronomeBpm?: (bpm: number) => void;
+  onSyncMetronomeBpm?: (bpm: number, syncKey?: string, timeSignature?: TimeSignature) => void;
 }
 
 const STREAK_INDICES = [0, 1, 2, 3, 4] as const;
@@ -562,8 +564,14 @@ export function TodayView({
                         <button
                           type="button"
                           className="btn-secondary sync-bpm-btn"
-                          title={`Sync nav-bar metronome to ${selectedFeeder.name} (${selectedFeeder.defaultBpm} BPM)`}
-                          onClick={() => onSyncMetronomeBpm?.(selectedFeeder.defaultBpm)}
+                          title={`Sync nav-bar metronome to ${selectedFeeder.name} (${selectedFeeder.defaultBpm} BPM · ${resolveTimeSignature(selectedFeeder.pattern?.timeSignature)})`}
+                          onClick={() =>
+                            onSyncMetronomeBpm?.(
+                              selectedFeeder.defaultBpm,
+                              undefined,
+                              resolveTimeSignature(selectedFeeder.pattern?.timeSignature),
+                            )
+                          }
                         >
                           <Gauge size={15} aria-hidden="true" />
                           <span>Sync {selectedFeeder.defaultBpm} BPM</span>
@@ -823,8 +831,14 @@ export function TodayView({
                             <button
                               type="button"
                               className="btn-secondary sync-bpm-btn"
-                              title={`Sync nav-bar metronome to ${selectedHotspot.name} (${selectedHotspot.workingBpm} BPM)`}
-                              onClick={() => onSyncMetronomeBpm?.(selectedHotspot.workingBpm)}
+                              title={`Sync nav-bar metronome to ${selectedHotspot.name} (${selectedHotspot.workingBpm} BPM · ${resolveTimeSignature(selectedHotspot.pattern?.timeSignature)})`}
+                              onClick={() =>
+                                onSyncMetronomeBpm?.(
+                                  selectedHotspot.workingBpm,
+                                  undefined,
+                                  resolveTimeSignature(selectedHotspot.pattern?.timeSignature),
+                                )
+                              }
                             >
                               <Gauge size={15} aria-hidden="true" />
                               <span>Sync {selectedHotspot.workingBpm} BPM</span>

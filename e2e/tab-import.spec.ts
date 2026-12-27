@@ -34,6 +34,13 @@ const E2E_MUSICXML = `<?xml version="1.0" encoding="UTF-8"?>
       <note><unpitched><display-step>F</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P1-I37"/><type>quarter</type></note>
       <note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>4</duration><instrument id="P1-I39"/><type>quarter</type></note>
     </measure>
+    <measure number="3">
+      <attributes><divisions>4</divisions><time><beats>6</beats><beat-type>8</beat-type></time></attributes>
+      <direction><direction-type><rehearsal>Bridge 6/8</rehearsal></direction-type></direction>
+      <note><unpitched><display-step>F</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P1-I37"/><type>quarter</type></note>
+      <note><unpitched><display-step>C</display-step><display-octave>5</display-octave></unpitched><duration>4</duration><instrument id="P1-I39"/><type>quarter</type></note>
+      <note><unpitched><display-step>F</display-step><display-octave>4</display-octave></unpitched><duration>4</duration><instrument id="P1-I37"/><type>quarter</type></note>
+    </measure>
   </part>
 </score-partwise>`;
 
@@ -59,6 +66,7 @@ test.describe('Guided Guitar Pro / MusicXML Song Onboarding (#22)', () => {
     });
 
     await expect(dialog.getByTestId('tab-review-panel')).toBeVisible();
+    await expect(dialog.getByTestId('tab-review-panel').getByText('6/8', { exact: true })).toBeVisible();
     await expect(dialog.getByLabel(/Title \*/i)).toHaveValue('Times Like These');
     await expect(dialog.getByLabel(/Artist \*/i)).toHaveValue('Foo Fighters');
     await expect(dialog.getByLabel(/BPM \*/i)).toHaveValue('145');
@@ -70,7 +78,13 @@ test.describe('Guided Guitar Pro / MusicXML Song Onboarding (#22)', () => {
     const sectionsPane = page.getByLabel('Song Sections');
     await expect(sectionsPane.getByText('Intro Riff')).toBeVisible();
     await expect(sectionsPane.getByText('Verse 1')).toBeVisible();
+    await expect(sectionsPane.getByText('Bridge 6/8')).toBeVisible();
     await expect(page.getByTestId('drum-staff-svg')).toBeVisible();
+
+    // Selecting Bridge 6/8 displays its 6/8 staff and auto-syncs nav-bar metronome to 6/8
+    await sectionsPane.getByText('Bridge 6/8').click();
+    await expect(page.getByTestId('drum-staff-svg')).toHaveAttribute('data-time-signature', '6/8');
+    await expect(page.getByTestId('nav-metronome-meter')).toHaveText('6/8');
 
     // Persists across reload
     await page.reload();

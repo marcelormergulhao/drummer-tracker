@@ -362,4 +362,52 @@ describe('3-Way Drum Notation Studio, Synth Preview, Screenshots & Custom Feeder
       expect(feeders.some((f) => f.name === 'Paradiddle Groove Pro')).toBe(false);
     });
   });
+
+  // @rule F5-R1
+  it('switches time signature in DrumNotationEditor (6/8, 7/8, 12/8), disables Triplets on /8 meters, syncs nav-bar meter, and persists to IndexedDB', async () => {
+    const user = userEvent.setup();
+    installFakeAudioContext();
+    const repo = makeRepo('multi-meter-editor');
+    render(<App repository={repo} />);
+    await openHolidayStudio(user);
+
+    const staff = await screen.findByTestId('drum-staff-svg');
+    expect(staff).toHaveAttribute('data-time-signature', '4/4');
+
+    const meterSelect = screen.getByLabelText('Time signature');
+    const tripletsBtn = screen.getByRole('button', { name: 'Triplets' });
+    expect(tripletsBtn).not.toBeDisabled();
+
+    // Switch to 7/8 -> Triplets disables, staff updates to 7/8, nav-bar metronome auto-syncs to 7/8 (7 dots)
+    await user.selectOptions(meterSelect, '7/8');
+    await waitFor(() => {
+      expect(staff).toHaveAttribute('data-time-signature', '7/8');
+      expect(tripletsBtn).toBeDisabled();
+      expect(screen.getByTestId('nav-metronome-meter')).toHaveTextContent('7/8');
+      expect(screen.getByTestId('nav-metronome-pulse')).toHaveAttribute('data-beats', '7');
+    });
+
+    // Open grid and verify 14 step columns (7 eighth notes × 2 sixteenths), preserving overlapping hits from 4/4
+    await user.click(screen.getByRole('button', { name: /Edit Grid/i }));
+    expect(screen.getByRole('button', { name: /Kick bar 1 step 13 \(7\):/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Kick bar 1 step 14 \(&\):/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Kick bar 1 step 15/i })).not.toBeInTheDocument();
+
+    // Verify IndexedDB persisted timeSignature: '7/8'
+    await waitFor(async () => {
+      const sections = await repo.getSectionsBySong('song-holiday');
+      const intro = sections.find((s) => s.id === 'sec-holiday-intro');
+      expect(intro?.pattern?.timeSignature).toBe('7/8');
+      expect(intro?.pattern?.subdivision).toBe('16th');
+    });
+
+    // Switch to 3/4 -> Triplets re-enables and nav-bar updates to 3/4 (3 dots)
+    await user.selectOptions(meterSelect, '3/4');
+    await waitFor(() => {
+      expect(staff).toHaveAttribute('data-time-signature', '3/4');
+      expect(tripletsBtn).not.toBeDisabled();
+      expect(screen.getByTestId('nav-metronome-meter')).toHaveTextContent('3/4');
+      expect(screen.getByTestId('nav-metronome-pulse')).toHaveAttribute('data-beats', '3');
+    });
+  });
 });

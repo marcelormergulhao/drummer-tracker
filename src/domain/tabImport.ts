@@ -1,6 +1,21 @@
-/** Pure Guitar Pro / MusicXML drum-track analyzer: sections, 4/4 grooves, technique tags, hotspots, and YouTube offset math. */
-import type { DrumHit, DrumPattern, DrumSubdivision, DrumVoice, Section } from './types';
-import { DRUM_VOICES, clampRepeatCount, getStepsPerBar } from './drumNotation';
+/** Pure Guitar Pro / MusicXML drum-track analyzer: sections, multi-meter grooves, technique tags, hotspots, and YouTube offset math. */
+import type {
+  DrumHit,
+  DrumPattern,
+  DrumSubdivision,
+  DrumVoice,
+  Section,
+  TimeSignature,
+} from './types';
+import {
+  DEFAULT_TIME_SIGNATURE,
+  DRUM_VOICES,
+  clampRepeatCount,
+  getStepsPerBar,
+  getTimeSignatureSpec,
+  parseTimeSignature,
+  resolveTimeSignature,
+} from './drumNotation';
 import { BUILT_IN_TECHNIQUE_TAGS, makeSectionRecord } from './songStudio';
 
 export const SUPPORTED_TAB_EXTENSIONS = [
@@ -199,31 +214,42 @@ function normalizeLabel(text?: string): string {
   return (text ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function chooseBarSubdivision(hits: ParsedTabHit[]): DrumSubdivision {
-  if (hits.length === 0) return '16th';
+function chooseBarSubdivision(
+  hits: ParsedTabHit[],
+  timeSignature: TimeSignature,
+): DrumSubdivision {
+  const spec = getTimeSignatureSpec(timeSignature);
+  if (!spec.supportsTriplet || hits.length === 0) return '16th';
+
+  const steps16 = getStepsPerBar('16th', timeSignature);
+  const stepsTriplet = getStepsPerBar('triplet', timeSignature);
   let err16 = 0;
-  let err12 = 0;
+  let errTriplet = 0;
   let pureTripletHits = 0;
   let pure16thHits = 0;
 
   for (const h of hits) {
     const pos = Math.max(0, Math.min(0.9999, h.posInBar));
-    const d16 = Math.abs(pos * 16 - Math.round(pos * 16)) / 16;
-    const d12 = Math.abs(pos * 12 - Math.round(pos * 12)) / 12;
+    const d16 = Math.abs(pos * steps16 - Math.round(pos * steps16)) / steps16;
+    const dTriplet = Math.abs(pos * stepsTriplet - Math.round(pos * stepsTriplet)) / stepsTriplet;
     err16 += d16;
-    err12 += d12;
-    if (d12 < 0.015 && d16 > 0.02) pureTripletHits += 1;
-    if (d16 < 0.015 && d12 > 0.02) pure16thHits += 1;
+    errTriplet += dTriplet;
+    if (dTriplet < 0.015 && d16 > 0.02) pureTripletHits += 1;
+    if (d16 < 0.015 && dTriplet > 0.02) pure16thHits += 1;
   }
 
-  if (pureTripletHits >= 2 && pureTripletHits > pure16thHits && err12 < err16 * 0.85) {
+  if (pureTripletHits >= 2 && pureTripletHits > pure16thHits && errTriplet < err16 * 0.85) {
     return 'triplet';
   }
   return '16th';
 }
 
-function quantizeSingleBar(hits: ParsedTabHit[], subdivision: DrumSubdivision): DrumPattern {
-  const steps = getStepsPerBar(subdivision);
+function quantizeSingleBar(
+  hits: ParsedTabHit[],
+  subdivision: DrumSubdivision,
+  timeSignature: TimeSignature,
+): DrumPattern {
+  const steps = getStepsPerBar(subdivision, timeSignature);
   const rows: Partial<Record<DrumVoice, (DrumHit | null)[]>> = {};
 
   for (const h of hits) {
@@ -236,11 +262,16 @@ function quantizeSingleBar(hits: ParsedTabHit[], subdivision: DrumSubdivision): 
     }
   }
 
-  return { bars: 1, subdivision, rows };
+  return {
+    bars: 1,
+    subdivision,
+    ...(timeSignature !== DEFAULT_TIME_SIGNATURE ? { timeSignature } : {}),
+    rows,
+  };
 }
 
 function patternFingerprint(pattern: DrumPattern): string {
-  const parts: string[] = [pattern.subdivision];
+  const parts: string[] = [resolveTimeSignature(pattern.timeSignature), pattern.subdivision];
   for (const spec of DRUM_VOICES) {
     const row = pattern.rows[spec.id];
     if (!row) continue;
@@ -252,7 +283,8 @@ function patternFingerprint(pattern: DrumPattern): string {
 
 function mergeTwoBars(barA: DrumPattern, barB: DrumPattern): DrumPattern {
   const subdivision = barA.subdivision;
-  const stepsPerBar = getStepsPerBar(subdivision);
+  const timeSignature = resolveTimeSignature(barA.timeSignature);
+  const stepsPerBar = getStepsPerBar(subdivision, timeSignature);
   const rows: Partial<Record<DrumVoice, (DrumHit | null)[]>> = {};
 
   for (const spec of DRUM_VOICES) {
@@ -267,7 +299,12 @@ function mergeTwoBars(barA: DrumPattern, barB: DrumPattern): DrumPattern {
     rows[spec.id] = combined;
   }
 
-  return { bars: 2, subdivision, rows };
+  return {
+    bars: 2,
+    subdivision,
+    ...(timeSignature !== DEFAULT_TIME_SIGNATURE ? { timeSignature } : {}),
+    rows,
+  };
 }
 
 function barGrooveBucket(bar: ParsedTabBar): string {
@@ -416,18 +453,23 @@ function hasAnyHit(pattern: DrumPattern): boolean {
   return Object.values(pattern.rows).some((row) => row?.some((h) => h !== null));
 }
 
-function extractDominantGroove(fourFourBars: ParsedTabBar[]): {
+function extractDominantGroove(
+  matchingBars: ParsedTabBar[],
+  timeSignature: TimeSignature,
+): {
   pattern?: DrumPattern;
   subdivision: DrumSubdivision;
   quantizedBars: DrumPattern[];
 } {
-  if (fourFourBars.length === 0) {
+  if (matchingBars.length === 0) {
     return { pattern: undefined, subdivision: '16th', quantizedBars: [] };
   }
 
-  const allHits = fourFourBars.flatMap((b) => b.hits);
-  const subdivision = chooseBarSubdivision(allHits);
-  const quantizedBars = fourFourBars.map((b) => quantizeSingleBar(b.hits, subdivision));
+  const allHits = matchingBars.flatMap((b) => b.hits);
+  const subdivision = chooseBarSubdivision(allHits, timeSignature);
+  const quantizedBars = matchingBars.map((b) =>
+    quantizeSingleBar(b.hits, subdivision, timeSignature),
+  );
 
   // Ignore lone trailing transition fill bar when picking the repeating groove
   const groovePool =
@@ -490,7 +532,7 @@ function analyzeSectionTechniques(
   subdivision: DrumSubdivision,
   sectionBpm: number,
   songBpm: number,
-  meterNote?: string,
+  isOddOrUnsupportedMeter: boolean,
 ): { tags: string[]; score: number; reasons: string[] } {
   const detected = new Set<string>();
   const reasons: string[] = [];
@@ -511,7 +553,10 @@ function analyzeSectionTechniques(
   let maxConsecutive16ths = 0;
 
   for (const bar of bars) {
-    peakHitsPerBar = Math.max(peakHitsPerBar, bar.hits.length);
+    // Normalize bar hit density to a 4-quarter-note bar so longer meters (e.g. 12/8 = 6 quarters) don't false-positive
+    const barQuarters = Math.max(1, bar.numerator * (4 / Math.max(1, bar.denominator)));
+    const normalizedHits = (bar.hits.length * 4) / barQuarters;
+    peakHitsPerBar = Math.max(peakHitsPerBar, normalizedHits);
     for (const h of bar.hits) {
       if (h.voice === 'snare' && h.hit === 'ghost') hasGhost = true;
       if (h.voice === 'hihat' && h.hit === 'open') hasOpenHh = true;
@@ -519,7 +564,9 @@ function analyzeSectionTechniques(
   }
 
   for (const qp of quantizedBars) {
-    const steps = getStepsPerBar(qp.subdivision);
+    const qpTs = resolveTimeSignature(qp.timeSignature);
+    const qpSpec = getTimeSignatureSpec(qpTs);
+    const steps = getStepsPerBar(qp.subdivision, qpTs);
     const kick = qp.rows.kick ?? [];
     const snare = qp.rows.snare ?? [];
     const hihat = qp.rows.hihat ?? [];
@@ -587,16 +634,22 @@ function analyzeSectionTechniques(
       if (kick[i]) hasKickInBar = true;
       if (snare[i] || highTom[i] || midTom[i] || floorTom[i]) hasHandInBar = true;
 
-      if (qp.subdivision === '16th' && (i % 4 === 1 || i % 4 === 3)) {
+      const isOffbeatStep =
+        qp.subdivision === '16th' &&
+        (qpSpec.denominator === 8 ? i % 2 === 1 : i % 4 === 1 || i % 4 === 3);
+      if (isOffbeatStep) {
         if (kick[i] || snare[i] === 'accent') {
           offbeatSyncopation = true;
         }
       }
     }
 
+    const hihatStaminaThreshold = Math.round(12 * (steps / 16));
     if (
       qp.subdivision === '16th' &&
-      (run >= 8 || maxConsecutive16ths >= 8 || (hihat.filter(Boolean).length >= 12 && sectionBpm >= 115))
+      (run >= 8 ||
+        maxConsecutive16ths >= 8 ||
+        (hihat.filter(Boolean).length >= hihatStaminaThreshold && sectionBpm >= 115))
     ) {
       has16thStamina = true;
     }
@@ -607,12 +660,14 @@ function analyzeSectionTechniques(
 
     if (offbeatSyncopation) syncopatedBars += 1;
 
-    // Half-time backbeat check (snare on beat 3 only, no beats 2 & 4)
-    const beat2 = qp.subdivision === '16th' ? 4 : 3;
-    const beat3 = qp.subdivision === '16th' ? 8 : 6;
-    const beat4 = qp.subdivision === '16th' ? 12 : 9;
-    if (snare[beat3] && !snare[beat2] && !snare[beat4]) {
-      halfTimeBars += 1;
+    // Half-time backbeat check (4/4 only: snare on beat 3, none on beats 2 & 4)
+    if (qpTs === '4/4') {
+      const beat2 = qp.subdivision === '16th' ? 4 : 3;
+      const beat3 = qp.subdivision === '16th' ? 8 : 6;
+      const beat4 = qp.subdivision === '16th' ? 12 : 9;
+      if (snare[beat3] && !snare[beat2] && !snare[beat4]) {
+        halfTimeBars += 1;
+      }
     }
   }
 
@@ -668,7 +723,7 @@ function analyzeSectionTechniques(
     score += 2.5;
     reasons.push('Tempo shift');
   }
-  if (meterNote) {
+  if (isOddOrUnsupportedMeter) {
     score += 3;
     reasons.push('Odd meter');
   }
@@ -706,14 +761,20 @@ export function analyzeTabTrack(score: ParsedTabScore, trackIndex: number): TabI
     const endSec = Math.max(startSec + 1, Math.round(last.startSec + last.durationSec));
     const targetBpm = dominantBpm(seg.bars, primaryBpm);
     const meter = dominantMeter(seg.bars);
-    const isFourFour = meter.numerator === 4 && meter.denominator === 4;
-    const meterNote = isFourFour
+    const supportedMeter = parseTimeSignature(meter.numerator, meter.denominator);
+    const meterNote = supportedMeter
       ? undefined
-      : `${meter.numerator}/${meter.denominator} — staff editor is 4/4 only`;
+      : `${meter.numerator}/${meter.denominator} — meter not supported by staff editor`;
+    const isOddOrUnsupportedMeter =
+      !supportedMeter || getTimeSignatureSpec(supportedMeter).isOddMeter;
 
-    const fourFourBars = seg.bars.filter((b) => b.numerator === 4 && b.denominator === 4);
-    const { pattern, subdivision, quantizedBars } = isFourFour
-      ? extractDominantGroove(fourFourBars)
+    const matchingBars = supportedMeter
+      ? seg.bars.filter(
+          (b) => b.numerator === meter.numerator && b.denominator === meter.denominator,
+        )
+      : [];
+    const { pattern, subdivision, quantizedBars } = supportedMeter
+      ? extractDominantGroove(matchingBars, supportedMeter)
       : { pattern: undefined, subdivision: '16th' as DrumSubdivision, quantizedBars: [] };
 
     const tech = analyzeSectionTechniques(
@@ -722,7 +783,7 @@ export function analyzeTabTrack(score: ParsedTabScore, trackIndex: number): TabI
       subdivision,
       targetBpm,
       primaryBpm,
-      meterNote,
+      isOddOrUnsupportedMeter,
     );
 
     const sectionBarSpan = seg.bars.length;

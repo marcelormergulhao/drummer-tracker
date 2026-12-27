@@ -1,14 +1,19 @@
+/** Interactive 5-line multi-meter drum notation editor with step grid, meter/bar/subdivision controls, and live Web Audio drum synth preview. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Grid3X3, Play, Square, Trash2 } from 'lucide-react';
-import type { DrumHit, DrumPattern, DrumSubdivision, DrumVoice } from '../domain/types';
+import type { DrumHit, DrumPattern, DrumSubdivision, DrumVoice, TimeSignature } from '../domain/types';
 import {
   DRUM_VOICES,
+  SUPPORTED_TIME_SIGNATURES,
   createEmptyPattern,
   getStepLabels,
   getStepsPerBar,
   getStepsPerBeat,
+  getTimeSignatureSpec,
   getTotalSteps,
+  normalizePatternSubdivision,
   resizePattern,
+  resolveTimeSignature,
   togglePatternStickingStep,
   togglePatternVoiceStep,
 } from '../domain/drumNotation';
@@ -104,12 +109,15 @@ export function DrumNotationEditor({
     };
   }, []);
 
-  const totalSteps = getTotalSteps(localPattern.bars, localPattern.subdivision);
-  const stepsPerBar = getStepsPerBar(localPattern.subdivision);
-  const stepsPerBeat = getStepsPerBeat(localPattern.subdivision);
+  const timeSignature = resolveTimeSignature(localPattern.timeSignature);
+  const meterSpec = getTimeSignatureSpec(timeSignature);
+  const effectiveSub = normalizePatternSubdivision(localPattern.subdivision, timeSignature);
+  const totalSteps = getTotalSteps(localPattern.bars, effectiveSub, timeSignature);
+  const stepsPerBar = getStepsPerBar(effectiveSub, timeSignature);
+  const stepsPerBeat = getStepsPerBeat(effectiveSub, timeSignature);
   const stepLabels = useMemo(
-    () => getStepLabels(localPattern.bars, localPattern.subdivision),
-    [localPattern.bars, localPattern.subdivision],
+    () => getStepLabels(localPattern.bars, effectiveSub, timeSignature),
+    [localPattern.bars, effectiveSub, timeSignature],
   );
 
   function applyPatternUpdate(updater: (current: DrumPattern) => DrumPattern) {
@@ -181,16 +189,25 @@ export function DrumNotationEditor({
 
   function handleChangeBars(bars: 1 | 2) {
     if (bars === patternRef.current.bars) return;
-    applyPatternUpdate((cur) => resizePattern(cur, bars, cur.subdivision));
+    applyPatternUpdate((cur) => resizePattern(cur, bars, cur.subdivision, cur.timeSignature));
   }
 
   function handleChangeSubdivision(subdivision: DrumSubdivision) {
-    if (subdivision === patternRef.current.subdivision) return;
-    applyPatternUpdate((cur) => resizePattern(cur, cur.bars, subdivision));
+    const curTs = resolveTimeSignature(patternRef.current.timeSignature);
+    if (!getTimeSignatureSpec(curTs).supportsTriplet && subdivision === 'triplet') return;
+    if (subdivision === normalizePatternSubdivision(patternRef.current.subdivision, curTs)) return;
+    applyPatternUpdate((cur) => resizePattern(cur, cur.bars, subdivision, cur.timeSignature));
+  }
+
+  function handleChangeTimeSignature(nextTimeSignature: TimeSignature) {
+    if (nextTimeSignature === resolveTimeSignature(patternRef.current.timeSignature)) return;
+    applyPatternUpdate((cur) => resizePattern(cur, cur.bars, cur.subdivision, nextTimeSignature));
   }
 
   function handleClear() {
-    applyPatternUpdate((cur) => createEmptyPattern(cur.bars, cur.subdivision));
+    applyPatternUpdate((cur) =>
+      createEmptyPattern(cur.bars, cur.subdivision, resolveTimeSignature(cur.timeSignature)),
+    );
   }
 
   function handleStepBpm(delta: number) {
@@ -269,6 +286,19 @@ export function DrumNotationEditor({
         </div>
 
         <div className="control-cluster">
+          <select
+            className="select-input notation-meter-select"
+            aria-label="Time signature"
+            value={timeSignature}
+            onChange={(e) => handleChangeTimeSignature(e.target.value as TimeSignature)}
+          >
+            {SUPPORTED_TIME_SIGNATURES.map((ts) => (
+              <option key={ts} value={ts}>
+                {ts}
+              </option>
+            ))}
+          </select>
+
           <div className="segmented-control" role="group" aria-label="Bar count">
             <button
               type="button"
@@ -291,16 +321,22 @@ export function DrumNotationEditor({
           <div className="segmented-control" role="group" aria-label="Subdivision">
             <button
               type="button"
-              className={`pill-btn ${localPattern.subdivision === '16th' ? 'is-active' : ''}`}
-              aria-pressed={localPattern.subdivision === '16th'}
+              className={`pill-btn ${effectiveSub === '16th' ? 'is-active' : ''}`}
+              aria-pressed={effectiveSub === '16th'}
               onClick={() => handleChangeSubdivision('16th')}
             >
               16ths
             </button>
             <button
               type="button"
-              className={`pill-btn ${localPattern.subdivision === 'triplet' ? 'is-active' : ''}`}
-              aria-pressed={localPattern.subdivision === 'triplet'}
+              className={`pill-btn ${effectiveSub === 'triplet' ? 'is-active' : ''}`}
+              aria-pressed={effectiveSub === 'triplet'}
+              disabled={!meterSpec.supportsTriplet}
+              title={
+                meterSpec.supportsTriplet
+                  ? 'Triplet subdivision'
+                  : 'Triplets are available for /4 meters only'
+              }
               onClick={() => handleChangeSubdivision('triplet')}
             >
               Triplets

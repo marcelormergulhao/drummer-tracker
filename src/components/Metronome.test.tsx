@@ -579,4 +579,83 @@ describe('Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI
 
     await user.click(screen.getByRole('button', { name: /Stop Metronome/i }));
   });
+
+  // @rule F2-R2
+  it('supports multi-meter switching (3/4, 6/8, 5/4, 7/8, 12/8), meter-aware accent presets, and 3/4 bar-accurate Gap Click + Auto-Ladder', async () => {
+    const user = userEvent.setup();
+    const { createdOscillators, contexts } = installFakeAudioContext();
+    const repo = makeRepo('multi-meter-metro');
+    render(<App repository={repo} />);
+    await openMetronomeTab(user);
+
+    const meterGroup = screen.getByTestId('metronome-meter-selector');
+    const flasher = screen.getByTestId('metronome-beat-flasher');
+    const navMetro = screen.getByTestId('nav-metronome-bar');
+    const accentsCard = screen.getByTestId('metronome-accent-pattern');
+
+    // Switch to 6/8 -> 6 beat pads, 6 nav dots, subdivision defaults to 1/8, preset "1 & 4" available
+    await user.click(within(meterGroup).getByRole('button', { name: '6/8' }));
+    expect(flasher).toHaveAttribute('data-beats', '6');
+    expect(within(navMetro).getByTestId('nav-metronome-meter')).toHaveTextContent('6/8');
+    expect(within(navMetro).getByTestId('nav-metronome-pulse')).toHaveAttribute('data-beats', '6');
+    expect(screen.getByRole('button', { name: '1/8' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(within(accentsCard).getByRole('button', { name: '1 & 4' }));
+    expect(within(accentsCard).getByRole('button', { name: 'Beat 4 (4): accent' })).toBeInTheDocument();
+
+    // Switch to 7/8 -> 7 beat pads & 2+2+3 preset
+    await user.click(within(meterGroup).getByRole('button', { name: '7/8' }));
+    expect(flasher).toHaveAttribute('data-beats', '7');
+    expect(within(navMetro).getByTestId('nav-metronome-pulse')).toHaveAttribute('data-beats', '7');
+    await user.click(within(accentsCard).getByRole('button', { name: '2+2+3 (1, 3, 5)' }));
+    expect(within(accentsCard).getByRole('button', { name: 'Beat 5 (5): accent' })).toBeInTheDocument();
+
+    // Switch to 12/8 -> 4 compound pads (keeps nav bar compact), 1/4. & 1/8 & 1/16 subdivisions, All 4 pulses preset
+    await user.click(within(meterGroup).getByRole('button', { name: '12/8' }));
+    expect(flasher).toHaveAttribute('data-beats', '4');
+    expect(within(navMetro).getByTestId('nav-metronome-meter')).toHaveTextContent('12/8');
+    expect(within(navMetro).getByTestId('nav-metronome-pulse')).toHaveAttribute('data-beats', '4');
+    expect(screen.getByRole('button', { name: '1/4.' })).toBeInTheDocument();
+    await user.click(within(accentsCard).getByRole('button', { name: 'All 4 pulses' }));
+    expect(within(accentsCard).getByRole('button', { name: 'Beat 4 (10): accent' })).toBeInTheDocument();
+
+    // Switch to 3/4 at 240 BPM (0.25s/beat -> 0.75s/bar!) with 1/4 + Gap Click (1 ON / 1 MUTE) + Auto-Ladder (+10 every 1 bar)
+    await user.click(within(meterGroup).getByRole('button', { name: '3/4' }));
+    expect(flasher).toHaveAttribute('data-beats', '3');
+    await user.click(screen.getByRole('button', { name: '1/4' }));
+
+    const bpmInput = screen.getByRole('spinbutton', { name: 'Metronome BPM' });
+    await user.clear(bpmInput);
+    await user.type(bpmInput, '240{Enter}');
+    await user.click(screen.getByRole('button', { name: /Gap Click Off/i }));
+    const barsOnInput = screen.getByRole('spinbutton', { name: 'Gap Click bars on' });
+    await user.clear(barsOnInput);
+    await user.type(barsOnInput, '1{Enter}');
+    await user.click(screen.getByRole('button', { name: /Auto-Ladder Off/i }));
+    const stepInput = screen.getByRole('spinbutton', { name: 'Auto-Ladder step BPM' });
+    await user.clear(stepInput);
+    await user.type(stepInput, '10{Enter}');
+    const everyInput = screen.getByRole('spinbutton', { name: 'Auto-Ladder every N bars' });
+    await user.clear(everyInput);
+    await user.type(everyInput, '1{Enter}');
+    const capInput = screen.getByRole('spinbutton', { name: 'Auto-Ladder cap BPM' });
+    await user.clear(capInput);
+    await user.type(capInput, '260{Enter}');
+
+    await user.click(screen.getByRole('button', { name: /Start Metronome/i }));
+    const ctx = contexts[0];
+    // 3 beats at 240 BPM = 0.75s -> entering Bar 2 (muted) after ONLY 3 clicks!
+    for (const t of [0.25, 0.5, 0.8]) {
+      await act(async () => {
+        ctx.currentTime = t;
+        await new Promise((r) => setTimeout(r, 40));
+      });
+    }
+    await waitFor(() => {
+      expect(screen.getByTestId('gap-muted-badge')).toHaveTextContent('MUTED BAR (GAP)');
+    });
+    expect(screen.getByTestId('metronome-bpm-readout')).toHaveTextContent('250');
+    expect(createdOscillators.length).toBe(3);
+
+    await user.click(screen.getByRole('button', { name: /Stop Metronome/i }));
+  });
 });

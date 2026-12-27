@@ -230,12 +230,15 @@ describe('analyzeTabTrack segmentation, grooves, tags, and hotspots', () => {
     expect(chorus1.isHotspot).toBe(true);
     expect(chorus1.hotspotReasons.length).toBeGreaterThan(0);
 
-    // Non-4/4 section imports cleanly without a staff pattern + attaches meter note & local tempo
+    // 6/8 section now extracts a real 12-step 6/8 DrumPattern (no meterNote, not flagged as Odd meter)
     const bridge = analysis.sections[2];
     expect(bridge.targetBpm).toBe(120);
-    expect(bridge.pattern).toBeUndefined();
-    expect(bridge.meterNote).toContain('6/8');
-    expect(bridge.hotspotReasons).toContain('Odd meter');
+    expect(bridge.pattern).toBeDefined();
+    expect(bridge.pattern?.timeSignature).toBe('6/8');
+    expect(bridge.pattern?.subdivision).toBe('16th');
+    expect(bridge.pattern?.rows.kick).toHaveLength(12);
+    expect(bridge.meterNote).toBeUndefined();
+    expect(bridge.hotspotReasons).not.toContain('Odd meter');
 
     const built = buildSectionsFromTabDrafts({
       songId: 'song-test',
@@ -246,7 +249,88 @@ describe('analyzeTabTrack segmentation, grooves, tags, and hotspots', () => {
     expect(built[0].startSec).toBe(4);
     expect(built[2].targetBpm).toBe(120);
     expect(built[2].workingBpm).toBe(90);
-    expect(built[2].note).toContain('6/8');
+    expect(built[2].pattern?.timeSignature).toBe('6/8');
+  });
+
+  // @rule F4-R3 (guard)
+  it('extracts multi-meter grooves for 3/4, 5/4, 7/8, and 12/8, narrows Odd meter to asymmetric/unsupported meters, and falls back cleanly on 9/8', () => {
+    const bars: ParsedTabBar[] = [
+      makeRockBar(0, { marker: 'Waltz 3/4', numerator: 3, denominator: 4 }),
+      makeRockBar(1, { numerator: 3, denominator: 4 }),
+      makeRockBar(2, { marker: 'Riff 7/8', numerator: 7, denominator: 8 }),
+      makeRockBar(3, { numerator: 7, denominator: 8 }),
+      makeRockBar(4, { marker: 'Take 5/4', numerator: 5, denominator: 4 }),
+      makeRockBar(5, { numerator: 5, denominator: 4 }),
+      makeRockBar(6, { marker: 'Blues 12/8', numerator: 12, denominator: 8 }),
+      makeRockBar(7, { numerator: 12, denominator: 8 }),
+      makeRockBar(8, { marker: 'Prog 9/8', numerator: 9, denominator: 8 }),
+      makeRockBar(9, { numerator: 9, denominator: 8 }),
+    ];
+
+    const score: ParsedTabScore = {
+      title: 'Multi-Meter Suite',
+      artist: 'Prog Band',
+      defaultBpm: 140,
+      tracks: [{ index: 0, name: 'Drums', noteCount: 160, bars }],
+    };
+
+    const analysis = analyzeTabTrack(score, 0);
+    const [waltz, riff78, take54, blues128, prog98] = analysis.sections;
+
+    expect(waltz.pattern?.timeSignature).toBe('3/4');
+    expect(waltz.pattern?.rows.kick).toHaveLength(12);
+    expect(waltz.hotspotReasons).not.toContain('Odd meter');
+
+    expect(riff78.pattern?.timeSignature).toBe('7/8');
+    expect(riff78.pattern?.rows.kick).toHaveLength(14);
+    expect(riff78.hotspotReasons).toContain('Odd meter');
+
+    expect(take54.pattern?.timeSignature).toBe('5/4');
+    expect(take54.pattern?.rows.kick).toHaveLength(20);
+    expect(take54.hotspotReasons).toContain('Odd meter');
+
+    expect(blues128.pattern?.timeSignature).toBe('12/8');
+    expect(blues128.pattern?.rows.kick).toHaveLength(24);
+    expect(blues128.hotspotReasons).not.toContain('Odd meter');
+
+    // Straight 8th-note 12/8 blues groove (12 hi-hat hits, 20 total hits over 6 quarters) must NOT false-positive as 16th Stamina or Fast fills
+    const straight128Hits: ParsedTabHit[] = [
+      ...Array.from({ length: 12 }, (_, i) => ({ posInBar: i / 12, voice: 'hihat' as const, hit: 'hit' as const })),
+      { posInBar: 0, voice: 'kick', hit: 'hit' },
+      { posInBar: 6 / 12, voice: 'kick', hit: 'hit' },
+      { posInBar: 3 / 12, voice: 'snare', hit: 'accent' },
+      { posInBar: 9 / 12, voice: 'snare', hit: 'accent' },
+      { posInBar: 2 / 12, voice: 'kick', hit: 'hit' },
+      { posInBar: 5 / 12, voice: 'kick', hit: 'hit' },
+      { posInBar: 8 / 12, voice: 'kick', hit: 'hit' },
+      { posInBar: 11 / 12, voice: 'kick', hit: 'hit' },
+    ];
+    const bluesBar = (index: number): ParsedTabBar => ({
+      index,
+      numerator: 12,
+      denominator: 8,
+      bpm: 130,
+      startSec: index * 2.77,
+      durationSec: 2.77,
+      marker: index === 0 ? 'Slow Blues' : undefined,
+      hits: straight128Hits,
+    });
+    const straight128Analysis = analyzeTabTrack(
+      {
+        title: 'Straight 12/8',
+        artist: 'Blues Trio',
+        defaultBpm: 130,
+        tracks: [{ index: 0, name: 'Drums', noteCount: 40, bars: [bluesBar(0), bluesBar(1)] }],
+      },
+      0,
+    );
+    expect(straight128Analysis.sections[0].tags).not.toContain('16th Stamina');
+    expect(straight128Analysis.sections[0].hotspotReasons).not.toContain('Fast fills');
+
+    // Unsupported meter (9/8) leaves pattern empty with meterNote & Odd meter reason
+    expect(prog98.pattern).toBeUndefined();
+    expect(prog98.meterNote).toContain('9/8');
+    expect(prog98.hotspotReasons).toContain('Odd meter');
   });
 
   // @rule F4-R3
@@ -346,8 +430,9 @@ describe('parseTabFileBytes real MusicXML & Guitar Pro (.gp) parsing', () => {
     expect(analysis.sections[0].pattern?.rows.snare?.[4]).toBe('hit');
     expect(analysis.sections[0].pattern?.rows.hihat?.[12]).toBe('open');
     expect(analysis.sections[0].tags).toContain('Open Hi-Hat');
-    expect(analysis.sections[2].pattern).toBeUndefined();
-    expect(analysis.sections[2].meterNote).toContain('6/8');
+    expect(analysis.sections[2].pattern).toBeDefined();
+    expect(analysis.sections[2].pattern?.timeSignature).toBe('6/8');
+    expect(analysis.sections[2].meterNote).toBeUndefined();
 
     // Also verify real binary Guitar Pro (.gp) parsing via Gp7Exporter round-trip
     const scoreObj = alphaTab.importer.ScoreLoader.loadScoreFromBytes(

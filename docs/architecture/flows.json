@@ -44,7 +44,7 @@
       "screen": "metronome",
       "summary": "Single-active audio mutex ensuring YouTube, Web Audio Metronome, and Drum Synth cleanly silence each other on tablets.",
       "userNeed": "When practicing on a tablet with YouTube play-alongs, a precision click, and drum notation audio previews in the same workspace, overlapping audio streams ruin focus and create jarring noise between takes.",
-      "implementationOverview": "A shared playback coordinator enforces a single active audio source across YouTube, the Web Audio lookahead metronome, and the drum synth—starting any source immediately silences the previous one. A single shared metronome controller (useSharedMetronome in App.tsx) powers both the always-visible sticky navigation bar tool (Start/Stop, -5/-1/+1/+5 BPM, Gap toggle, 4-dot beat pulse) and the full Metronome tab (subdivisions, per-step accents, Tap Tempo, Auto-Ladder, Gap Click bar counts), persisting settings and live playback seamlessly across tab switches while auto-syncing BPM in Song Studio & Feeders and offering 1-tap Sync BPM buttons on Today.",
+      "implementationOverview": "A shared playback coordinator enforces a single active audio source across YouTube, the Web Audio lookahead metronome, and the drum synth—starting any source immediately silences the previous one. A single shared metronome controller (useSharedMetronome in App.tsx) powers both the always-visible sticky navigation bar tool (Start/Stop, -5/-1/+1/+5 BPM, Gap toggle, compact meter badge + dynamic 3-7 dot beat pulse) and the full Metronome tab (multi-meter 4/4, 3/4, 6/8, 5/4, 7/8, 12/8 with quarter-note BPM parity, subdivisions, meter-aware per-step accents & presets, Tap Tempo, bar-accurate Auto-Ladder, and Gap Click), persisting settings and live playback seamlessly across tab switches while auto-syncing BPM & time signature in Song Studio & Feeders and offering 1-tap Sync BPM buttons on Today.",
       "rules": [
         {
           "id": "F2-R1",
@@ -53,8 +53,8 @@
         },
         {
           "id": "F2-R2",
-          "rule": "Persistent sticky nav-bar metronome and Metronome tab share one live lookahead engine supporting subdivisions, configurable per-beat/subdivision accents (Normal / Accent / Mute + Beat 1 & 2&4 presets), Tap Tempo, Auto-Ladder BPM steps, Gap Click muted bars with sky-blue beat pulse, auto BPM sync in Song Studio & Feeders, and 1-tap Sync BPM on Today.",
-          "guard": "Tab switches never stop or reset shared metronome settings; syncContextBpm preserves manual nudges until section/feeder/BPM changes; Tap Tempo clamps 30-300 BPM and resets after >2.5s idle; Auto-Ladder respects maxBpm/300 cap; subdivision switches preserve main-beat accents; missing or rejected AudioContext surfaces a dismissible alert."
+          "rule": "Persistent sticky nav-bar metronome and Metronome tab share one live multi-meter (4/4, 3/4, 6/8, 5/4, 7/8, 12/8) lookahead engine using quarter-note BPM parity, dynamic beat pads/dots (3-7, with 12/8 using 4 compound pads), meter-aware subdivisions & accent presets, Tap Tempo, bar-accurate Auto-Ladder & Gap Click muted bars, auto BPM/meter sync in Song Studio & Feeders, and 1-tap Sync on Today.",
+          "guard": "Tab switches never stop or reset shared metronome settings; syncContextBpm preserves manual BPM/meter overrides until section/feeder/BPM/meter changes; Tap Tempo clamps 30-300 BPM and resets after >2.5s idle; Auto-Ladder respects maxBpm/300 cap; switching meters normalizes unsupported subdivisions and resets accents to Beat 1; missing or rejected AudioContext surfaces a dismissible alert."
         }
       ],
       "modules": [
@@ -67,7 +67,7 @@
         "src/components/MetronomeView.tsx",
         "src/components/YouTubePlayer.tsx"
       ],
-      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant YT as YouTubePlayer\n    participant Coord as playbackCoordinator.ts\n    participant Nav as NavMetronomeBar / MetronomeView\n    participant Hook as useSharedMetronome.ts\n    participant Engine as metronomeEngine.ts\n    participant WebAudio as Web Audio API\n\n    User->>YT: Starts A-B loop playback\n    YT->>Coord: claimAudioSource(\"youtube\", pauseYouTube)\n    User->>Nav: Taps Start Click in sticky nav bar\n    Nav->>Hook: togglePlay()\n    Hook->>Engine: start(sharedConfig, callbacks)\n    Engine->>WebAudio: Ensure AudioContext & resume()\n    alt AudioContext unavailable or resume() rejects\n        Engine-->>Hook: onError -> dismissible App alert\n    else AudioContext running\n        Engine->>Coord: claimAudioSource(\"metronome\", stopMetronome)\n        Coord->>YT: Invokes pauseYouTube()\n        Engine->>WebAudio: Create master sessionGain -> destination\n        loop Every 25ms lookahead (100ms ahead)\n            Engine->>WebAudio: Schedule clicks (muted on Gap Click mute bars)\n            Engine-->>Nav: Update 4-dot nav pulse & MetronomeView pads\n        end\n    end\n    User->>Nav: Taps Stop\n    Engine->>WebAudio: Cancel scheduled gain, set gain=0, disconnect\n    Engine->>Coord: releaseAudioSource(\"metronome\")"
+      "mermaid": "sequenceDiagram\n    actor User as Drummer\n    participant YT as YouTubePlayer\n    participant Coord as playbackCoordinator.ts\n    participant Nav as NavMetronomeBar / MetronomeView\n    participant Hook as useSharedMetronome.ts\n    participant Engine as metronomeEngine.ts\n    participant WebAudio as Web Audio API\n\n    User->>YT: Starts A-B loop playback\n    YT->>Coord: claimAudioSource(\"youtube\", pauseYouTube)\n    User->>Nav: Taps Start Click in sticky nav bar\n    Nav->>Hook: togglePlay()\n    Hook->>Engine: start(sharedConfig, callbacks)\n    Engine->>WebAudio: Ensure AudioContext & resume()\n    alt AudioContext unavailable or resume() rejects\n        Engine-->>Hook: onError -> dismissible App alert\n    else AudioContext running\n        Engine->>Coord: claimAudioSource(\"metronome\", stopMetronome)\n        Coord->>YT: Invokes pauseYouTube()\n        Engine->>WebAudio: Create master sessionGain -> destination\n        loop Every 25ms lookahead (100ms ahead)\n            Engine->>WebAudio: Schedule clicks (muted on Gap Click mute bars)\n            Engine-->>Nav: Update 3-7 dot nav pulse & MetronomeView pads\n        end\n    end\n    User->>Nav: Taps Stop\n    Engine->>WebAudio: Cancel scheduled gain, set gain=0, disconnect\n    Engine->>Coord: releaseAudioSource(\"metronome\")"
     },
     {
       "id": "F3-today-runner",
@@ -80,7 +80,7 @@
         {
           "id": "F3-R1",
           "rule": "Today displays a single-column top-to-bottom 4-block weekday plan wired to the single Active song with wider multi-measure read-only staves (Block 1 Warm-Up & Block 3 Hotspot), 1-tap Sync BPM buttons targeting the sticky nav-bar metronome, <=2 SM-2 reviews, and auto-collapsing completed blocks.",
-          "guard": "Empty state prompts to activate a song when none is Active; falls back to all feeders pad-first when zero hotspot tags match; responsive displayBars always stay in musical phrase multiples (1->2->4, 2->2->4) while interactive editors remain 1:1."
+          "guard": "Empty state prompts to activate a song when none is Active; falls back to all feeders pad-first when zero hotspot tags match; responsive displayBars stay in musical phrase multiples capped to <=64 steps (so wide 5/4 & 12/8 bars stay legible) while interactive editors remain 1:1."
         },
         {
           "id": "F3-R2",
@@ -118,12 +118,12 @@
         },
         {
           "id": "F4-R3",
-          "rule": "Guided Guitar Pro / MusicXML import extracts drum tracks into chronological sections (markers or groove-change auto-segmentation), 4/4 DrumPatterns, technique tags, top candidate Hotspots with reason pills, and offset-shifted YouTube timestamps in New Song and Song Studio.",
-          "guard": "Rejects unsupported extensions, empty/>10MB files, and drumless scores; leaves non-4/4 staves blank with a meter note; defaults to Append instead of Replace when existing sections already have logged BPM progress or screenshots."
+          "rule": "Guided Guitar Pro / MusicXML import extracts drum tracks into chronological sections (markers or groove-change auto-segmentation), multi-meter DrumPatterns (4/4, 3/4, 6/8, 5/4, 7/8, 12/8), technique tags, top candidate Hotspots with reason pills, and offset-shifted YouTube timestamps in New Song and Song Studio.",
+          "guard": "Rejects unsupported extensions, empty/>10MB files, and drumless scores; leaves unsupported-meter staves (e.g. 9/8) blank with a meter note; narrows Odd meter hotspot bonus to asymmetric/unsupported meters; defaults to Append instead of Replace when existing sections already have logged BPM progress or screenshots."
         },
         {
           "id": "F4-R4",
-          "rule": "Song Studio displays a full-width, 1-tap collapsible Concatenated Song Drum Chart above the workspace with musical repeat barlines (|: / :|) + ×N badges when repeatCount > 1, inline pattern-less placeholders, Hotspot cues, manual Repeats (×) editing, and bidirectional tap-to-select sync.",
+          "rule": "Song Studio displays a full-width, 1-tap collapsible Concatenated Song Drum Chart above the workspace with musical repeat barlines (|: / :|) + ×N badges when repeatCount > 1, non-4/4 meter chips, inline pattern-less placeholders, Hotspot cues, manual Repeats (×) editing, and bidirectional tap-to-select sync.",
           "guard": "repeatCount clamps to integer 1..64 across manual edits, tab imports, and JSON backups while remaining backwards-compatible when omitted; repeat marks omit at <= 1 and never collide with triplet brackets or articulations."
         },
         {
@@ -155,12 +155,12 @@
       "screen": "feeders",
       "summary": "Live 5-line SVG staff synced with clickable step grid, Web Audio drum synth preview, and validated/compressed chart screenshots.",
       "userNeed": "Standard drum charts help drummers decode grooves and fills quickly, while tricky book/Songsterr passages are faster to snap as a chart screenshot—and both must stay readable offline on a dark-mode tablet stand.",
-      "implementationOverview": "Every song section and technique Feeder offers a touch-friendly 1-2 bar (16th or triplet) grid synced live to a standard 5-line SVG drum staff (cymbals, toms, snare accents/ghosts, kick, sticking) with Web Audio kit playback. Users can also attach raster chart screenshots (validated against SVG/oversize/corrupt files, compressed, stored offline in IndexedDB with a tap-to-zoom lightbox) and create custom Pad/Kit Feeders.",
+      "implementationOverview": "Every song section and technique Feeder offers a touch-friendly 1-2 bar multi-meter (4/4, 3/4, 6/8, 5/4, 7/8, 12/8; 16th or /4 triplet) grid synced live to a standard 5-line SVG drum staff (cymbals, toms, snare accents/ghosts, kick, sticking, compound 3+3 / 2+2+3 / 3+3+3+3 beaming) with quarter-note BPM Web Audio kit playback. Users can also attach raster chart screenshots (validated against SVG/oversize/corrupt files, compressed, stored offline in IndexedDB with a tap-to-zoom lightbox) and create custom Pad/Kit Feeders.",
       "rules": [
         {
           "id": "F5-R1",
-          "rule": "Tapping the 1-2 bar (16th/triplet) grid cycles hits/sticking, updates the live 5-line SVG drum staff, plays Web Audio kit preview, and persists to IndexedDB.",
-          "guard": "Resizing bars/subdivisions preserves downbeats, triplet brackets avoid colliding with accents/open hi-hat, and unavailable/rejected AudioContext degrades cleanly."
+          "rule": "Tapping the multi-meter 1-2 bar (4/4, 3/4, 6/8, 5/4, 7/8, 12/8; 16th or /4 triplet) grid cycles hits/sticking, updates the live 5-line SVG drum staff with meter-accurate beaming, plays quarter-note BPM Web Audio kit preview, and persists to IndexedDB.",
+          "guard": "Resizing bars/subdivisions/meters preserves overlapping steps per bar and auto-remaps triplet to 16th on /8 meters (disabling Triplets on /8); triplet brackets avoid colliding with accents/open hi-hat; unavailable/rejected AudioContext degrades cleanly."
         },
         {
           "id": "F5-R2",
@@ -194,8 +194,8 @@
       "rules": [
         {
           "id": "F6-R1",
-          "rule": "Export downloads a versioned self-contained JSON backup (including base64 chart screenshots); Import validates schema and applies Smart Merge (newest updatedAt wins, single-Active invariant) or Full Replace atomically.",
-          "guard": "Rejects malformed JSON, unsupported schemaVersion, missing arrays, and unsafe SVG/non-raster screenshot data URLs without mutating IndexedDB, and strips orphan sections."
+          "rule": "Export downloads a versioned self-contained JSON backup (including base64 chart screenshots and optional DrumPattern timeSignature); Import validates schema and applies Smart Merge (newest updatedAt wins, single-Active invariant) or Full Replace atomically.",
+          "guard": "Rejects malformed JSON, unsupported schemaVersion, invalid pattern timeSignature or /8 triplet combinations, missing arrays, and unsafe SVG/non-raster screenshot data URLs without mutating IndexedDB, and strips orphan sections."
         },
         {
           "id": "F6-R2",

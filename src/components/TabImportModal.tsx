@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { ExternalLink, FileMusic, Flame, Music2, Upload, X } from 'lucide-react';
 import type { Section, Song } from '../domain/types';
+import { resolveTimeSignature } from '../domain/drumNotation';
 import {
   BUILT_IN_TECHNIQUE_TAGS,
   buildUltimateGuitarSearchUrl,
@@ -160,10 +161,17 @@ export function TabReviewPanel({
                   </span>
                   <span className="bpm-chip">{draft.targetBpm} BPM</span>
                   {draft.pattern ? (
-                    <span className="ref-mini-chip" title="Drum groove extracted">
-                      <Music2 size={12} aria-hidden="true" />
-                      <span>{draft.pattern.bars}B groove</span>
-                    </span>
+                    <>
+                      {resolveTimeSignature(draft.pattern.timeSignature) !== '4/4' && (
+                        <span className="chart-meta-chip is-meter">
+                          {resolveTimeSignature(draft.pattern.timeSignature)}
+                        </span>
+                      )}
+                      <span className="ref-mini-chip" title="Drum groove extracted">
+                        <Music2 size={12} aria-hidden="true" />
+                        <span>{draft.pattern.bars}B groove</span>
+                      </span>
+                    </>
                   ) : draft.meterNote ? (
                     <span className="tab-meter-note">{draft.meterNote}</span>
                   ) : null}

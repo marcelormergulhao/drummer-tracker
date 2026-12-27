@@ -1,12 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   computeAutoLadderBpm,
+  createAccentPresetPattern,
   createBackbeatAccentPattern,
   createDefaultAccentPattern,
   cycleAccentLevel,
+  getMetronomeBeatsPerBar,
+  getMetronomeStepDurationSec,
   getMetronomeStepLabels,
   getMetronomeStepsPerBeat,
   isGapClickMutedBar,
+  normalizeMetronomeSubdivision,
   recordTapTempo,
   resizeAccentPattern,
   resolveStepClickVoice,
@@ -160,6 +164,65 @@ describe('Pure Domain: Metronome Math', () => {
     expect(resolveStepClickVoice('normal', true)?.freq).toBe(850);
     expect(resolveStepClickVoice('normal', false)?.freq).toBe(620);
     expect(resolveStepClickVoice('mute', true)).toBeNull();
+  });
+
+  // @rule F2-R2 (guard)
+  it('computes multi-meter beat counts, quarter-note BPM step durations, subdivision normalization, labels, and presets for 3/4, 6/8, 5/4, 7/8, and 12/8', () => {
+    expect(getMetronomeBeatsPerBar('3/4')).toBe(3);
+    expect(getMetronomeBeatsPerBar('4/4')).toBe(4);
+    expect(getMetronomeBeatsPerBar('5/4')).toBe(5);
+    expect(getMetronomeBeatsPerBar('6/8')).toBe(6);
+    expect(getMetronomeBeatsPerBar('7/8')).toBe(7);
+    expect(getMetronomeBeatsPerBar('12/8')).toBe(4); // 4 compound dotted-quarter pads
+
+    // Subdivision normalization across /4, 6/8, 7/8, and 12/8
+    expect(normalizeMetronomeSubdivision('1/4', '6/8')).toBe('1/8');
+    expect(normalizeMetronomeSubdivision('1/16', '6/8')).toBe('1/16');
+    expect(normalizeMetronomeSubdivision('triplet', '7/8')).toBe('1/8');
+    expect(normalizeMetronomeSubdivision('1/4', '12/8')).toBe('1/8');
+    expect(normalizeMetronomeSubdivision('1/4.', '12/8')).toBe('1/4.');
+    expect(normalizeMetronomeSubdivision('1/4.', '4/4')).toBe('1/4');
+
+    // Quarter-note BPM parity at 120 BPM (quarter = 0.5s, eighth = 0.25s, 16th = 0.125s, dotted quarter = 0.75s)
+    expect(getMetronomeStepDurationSec(120, '1/4', '3/4')).toBeCloseTo(0.5, 6);
+    expect(getMetronomeStepDurationSec(120, '1/8', '6/8')).toBeCloseTo(0.25, 6);
+    expect(getMetronomeStepDurationSec(120, '1/16', '6/8')).toBeCloseTo(0.125, 6);
+    expect(getMetronomeStepDurationSec(120, '1/8', '7/8')).toBeCloseTo(0.25, 6);
+    expect(getMetronomeStepDurationSec(120, '1/4.', '12/8')).toBeCloseTo(0.75, 6);
+    expect(getMetronomeStepDurationSec(120, '1/8', '12/8')).toBeCloseTo(0.25, 6);
+    expect(getMetronomeStepDurationSec(120, '1/16', '12/8')).toBeCloseTo(0.125, 6);
+
+    // Labels for /8 meters
+    expect(getMetronomeStepLabels('1/8', '6/8')).toEqual(['1', '2', '3', '4', '5', '6']);
+    expect(getMetronomeStepLabels('1/16', '7/8')).toHaveLength(14);
+    expect(getMetronomeStepLabels('1/4.', '12/8')).toEqual(['1', '2', '3', '4']);
+    expect(getMetronomeStepLabels('1/8', '12/8')).toEqual([
+      '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12',
+    ]);
+    expect(getMetronomeStepLabels('1/16', '12/8')).toHaveLength(24);
+
+    // Meter-aware accent presets
+    expect(createAccentPresetPattern('2-3', '1/4', '3/4')).toEqual(['normal', 'accent', 'accent']);
+    expect(createAccentPresetPattern('3-2', '1/4', '5/4')).toEqual([
+      'accent', 'normal', 'normal', 'accent', 'normal',
+    ]);
+    expect(createAccentPresetPattern('1-4', '1/8', '6/8')).toEqual([
+      'accent', 'normal', 'normal', 'accent', 'normal', 'normal',
+    ]);
+    expect(createAccentPresetPattern('2-2-3', '1/8', '7/8')).toEqual([
+      'accent', 'normal', 'accent', 'normal', 'accent', 'normal', 'normal',
+    ]);
+    expect(createAccentPresetPattern('3-2-2', '1/8', '7/8')).toEqual([
+      'accent', 'normal', 'normal', 'accent', 'normal', 'accent', 'normal',
+    ]);
+    const twelveEightAll = createAccentPresetPattern('all-pulses', '1/8', '12/8');
+    expect(twelveEightAll).toHaveLength(12);
+    expect([0, 3, 6, 9].every((i) => twelveEightAll[i] === 'accent')).toBe(true);
+
+    // Resizing 1/8 -> 1/16 in 12/8 preserves compound beat accents
+    const twelveEight16 = resizeAccentPattern(twelveEightAll, '1/8', '1/16', '12/8');
+    expect(twelveEight16).toHaveLength(24);
+    expect([0, 6, 12, 18].every((i) => twelveEight16[i] === 'accent')).toBe(true);
   });
 });
 

@@ -1,9 +1,128 @@
-export type MetronomeSubdivision = '1/4' | '1/8' | '1/16' | 'triplet';
+/** Pure multi-meter metronome math: quarter-note BPM step timing, beat pads, accent presets, Tap Tempo, Auto-Ladder, and Gap Click. */
+import type { TimeSignature } from './types';
+import { DEFAULT_TIME_SIGNATURE, resolveTimeSignature } from './drumNotation';
+
+export type MetronomeSubdivision = '1/4' | '1/4.' | '1/8' | '1/16' | 'triplet';
 export type MetronomeAccentLevel = 'accent' | 'normal' | 'mute';
 
 export const MIN_METRONOME_BPM = 30;
 export const MAX_METRONOME_BPM = 300;
-export const METRONOME_BEATS_PER_BAR = 4;
+
+export type MetronomeBeatKind = 'quarter' | 'eighth' | 'dotted-quarter';
+export type MetronomeAccentPresetId =
+  | 'beat1'
+  | 'backbeat'
+  | '2-3'
+  | '3-2'
+  | '1-4'
+  | '2-2-3'
+  | '3-2-2'
+  | 'all-pulses';
+
+export interface MetronomeAccentPreset {
+  id: MetronomeAccentPresetId;
+  label: string;
+  /** 1-based main pad/beat numbers accented by this preset. */
+  accentBeats: readonly number[];
+}
+
+export interface MetronomeMeterSpec {
+  timeSignature: TimeSignature;
+  /** Number of visual beat pads / nav beat dots (3..7). */
+  beatsPerBar: number;
+  beatKind: MetronomeBeatKind;
+  /** Duration of one beat pad measured in quarter notes (1 for /4, 0.5 for 6/8 & 7/8, 1.5 for 12/8). */
+  beatQuarters: number;
+  allowedSubdivisions: readonly MetronomeSubdivision[];
+  defaultSubdivision: MetronomeSubdivision;
+  accentPresets: readonly MetronomeAccentPreset[];
+}
+
+export const METRONOME_SUBDIVISION_LABELS: Record<MetronomeSubdivision, string> = {
+  '1/4': '1/4',
+  '1/4.': '1/4.',
+  '1/8': '1/8',
+  '1/16': '1/16',
+  triplet: 'Triplets',
+};
+
+export const METRONOME_METER_SPECS: Record<TimeSignature, MetronomeMeterSpec> = {
+  '4/4': {
+    timeSignature: '4/4',
+    beatsPerBar: 4,
+    beatKind: 'quarter',
+    beatQuarters: 1,
+    allowedSubdivisions: ['1/4', '1/8', '1/16', 'triplet'],
+    defaultSubdivision: '1/4',
+    accentPresets: [
+      { id: 'beat1', label: 'Beat 1', accentBeats: [1] },
+      { id: 'backbeat', label: '2 & 4', accentBeats: [2, 4] },
+    ],
+  },
+  '3/4': {
+    timeSignature: '3/4',
+    beatsPerBar: 3,
+    beatKind: 'quarter',
+    beatQuarters: 1,
+    allowedSubdivisions: ['1/4', '1/8', '1/16', 'triplet'],
+    defaultSubdivision: '1/4',
+    accentPresets: [
+      { id: 'beat1', label: 'Beat 1', accentBeats: [1] },
+      { id: '2-3', label: '2 & 3', accentBeats: [2, 3] },
+    ],
+  },
+  '6/8': {
+    timeSignature: '6/8',
+    beatsPerBar: 6,
+    beatKind: 'eighth',
+    beatQuarters: 0.5,
+    allowedSubdivisions: ['1/8', '1/16'],
+    defaultSubdivision: '1/8',
+    accentPresets: [
+      { id: 'beat1', label: 'Beat 1', accentBeats: [1] },
+      { id: '1-4', label: '1 & 4', accentBeats: [1, 4] },
+    ],
+  },
+  '5/4': {
+    timeSignature: '5/4',
+    beatsPerBar: 5,
+    beatKind: 'quarter',
+    beatQuarters: 1,
+    allowedSubdivisions: ['1/4', '1/8', '1/16', 'triplet'],
+    defaultSubdivision: '1/4',
+    accentPresets: [
+      { id: 'beat1', label: 'Beat 1', accentBeats: [1] },
+      { id: '3-2', label: '3+2 (1 & 4)', accentBeats: [1, 4] },
+      { id: '2-3', label: '2+3 (1 & 3)', accentBeats: [1, 3] },
+    ],
+  },
+  '7/8': {
+    timeSignature: '7/8',
+    beatsPerBar: 7,
+    beatKind: 'eighth',
+    beatQuarters: 0.5,
+    allowedSubdivisions: ['1/8', '1/16'],
+    defaultSubdivision: '1/8',
+    accentPresets: [
+      { id: 'beat1', label: 'Beat 1', accentBeats: [1] },
+      { id: '2-2-3', label: '2+2+3 (1, 3, 5)', accentBeats: [1, 3, 5] },
+      { id: '3-2-2', label: '3+2+2 (1, 4, 6)', accentBeats: [1, 4, 6] },
+    ],
+  },
+  '12/8': {
+    timeSignature: '12/8',
+    beatsPerBar: 4,
+    beatKind: 'dotted-quarter',
+    beatQuarters: 1.5,
+    allowedSubdivisions: ['1/4.', '1/8', '1/16'],
+    defaultSubdivision: '1/8',
+    accentPresets: [
+      { id: 'beat1', label: 'Beat 1', accentBeats: [1] },
+      { id: 'backbeat', label: '2 & 4', accentBeats: [2, 4] },
+      { id: 'all-pulses', label: 'All 4 pulses', accentBeats: [1, 2, 3, 4] },
+    ],
+  },
+};
 
 export interface AutoLadderConfig {
   enabled: boolean;
@@ -28,8 +147,39 @@ export function clampMetronomeBpm(bpm: number): number {
   return Math.max(MIN_METRONOME_BPM, Math.min(MAX_METRONOME_BPM, Math.round(bpm)));
 }
 
-export function getMetronomeStepsPerBeat(subdivision: MetronomeSubdivision): number {
-  switch (subdivision) {
+export function getMetronomeMeterSpec(timeSignature?: TimeSignature | null): MetronomeMeterSpec {
+  return METRONOME_METER_SPECS[resolveTimeSignature(timeSignature)];
+}
+
+export function getMetronomeBeatsPerBar(timeSignature?: TimeSignature | null): number {
+  return getMetronomeMeterSpec(timeSignature).beatsPerBar;
+}
+
+export function normalizeMetronomeSubdivision(
+  subdivision: MetronomeSubdivision,
+  timeSignature: TimeSignature = DEFAULT_TIME_SIGNATURE,
+): MetronomeSubdivision {
+  const spec = getMetronomeMeterSpec(timeSignature);
+  return spec.allowedSubdivisions.includes(subdivision) ? subdivision : spec.defaultSubdivision;
+}
+
+export function getMetronomeStepsPerBeat(
+  subdivision: MetronomeSubdivision,
+  timeSignature: TimeSignature = DEFAULT_TIME_SIGNATURE,
+): number {
+  const spec = getMetronomeMeterSpec(timeSignature);
+  const sub = normalizeMetronomeSubdivision(subdivision, spec.timeSignature);
+
+  if (spec.beatKind === 'dotted-quarter') {
+    if (sub === '1/4.') return 1;
+    if (sub === '1/16') return 6;
+    return 3;
+  }
+  if (spec.beatKind === 'eighth') {
+    return sub === '1/16' ? 2 : 1;
+  }
+
+  switch (sub) {
     case '1/4':
       return 1;
     case '1/8':
@@ -38,17 +188,59 @@ export function getMetronomeStepsPerBeat(subdivision: MetronomeSubdivision): num
       return 4;
     case 'triplet':
       return 3;
+    default:
+      return 1;
   }
 }
 
-export function getMetronomeStepLabels(subdivision: MetronomeSubdivision): string[] {
+/** Step duration in seconds using quarter-note BPM across all meters and subdivisions. */
+export function getMetronomeStepDurationSec(
+  bpm: number,
+  subdivision: MetronomeSubdivision,
+  timeSignature: TimeSignature = DEFAULT_TIME_SIGNATURE,
+): number {
+  const safeBpm = clampMetronomeBpm(bpm);
+  const spec = getMetronomeMeterSpec(timeSignature);
+  const stepsPerBeat = getMetronomeStepsPerBeat(subdivision, spec.timeSignature);
+  return ((60 / safeBpm) * spec.beatQuarters) / stepsPerBeat;
+}
+
+export function getMetronomeStepLabels(
+  subdivision: MetronomeSubdivision,
+  timeSignature: TimeSignature = DEFAULT_TIME_SIGNATURE,
+): string[] {
+  const spec = getMetronomeMeterSpec(timeSignature);
+  const sub = normalizeMetronomeSubdivision(subdivision, spec.timeSignature);
   const out: string[] = [];
-  for (let beat = 1; beat <= METRONOME_BEATS_PER_BAR; beat += 1) {
-    if (subdivision === '1/4') {
+
+  for (let beat = 1; beat <= spec.beatsPerBar; beat += 1) {
+    if (spec.beatKind === 'dotted-quarter') {
+      const startEighth = (beat - 1) * 3 + 1;
+      if (sub === '1/4.') {
+        out.push(String(beat));
+      } else if (sub === '1/8') {
+        out.push(String(startEighth), String(startEighth + 1), String(startEighth + 2));
+      } else {
+        out.push(
+          String(startEighth),
+          '&',
+          String(startEighth + 1),
+          '&',
+          String(startEighth + 2),
+          '&',
+        );
+      }
+    } else if (spec.beatKind === 'eighth') {
+      if (sub === '1/16') {
+        out.push(String(beat), '&');
+      } else {
+        out.push(String(beat));
+      }
+    } else if (sub === '1/4') {
       out.push(String(beat));
-    } else if (subdivision === '1/8') {
+    } else if (sub === '1/8') {
       out.push(String(beat), '&');
-    } else if (subdivision === '1/16') {
+    } else if (sub === '1/16') {
       out.push(String(beat), 'e', '&', 'a');
     } else {
       out.push(String(beat), '&', 'a');
@@ -57,23 +249,44 @@ export function getMetronomeStepLabels(subdivision: MetronomeSubdivision): strin
   return out;
 }
 
+export function createAccentPatternFromBeats(
+  accentBeats: readonly number[],
+  subdivision: MetronomeSubdivision,
+  timeSignature: TimeSignature = DEFAULT_TIME_SIGNATURE,
+): MetronomeAccentLevel[] {
+  const spec = getMetronomeMeterSpec(timeSignature);
+  const perBeat = getMetronomeStepsPerBeat(subdivision, spec.timeSignature);
+  const total = spec.beatsPerBar * perBeat;
+  const beatSet = new Set(accentBeats);
+  return Array.from({ length: total }, (_, idx) => {
+    const isBeatStart = idx % perBeat === 0;
+    const beatNum = Math.floor(idx / perBeat) + 1;
+    return isBeatStart && beatSet.has(beatNum) ? 'accent' : 'normal';
+  });
+}
+
 export function createDefaultAccentPattern(
   subdivision: MetronomeSubdivision,
+  timeSignature: TimeSignature = DEFAULT_TIME_SIGNATURE,
 ): MetronomeAccentLevel[] {
-  const total = METRONOME_BEATS_PER_BAR * getMetronomeStepsPerBeat(subdivision);
-  return Array.from({ length: total }, (_, idx) => (idx === 0 ? 'accent' : 'normal'));
+  return createAccentPatternFromBeats([1], subdivision, timeSignature);
 }
 
 export function createBackbeatAccentPattern(
   subdivision: MetronomeSubdivision,
+  timeSignature: TimeSignature = DEFAULT_TIME_SIGNATURE,
 ): MetronomeAccentLevel[] {
-  const perBeat = getMetronomeStepsPerBeat(subdivision);
-  const total = METRONOME_BEATS_PER_BAR * perBeat;
-  return Array.from({ length: total }, (_, idx) => {
-    const isBeat2 = idx === perBeat;
-    const isBeat4 = idx === perBeat * 3;
-    return isBeat2 || isBeat4 ? 'accent' : 'normal';
-  });
+  return createAccentPatternFromBeats([2, 4], subdivision, timeSignature);
+}
+
+export function createAccentPresetPattern(
+  presetId: MetronomeAccentPresetId,
+  subdivision: MetronomeSubdivision,
+  timeSignature: TimeSignature = DEFAULT_TIME_SIGNATURE,
+): MetronomeAccentLevel[] {
+  const spec = getMetronomeMeterSpec(timeSignature);
+  const preset = spec.accentPresets.find((p) => p.id === presetId) ?? spec.accentPresets[0];
+  return createAccentPatternFromBeats(preset.accentBeats, subdivision, spec.timeSignature);
 }
 
 export function cycleAccentLevel(current: MetronomeAccentLevel): MetronomeAccentLevel {
@@ -86,12 +299,14 @@ export function resizeAccentPattern(
   current: MetronomeAccentLevel[],
   prevSub: MetronomeSubdivision,
   nextSub: MetronomeSubdivision,
+  timeSignature: TimeSignature = DEFAULT_TIME_SIGNATURE,
 ): MetronomeAccentLevel[] {
-  const oldPerBeat = getMetronomeStepsPerBeat(prevSub);
-  const newPerBeat = getMetronomeStepsPerBeat(nextSub);
-  const next = createDefaultAccentPattern(nextSub);
+  const spec = getMetronomeMeterSpec(timeSignature);
+  const oldPerBeat = getMetronomeStepsPerBeat(prevSub, spec.timeSignature);
+  const newPerBeat = getMetronomeStepsPerBeat(nextSub, spec.timeSignature);
+  const next = createDefaultAccentPattern(nextSub, spec.timeSignature);
 
-  for (let beat = 0; beat < METRONOME_BEATS_PER_BAR; beat += 1) {
+  for (let beat = 0; beat < spec.beatsPerBar; beat += 1) {
     // Always preserve each main beat's accent/mute setting
     const mainOld = current[beat * oldPerBeat];
     if (mainOld) {
