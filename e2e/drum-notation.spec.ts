@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { gotoWithSampleSongs } from './helpers/seedSampleSongs';
 
 const EVIDENCE_DIR = 'docs/pr-evidence/issue-4';
 
@@ -122,8 +123,7 @@ test.describe('3-Way Drum Notation Studio & Custom Feeders (Redmi Pad 2 1280x800
       pageErrors.push(err.message);
     });
 
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
+    await gotoWithSampleSongs(page);
 
     const nav = page.getByRole('navigation', { name: 'Primary' });
     await nav.getByRole('button', { name: 'Songs' }).tap();

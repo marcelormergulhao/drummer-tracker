@@ -3,14 +3,15 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
 import { SongMetadataTile } from './SongMetadataTile';
-import { createRepository, type DrummerRepository } from '../storage/db';
+import { type DrummerRepository } from '../storage/db';
+import { createSeededTestRepository } from '../test/sampleSongsFixture';
 import { addDaysToDateKey, toLocalDateKey } from '../domain/practiceEngine';
 
 describe('Tempo Ladder, Mastery Gates (L0-L5) & SM-2 Behavioral UI', () => {
   const openRepos: DrummerRepository[] = [];
 
   function makeRepo(name: string): DrummerRepository {
-    const repo = createRepository(`drummer-tempo-${name}-${Math.random().toString(36).slice(2)}`);
+    const repo = createSeededTestRepository(`drummer-tempo-${name}-${Math.random().toString(36).slice(2)}`);
     openRepos.push(repo);
     return repo;
   }

@@ -17,7 +17,8 @@ import {
   runGistSync,
   saveGistSyncConfig,
 } from './gistSync';
-import { createRepository, type DrummerRepository } from '../storage/db';
+import { type DrummerRepository } from '../storage/db';
+import { createSeededTestRepository } from '../test/sampleSongsFixture';
 
 function makeJsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -48,7 +49,7 @@ describe('GitHub Gist Cloud Sync Engine', () => {
   const openRepos: DrummerRepository[] = [];
 
   function makeRepo(tag: string): DrummerRepository {
-    const repo = createRepository(`gist-sync-${tag}-${Math.random().toString(36).slice(2)}`);
+    const repo = createSeededTestRepository(`gist-sync-${tag}-${Math.random().toString(36).slice(2)}`);
     openRepos.push(repo);
     return repo;
   }

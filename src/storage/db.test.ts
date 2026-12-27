@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createBackupPayload } from '../domain/backup';
 import { createRepository, type DrummerRepository } from './db';
+import { seedSampleSongs } from '../test/sampleSongsFixture';
 
 describe('IndexedDB Persistence & Starter Seed', () => {
   const openRepos: DrummerRepository[] = [];
@@ -18,36 +19,14 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     }
   });
 
-  it('seeds 2 starter songs (1 active, 1 backlog), sections, and 32 Pad/Kit feeders on first launch', async () => {
+  it('seeds zero pre-loaded songs/sections and 32 built-in Pad/Kit feeders on first launch', async () => {
     const repo = makeRepo('first-launch');
     await repo.init();
 
     const snapshot = await repo.getSnapshot();
 
-    expect(snapshot.songs).toHaveLength(2);
-    const holiday = snapshot.songs.find((s) => s.title === 'Holiday' && s.artist === 'Green Day');
-    const lockedOut = snapshot.songs.find(
-      (s) => s.title === 'Locked Out of Heaven' && s.artist === 'Bruno Mars',
-    );
-
-    expect(holiday).toBeDefined();
-    expect(holiday?.status).toBe('active');
-    expect(holiday?.bpm).toBe(148);
-    expect(holiday?.youtubeUrl).toBeUndefined();
-    expect(holiday?.externalLinks.songsterr).toBeTruthy();
-
-    expect(lockedOut).toBeDefined();
-    expect(lockedOut?.status).toBe('backlog');
-    expect(lockedOut?.bpm).toBe(144);
-
-    const holidaySections = snapshot.sections.filter((sec) => sec.songId === holiday?.id);
-    const lockedOutSections = snapshot.sections.filter((sec) => sec.songId === lockedOut?.id);
-    expect(holidaySections.length).toBeGreaterThanOrEqual(4);
-    expect(holidaySections.some((sec) => sec.isHotspot)).toBe(true);
-    expect(lockedOutSections.length).toBeGreaterThanOrEqual(4);
-    expect(lockedOutSections.some((sec) => sec.isHotspot)).toBe(true);
-    expect(lockedOutSections.every((sec) => sec.bestCleanBpm === 0)).toBe(true);
-
+    expect(snapshot.songs).toHaveLength(0);
+    expect(snapshot.sections).toHaveLength(0);
     expect(snapshot.feeders).toHaveLength(32);
     expect(snapshot.feeders.filter((f) => f.surface === 'pad').length).toBe(12);
     expect(snapshot.feeders.filter((f) => f.surface === 'kit').length).toBe(20);
@@ -75,7 +54,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     const dbName = `drummer-tracker-test-delete-${Math.random().toString(36).slice(2)}`;
     const first = createRepository(dbName);
     openRepos.push(first);
-    await first.init();
+    await seedSampleSongs(first);
 
     const before = await first.getSnapshot();
     const backlogSong = before.songs.find((s) => s.status === 'backlog')!;
@@ -152,7 +131,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     const dbName = `drummer-tracker-test-active-${Math.random().toString(36).slice(2)}`;
     const first = createRepository(dbName);
     openRepos.push(first);
-    await first.init();
+    await seedSampleSongs(first);
 
     // Seeded: Holiday (active, practiced bestCleanBpm > 0), Locked Out of Heaven (backlog, unstarted bestCleanBpm === 0)
     await first.setSongStatus('song-locked-out-of-heaven', 'active');
@@ -178,7 +157,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
 
   it('supports batch putSections for chapter import/reordering and cascades deleteSong', async () => {
     const repo = makeRepo('batch-sections');
-    await repo.init();
+    await seedSampleSongs(repo);
 
     const customSong = {
       id: 'song-custom',
@@ -246,7 +225,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
 
   it('merges concurrent patchSection writes transactionally without lost updates', async () => {
     const repo = makeRepo('patch-section-concurrent');
-    await repo.init();
+    await seedSampleSongs(repo);
 
     await Promise.all([
       repo.patchSection('sec-holiday-intro', { note: 'Updated note' }),
@@ -287,7 +266,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
 
   it('merges concurrent patchSong writes transactionally for Mastery Gates, SM-2, and single-Active enforcement', async () => {
     const repo = makeRepo('patch-song-concurrent');
-    await repo.init();
+    await seedSampleSongs(repo);
 
     await Promise.all([
       repo.patchSong('song-holiday', (cur) => ({ ...cur, l3PlayAlong: true })),
@@ -325,9 +304,9 @@ describe('IndexedDB Persistence & Starter Seed', () => {
   });
 
   // @rule F6-R1 (guard), F6-R2 (guard)
-  it('imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads starter samples', async () => {
+  it('imports JSON backups atomically via Smart Merge & Full Replace (preserving screenshots and single-Active) and reloads built-in feeders', async () => {
     const repo = makeRepo('backup-roundtrip');
-    await repo.init();
+    await seedSampleSongs(repo);
 
     const baseSnap = await repo.getSnapshot();
     const shotUrl = 'data:image/png;base64,iVBORw0KGgo=';
@@ -404,20 +383,22 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(replaceSummary.songsAdded).toBe(1);
     expect((await repo.getAllSongs()).map((s) => s.id)).toEqual(['song-custom-only']);
 
-    // Reload Starter Samples restores missing starters without deleting custom song or stealing Active
+    // Reload Built-in Feeders restores missing feeders without deleting custom song or adding mock songs
     const restored = await repo.reloadStarterSamples();
-    expect(restored.songsAdded).toBe(2);
+    expect(restored.songsAdded).toBe(0);
+    expect(restored.sectionsAdded).toBe(0);
     expect(restored.feedersAdded).toBe(32);
 
     snap = await repo.getSnapshot();
+    expect(snap.songs.map((s) => s.id)).toEqual(['song-custom-only']);
     expect(snap.songs.filter((s) => s.status === 'active').map((s) => s.id)).toEqual(['song-custom-only']);
-    expect(snap.songs.find((s) => s.id === 'song-holiday')?.status).toBe('backlog');
+    expect(snap.feeders).toHaveLength(32);
   });
 
   // @rule F6-R4 (guard)
-  it('records deletion tombstones (including cascade sections), applies incoming tombstones on merge, and clears tombstones on Reload Starter Samples', async () => {
+  it('records deletion tombstones (including cascade sections), applies incoming tombstones on merge, and clears tombstones on Reload Built-in Feeders', async () => {
     const repo = makeRepo('tombstones');
-    await repo.init();
+    await seedSampleSongs(repo);
 
     const initial = await repo.getSnapshot();
     const holidaySections = initial.sections.filter((s) => s.songId === 'song-holiday');
@@ -445,7 +426,7 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(snap.tombstones?.feeders?.[firstFeeder.id]).toBeTruthy();
     expect(snap.tombstones?.practiceLogs?.['log-tombstone-test']).toBeTruthy();
 
-    // Merging an older remote backup containing the deleted song does NOT resurrect it
+    // Merging an older remote backup containing the deleted song & feeder does NOT resurrect them
     const staleRemote = createBackupPayload({
       songs: initial.songs,
       sections: initial.sections,
@@ -457,17 +438,17 @@ describe('IndexedDB Persistence & Starter Seed', () => {
     expect(snap.songs.some((s) => s.id === 'song-holiday')).toBe(false);
     expect(snap.feeders.some((f) => f.id === firstFeeder.id)).toBe(false);
 
-    // Reload Starter Samples restores Holiday & firstFeeder, clears their tombstones, and stamps fresh updatedAt
+    // Reload Built-in Feeders restores firstFeeder, clears its tombstone, and stamps fresh updatedAt (without re-adding mock songs)
     const restored = await repo.reloadStarterSamples();
-    expect(restored.songsAdded).toBe(1);
+    expect(restored.songsAdded).toBe(0);
     expect(restored.feedersAdded).toBe(1);
 
     snap = await repo.getSnapshot();
-    expect(snap.songs.some((s) => s.id === 'song-holiday')).toBe(true);
-    expect(snap.tombstones?.songs?.['song-holiday']).toBeUndefined();
+    expect(snap.songs.some((s) => s.id === 'song-holiday')).toBe(false);
+    expect(snap.feeders.some((f) => f.id === firstFeeder.id)).toBe(true);
     expect(snap.tombstones?.feeders?.[firstFeeder.id]).toBeUndefined();
 
-    // Merging a recent-but-older remote tombstone (e.g. from another device before restore) keeps restored Holiday!
+    // Merging a recent-but-older remote tombstone for that feeder keeps the restored feeder!
     const recentBeforeRestore = new Date(Date.now() - 60_000).toISOString();
     const oldRemoteTombstonePayload = createBackupPayload({
       songs: [],
@@ -475,14 +456,14 @@ describe('IndexedDB Persistence & Starter Seed', () => {
       feeders: [],
       practiceLogs: [],
       tombstones: {
-        songs: { 'song-holiday': recentBeforeRestore },
+        feeders: { [firstFeeder.id]: recentBeforeRestore },
       },
     });
-    expect(oldRemoteTombstonePayload.tombstones?.songs?.['song-holiday']).toBe(recentBeforeRestore);
+    expect(oldRemoteTombstonePayload.tombstones?.feeders?.[firstFeeder.id]).toBe(recentBeforeRestore);
     await repo.importBackup(oldRemoteTombstonePayload, 'merge');
     snap = await repo.getSnapshot();
-    expect(snap.songs.some((s) => s.id === 'song-holiday')).toBe(true);
-    expect(snap.tombstones?.songs?.['song-holiday']).toBeUndefined();
+    expect(snap.feeders.some((f) => f.id === firstFeeder.id)).toBe(true);
+    expect(snap.tombstones?.feeders?.[firstFeeder.id]).toBeUndefined();
 
     // Incoming newer tombstone deletes an existing local song from IndexedDB
     const deleteLockedOutPayload = createBackupPayload({

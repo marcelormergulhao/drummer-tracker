@@ -1,4 +1,5 @@
 import { expect, test, type Download, type Page, type TestInfo } from '@playwright/test';
+import { gotoWithSampleSongs } from './helpers/seedSampleSongs';
 
 function toJsonUpload(name: string, content: string) {
   const NodeBuffer = (
@@ -79,8 +80,7 @@ test.describe('Issue #8: JSON Backup (Smart Merge) & 10-Inch Tablet QA Sweep', (
       pageErrors.push(err.message);
     });
 
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
+    await gotoWithSampleSongs(page);
 
     // 1. Tablet QA sweep across all 4 tabs: zero horizontal overflow & >= 44px primary touch targets
     const nav = page.getByRole('navigation', { name: 'Primary' });
@@ -186,9 +186,10 @@ test.describe('Issue #8: JSON Backup (Smart Merge) & 10-Inch Tablet QA Sweep', (
     await expect(dialog.getByRole('status')).toContainText('Full Replace complete');
     await expect(dialog).toContainText('1 songs');
 
-    await dialog.getByRole('button', { name: /Reload Starter Samples/i }).click();
-    await expect(dialog.getByRole('status')).toContainText('Restored 2 starter songs');
-    await expect(dialog).toContainText('3 songs');
+    await dialog.getByRole('button', { name: /Reload Built-in Feeders/i }).click();
+    await expect(dialog.getByRole('status')).toContainText('Restored 32 built-in feeders');
+    await expect(dialog).toContainText('1 songs');
+    await expect(dialog).toContainText('32 feeders');
 
     await dialog.getByRole('button', { name: 'Close settings' }).click();
 

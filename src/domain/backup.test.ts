@@ -12,6 +12,7 @@ import {
   type BackupStoreData,
 } from './backup';
 import { createStarterSeed } from '../storage/seedData';
+import { createSampleSongsFixture } from '../test/sampleSongsFixture';
 import type { BackupPayload, PracticeLog, Section, Song } from './types';
 
 function makeSong(overrides: Partial<Song> = {}): Song {
@@ -229,25 +230,40 @@ describe('Pure Domain: Backup Validation, Smart Merge & Starter Restore', () => 
   });
 
   // @rule F6-R2 (guard)
-  it('computeMissingStarterSamples restores only missing starters and keeps existing active song untouched', () => {
-    const seed = createStarterSeed();
-    const customActive = makeSong({ id: 'song-custom', title: 'Custom Focus', status: 'active' });
+  it('computeMissingStarterSamples restores only missing built-in feeders (and keeps existing active song untouched if starter songs are provided)', () => {
+    const prodSeed = createStarterSeed();
+    expect(prodSeed.songs).toEqual([]);
+    expect(prodSeed.sections).toEqual([]);
 
-    // Local has custom active song + one of the starter songs; Holiday & some feeders are missing
-    const missing = computeMissingStarterSamples(
+    const customActive = makeSong({ id: 'song-custom', title: 'Custom Focus', status: 'active' });
+    const missingFeedersOnly = computeMissingStarterSamples(
       {
-        songs: [customActive, seed.songs[1]],
-        sections: seed.sections.filter((s) => s.songId === seed.songs[1].id),
-        feeders: [seed.feeders[0]],
+        songs: [customActive],
+        sections: [],
+        feeders: [prodSeed.feeders[0]],
       },
-      seed,
+      prodSeed,
+    );
+    expect(missingFeedersOnly.songs).toEqual([]);
+    expect(missingFeedersOnly.sections).toEqual([]);
+    expect(missingFeedersOnly.feeders.length).toBe(prodSeed.feeders.length - 1);
+
+    // Also verify single-Active demotion guard when a seed bundle includes songs
+    const fixture = createSampleSongsFixture();
+    const syntheticSeed = { ...fixture, feeders: prodSeed.feeders };
+    const missingWithSongs = computeMissingStarterSamples(
+      {
+        songs: [customActive, fixture.songs[1]],
+        sections: fixture.sections.filter((s) => s.songId === fixture.songs[1].id),
+        feeders: [prodSeed.feeders[0]],
+      },
+      syntheticSeed,
     );
 
-    expect(missing.songs.map((s) => s.id)).toEqual(['song-holiday']);
-    // Must demote restored starter Holiday to backlog since user already has an active focus song
-    expect(missing.songs[0].status).toBe('backlog');
-    expect(missing.sections.every((s) => s.songId === 'song-holiday')).toBe(true);
-    expect(missing.feeders.length).toBe(seed.feeders.length - 1);
+    expect(missingWithSongs.songs.map((s) => s.id)).toEqual(['song-holiday']);
+    expect(missingWithSongs.songs[0].status).toBe('backlog');
+    expect(missingWithSongs.sections.every((s) => s.songId === 'song-holiday')).toBe(true);
+    expect(missingWithSongs.feeders.length).toBe(prodSeed.feeders.length - 1);
   });
 
   // @rule F6-R4 (guard)

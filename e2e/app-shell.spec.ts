@@ -53,7 +53,8 @@ test.describe('Drummer Tracker App Shell (Redmi Pad 2 1280x800)', () => {
     });
 
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pick an Active Song' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Choose Active Song/i })).toBeVisible();
 
     const nav = page.getByRole('navigation', { name: 'Primary' });
     await expect(nav.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
@@ -64,10 +65,14 @@ test.describe('Drummer Tracker App Shell (Redmi Pad 2 1280x800)', () => {
     await assertMinTouchTargets(page, 'header button, nav[aria-label="Primary"] button');
     await page.screenshot({ path: screenshotPath(testInfo, 'today.png') });
 
-    // Switch to Songs
+    // Switch to Songs (starts completely fresh with 0 pre-loaded songs)
     await nav.getByRole('button', { name: 'Songs' }).tap();
     await expect(nav.getByRole('button', { name: 'Songs' })).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByText('Locked Out of Heaven')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Repertoire Shelf', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Your repertoire shelf is empty/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /New Song/i })).toBeVisible();
+    await expect(page.getByText('Holiday')).toHaveCount(0);
+    await expect(page.getByText('Locked Out of Heaven')).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
     await page.screenshot({ path: screenshotPath(testInfo, 'songs.png') });
 
@@ -101,7 +106,7 @@ test.describe('Drummer Tracker App Shell (Redmi Pad 2 1280x800)', () => {
     await page.getByRole('button', { name: 'Settings' }).tap();
     const dialog = page.getByRole('dialog', { name: 'Settings' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('2 songs');
+    await expect(dialog).toContainText('0 songs');
     await expect(dialog).toContainText('32 feeders');
     await expect(dialog).toContainText('Offline PWA cache ready');
     await assertMinTouchTargets(page, 'dialog button[aria-label="Close settings"]');
@@ -114,7 +119,7 @@ test.describe('Drummer Tracker App Shell (Redmi Pad 2 1280x800)', () => {
     await context.setOffline(true);
     await page.reload({ waitUntil: 'domcontentloaded' });
 
-    await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pick an Active Song' })).toBeVisible();
     await nav.getByRole('button', { name: 'Feeders' }).tap();
     await expect(page.getByText('Moeller 8th/16th Stamina')).toBeVisible();
     await expect(page.getByText('Gap-Click Pocket Lock')).toBeVisible();

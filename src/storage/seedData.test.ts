@@ -6,8 +6,10 @@ import { createBackupPayload, parseAndValidateBackup } from '../domain/backup';
 
 describe('Starter Feeder Catalog (#23)', () => {
   // @rule F5-R3
-  it('provides 32 unique, playable built-in feeders covering all 12 built-in technique tags', () => {
+  it('provides 32 unique, playable built-in feeders covering all 12 built-in technique tags with zero pre-loaded songs', () => {
     const seed = createStarterSeed();
+    expect(seed.songs).toEqual([]);
+    expect(seed.sections).toEqual([]);
     expect(seed.feeders).toHaveLength(32);
 
     const padCount = seed.feeders.filter((f) => f.surface === 'pad').length;

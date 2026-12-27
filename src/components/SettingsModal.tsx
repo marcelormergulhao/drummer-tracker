@@ -225,10 +225,10 @@ export function SettingsModal({
       }
       const total = summary.songsAdded + summary.sectionsAdded + summary.feedersAdded;
       if (total === 0) {
-        setStatusMessage('All starter songs, sections, and feeders are already present.');
+        setStatusMessage('All built-in feeders are already present.');
       } else {
         setStatusMessage(
-          `Restored ${summary.songsAdded} starter songs, ${summary.sectionsAdded} sections, and ${summary.feedersAdded} feeders without removing custom items.`,
+          `Restored ${summary.feedersAdded} built-in feeders without removing custom items.`,
         );
       }
     } finally {
@@ -690,10 +690,10 @@ export function SettingsModal({
           <section className="settings-card">
             <div className="settings-card-title">
               <RotateCcw size={18} aria-hidden="true" />
-              <h3>Reload Sample Data</h3>
+              <h3>Reload Built-in Feeders</h3>
             </div>
             <p className="muted-text">
-              Restore missing starter songs and Pad/Kit feeders without wiping or overwriting your custom songs.
+              Restore missing built-in Pad/Kit technique feeders without wiping or overwriting your custom songs or feeders.
             </p>
             <div className="settings-actions">
               <button
@@ -703,7 +703,7 @@ export function SettingsModal({
                 onClick={() => void handleReloadSamples()}
               >
                 <RotateCcw size={16} aria-hidden="true" />
-                Reload Starter Samples
+                Reload Built-in Feeders
               </button>
             </div>
           </section>

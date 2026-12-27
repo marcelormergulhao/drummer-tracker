@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { gotoWithSampleSongs } from './helpers/seedSampleSongs';
 
 const EVIDENCE_DIR = 'docs/pr-evidence/issue-32';
 
@@ -58,8 +59,7 @@ test.describe('Song Studio Collapsible Selected Section Details (#32, Redmi Pad 
       pageErrors.push(err.message);
     });
 
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
+    await gotoWithSampleSongs(page);
 
     const nav = page.getByRole('navigation', { name: 'Primary' });
     await nav.getByRole('button', { name: 'Songs' }).tap();
