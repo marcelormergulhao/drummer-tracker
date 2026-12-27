@@ -199,8 +199,8 @@
         },
         {
           "id": "F6-R2",
-          "rule": "Reload Starter Samples restores missing starter songs, sections, and feeders without overwriting custom user songs.",
-          "guard": "Preserves any existing Active focus song by demoting a restored starter Holiday to backlog."
+          "rule": "Fresh installs start with zero pre-loaded mock songs and 32 built-in Pad/Kit Feeders; Reload Built-in Feeders restores missing built-in feeders without overwriting custom songs or feeders.",
+          "guard": "Never re-adds mock songs and preserves any existing custom songs and Active focus song."
         },
         {
           "id": "F6-R3",
@@ -210,7 +210,7 @@
         {
           "id": "F6-R4",
           "rule": "90-day deletion tombstones propagate song (with cascade sections), section, feeder, and practice log deletions across devices via Smart Merge while staying backwards-compatible with schemaVersion 1 backups.",
-          "guard": "Tombstones suppress older records (deletedAt >= updatedAt), newer edits or Reload Starter Samples beat and clear tombstones (updatedAt > deletedAt), and tombstones older than 90 days are automatically pruned on merge and export."
+          "guard": "Tombstones suppress older records (deletedAt >= updatedAt), newer edits or Reload Built-in Feeders beat and clear tombstones (updatedAt > deletedAt), and tombstones older than 90 days are automatically pruned on merge and export."
         }
       ],
       "modules": [

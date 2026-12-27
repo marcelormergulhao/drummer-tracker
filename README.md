@@ -73,7 +73,7 @@ All data (songs, sections, drum notation, compressed chart screenshots, feeders,
 3. On the target device, open **Settings (⚙)** → tap **Import JSON** → choose the file → leave **Smart Merge (Recommended)** selected → tap **Confirm Import**.
    - **Smart Merge** combines both devices by record ID, keeping whichever record has the newer `updatedAt` timestamp and preserving the single-Active focus song invariant.
    - **Full Replace** overwrites the local device completely with the backup file.
-   - **Reload Starter Samples** restores deleted starter songs/feeders without removing your custom songs.
+   - **Reload Built-in Feeders** restores deleted built-in Pad/Kit feeders without removing your custom songs or feeders.
 
 ---
 

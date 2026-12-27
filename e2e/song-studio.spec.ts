@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { gotoWithSampleSongs } from './helpers/seedSampleSongs';
 
 const EVIDENCE_DIR = 'docs/pr-evidence/issue-3';
 
@@ -58,8 +59,7 @@ test.describe('Song Intake & YouTube Decomposition Studio (Redmi Pad 2 1280x800)
       pageErrors.push(err.message);
     });
 
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
+    await gotoWithSampleSongs(page);
 
     // Wait for Service Worker so offline reload later works deterministically
     await page.waitForFunction(

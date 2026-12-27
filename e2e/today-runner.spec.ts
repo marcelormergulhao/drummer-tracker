@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { gotoWithSampleSongs } from './helpers/seedSampleSongs';
 
 const EVIDENCE_DIR = 'docs/pr-evidence/issue-7';
 
@@ -58,8 +59,7 @@ test.describe('Today 30-Min Session Runner & Repertoire Progress (Redmi Pad 2 12
       pageErrors.push(err.message);
     });
 
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
+    await gotoWithSampleSongs(page);
 
     // Block 1: matched warm-up feeder + wider 2-bar responsive SVG staff + synced compact metronome + Next Match cycle
     const warmup = page.getByTestId('today-block-warmup');

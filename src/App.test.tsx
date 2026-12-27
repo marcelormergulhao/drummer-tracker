@@ -25,33 +25,33 @@ describe('App Shell Behavioral UI', () => {
     }
   });
 
-  it('opens to Today by default showing Holiday as the active song and 4 practice blocks', async () => {
+  it('opens to Today by default with zero pre-loaded songs (clean empty state) and 32 built-in feeders', async () => {
     render(<App repository={makeRepo('today')} />);
 
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     const todayBtn = within(nav).getByRole('button', { name: 'Today' });
     expect(todayBtn).toHaveAttribute('aria-current', 'page');
 
-    expect(await screen.findByRole('heading', { name: /Holiday/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/Green Day/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Song-Linked Warm-Up/i)).toBeInTheDocument();
-    expect(screen.getByText(/Spaced Review/i)).toBeInTheDocument();
-    expect(screen.getByText(/Hotspot Tempo Ladder/i)).toBeInTheDocument();
-    expect(screen.getByText(/Context Play-Along/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Pick an Active Song/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Choose Active Song/i })).toBeInTheDocument();
+    expect(screen.getByText(/No active focus song/i)).toBeInTheDocument();
   });
 
-  it('switches cleanly across Songs, Feeders, and Metronome views with seeded IndexedDB data', async () => {
+  it('switches cleanly across Songs, Feeders, and Metronome views with fresh IndexedDB data', async () => {
     const user = userEvent.setup();
     render(<App repository={makeRepo('tabs')} />);
 
-    await screen.findByRole('heading', { name: /Holiday/i });
+    await screen.findByRole('heading', { name: /Pick an Active Song/i });
     const nav = screen.getByRole('navigation', { name: 'Primary' });
 
     const songsBtn = within(nav).getByRole('button', { name: 'Songs' });
     await user.click(songsBtn);
     expect(songsBtn).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText('Locked Out of Heaven')).toBeInTheDocument();
-    expect(screen.getByText('Bruno Mars')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Repertoire Shelf', level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Your repertoire shelf is empty/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /New Song/i })).toBeInTheDocument();
+    expect(screen.queryByText('Holiday')).not.toBeInTheDocument();
+    expect(screen.queryByText('Locked Out of Heaven')).not.toBeInTheDocument();
 
     const feedersBtn = within(nav).getByRole('button', { name: 'Feeders' });
     await user.click(feedersBtn);
@@ -86,7 +86,7 @@ describe('App Shell Behavioral UI', () => {
     });
 
     const { unmount } = render(<App repository={makeRepo('wakelock-on')} />);
-    await screen.findByRole('heading', { name: /Holiday/i });
+    await screen.findByRole('heading', { name: /Pick an Active Song/i });
 
     const wakeButton = screen.getByRole('button', { name: /Keep Awake/i });
     expect(wakeButton).not.toBeDisabled();
@@ -108,7 +108,7 @@ describe('App Shell Behavioral UI', () => {
     });
 
     render(<App repository={makeRepo('wakelock-off')} />);
-    await screen.findByRole('heading', { name: /Holiday/i });
+    await screen.findByRole('heading', { name: /Pick an Active Song/i });
 
     const unsupportedBtn = screen.getByRole('button', { name: /Wake Lock N\/A/i });
     expect(unsupportedBtn).toBeDisabled();
@@ -124,7 +124,7 @@ describe('App Shell Behavioral UI', () => {
     });
 
     render(<App repository={makeRepo('wakelock-reject')} />);
-    await screen.findByRole('heading', { name: /Holiday/i });
+    await screen.findByRole('heading', { name: /Pick an Active Song/i });
 
     const wakeButton = screen.getByRole('button', { name: /Keep Awake/i });
     await user.click(wakeButton);
@@ -154,7 +154,7 @@ describe('App Shell Behavioral UI', () => {
     });
 
     render(<App repository={makeRepo('wakelock-race')} />);
-    await screen.findByRole('heading', { name: /Holiday/i });
+    await screen.findByRole('heading', { name: /Pick an Active Song/i });
 
     const wakeButton = screen.getByRole('button', { name: /Keep Awake/i });
     // Tap on, then tap off before request resolves
@@ -171,7 +171,7 @@ describe('App Shell Behavioral UI', () => {
   it('opens and closes the Settings modal, restoring focus to the Settings trigger', async () => {
     const user = userEvent.setup();
     render(<App repository={makeRepo('settings')} />);
-    await screen.findByRole('heading', { name: /Holiday/i });
+    await screen.findByRole('heading', { name: /Pick an Active Song/i });
 
     const settingsBtn = screen.getByRole('button', { name: 'Settings' });
     await user.click(settingsBtn);
@@ -179,8 +179,8 @@ describe('App Shell Behavioral UI', () => {
     const dialog = screen.getByRole('dialog', { name: /Settings/i });
     expect(dialog).toBeInTheDocument();
     expect(dialog).toHaveTextContent(/JSON Backup/i);
-    expect(dialog).toHaveTextContent(/Reload Sample Data/i);
-    expect(dialog).toHaveTextContent(/2 songs/i);
+    expect(dialog).toHaveTextContent(/Reload Built-in Feeders/i);
+    expect(dialog).toHaveTextContent(/0 songs/i);
     expect(dialog).toHaveTextContent(/32 feeders/i);
 
     const closeBtn = screen.getByRole('button', { name: /Close settings/i });

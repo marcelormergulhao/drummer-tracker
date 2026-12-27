@@ -2,13 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
-import { createRepository, type DrummerRepository } from '../storage/db';
+import { type DrummerRepository } from '../storage/db';
+import { createSeededTestRepository } from '../test/sampleSongsFixture';
 
 describe('Song Studio Full-Width Concatenated Song Drum Chart (#30)', () => {
   const openRepos: DrummerRepository[] = [];
 
   function makeRepo(name: string): DrummerRepository {
-    const repo = createRepository(`drummer-chart-${name}-${Math.random().toString(36).slice(2)}`);
+    const repo = createSeededTestRepository(`drummer-chart-${name}-${Math.random().toString(36).slice(2)}`);
     openRepos.push(repo);
     return repo;
   }

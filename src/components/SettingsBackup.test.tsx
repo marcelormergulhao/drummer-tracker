@@ -9,14 +9,15 @@ import {
   decodePairingCode,
   loadGistSyncConfig,
 } from '../domain/gistSync';
-import { createRepository, type DrummerRepository } from '../storage/db';
+import { type DrummerRepository } from '../storage/db';
+import { createSeededTestRepository } from '../test/sampleSongsFixture';
 
 const openRepos: DrummerRepository[] = [];
 const origCreateObjectURL = URL.createObjectURL;
 const origRevokeObjectURL = URL.revokeObjectURL;
 
 function makeRepo(tag: string) {
-  const repo = createRepository(`test-settings-backup-${tag}-${Date.now()}-${Math.random()}`);
+  const repo = createSeededTestRepository(`test-settings-backup-${tag}-${Date.now()}-${Math.random()}`);
   openRepos.push(repo);
   return repo;
 }
@@ -140,14 +141,14 @@ describe('Settings Modal: JSON Backup, Smart Merge, Full Replace & Starter Resto
       expect(songs.map((s) => s.id)).toEqual(['song-only-one']);
     });
 
-    // 5. Reload Starter Samples restores starter songs & feeders without deleting custom active song
-    await user.click(modal.getByRole('button', { name: /Reload Starter Samples/i }));
-    expect(await modal.findByRole('status')).toHaveTextContent(/Restored 2 starter songs/i);
+    // 5. Reload Built-in Feeders restores 32 built-in feeders without deleting custom active song or adding mock songs
+    await user.click(modal.getByRole('button', { name: /Reload Built-in Feeders/i }));
+    expect(await modal.findByRole('status')).toHaveTextContent(/Restored 32 built-in feeders/i);
 
     const afterRestore = await repo.getAllSongs();
+    expect(afterRestore.map((s) => s.id)).toEqual(['song-only-one']);
     expect(afterRestore.some((s) => s.id === 'song-only-one' && s.status === 'active')).toBe(true);
-    expect(afterRestore.some((s) => s.id === 'song-holiday' && s.status === 'backlog')).toBe(true);
-    expect(afterRestore.some((s) => s.id === 'song-locked-out-of-heaven')).toBe(true);
+    expect((await repo.getAllFeeders())).toHaveLength(32);
   });
 
   // @rule F6-R3, F6-R4

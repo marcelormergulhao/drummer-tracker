@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
-import { createRepository, type DrummerRepository } from '../storage/db';
+import { type DrummerRepository } from '../storage/db';
+import { createSeededTestRepository } from '../test/sampleSongsFixture';
 import { stopAllAudioSources } from '../audio/playbackCoordinator';
 
 interface FakeOscillator {
@@ -126,7 +127,7 @@ describe('Precision Metronome, Persistent Nav Bar & Audio Hand-Off Behavioral UI
   const originalAudioContext = Object.getOwnPropertyDescriptor(window, 'AudioContext');
 
   function makeRepo(name: string): DrummerRepository {
-    const repo = createRepository(`drummer-metro-${name}-${Math.random().toString(36).slice(2)}`);
+    const repo = createSeededTestRepository(`drummer-metro-${name}-${Math.random().toString(36).slice(2)}`);
     openRepos.push(repo);
     return repo;
   }

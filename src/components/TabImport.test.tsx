@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRepository } from '../storage/db';
+import { createSeededTestRepository } from '../test/sampleSongsFixture';
 import App from '../App';
 
 const SAMPLE_MUSICXML = `<?xml version="1.0" encoding="UTF-8"?>
@@ -42,7 +42,7 @@ const SAMPLE_MUSICXML = `<?xml version="1.0" encoding="UTF-8"?>
 </score-partwise>`;
 
 function makeRepo() {
-  return createRepository(`test-tab-import-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+  return createSeededTestRepository(`test-tab-import-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
 }
 
 describe('Guided Tab Import UI: New Song Onboarding & Song Studio Import', () => {

@@ -2,14 +2,15 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
-import { createRepository, type DrummerRepository } from '../storage/db';
+import { type DrummerRepository } from '../storage/db';
+import { createSeededTestRepository } from '../test/sampleSongsFixture';
 import { addDaysToDateKey, toLocalDateKey } from '../domain/practiceEngine';
 
 describe('Today Session Runner & Repertoire Progress Behavioral UI', () => {
   const openRepos: DrummerRepository[] = [];
 
   function makeRepo(name: string): DrummerRepository {
-    const repo = createRepository(`drummer-today-${name}-${Math.random().toString(36).slice(2)}`);
+    const repo = createSeededTestRepository(`drummer-today-${name}-${Math.random().toString(36).slice(2)}`);
     openRepos.push(repo);
     return repo;
   }

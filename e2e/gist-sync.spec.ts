@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { gotoWithSampleSongs } from './helpers/seedSampleSongs';
 
 const SYNC_FILENAME = 'drummer-tracker-sync.json';
 const SYNC_STORAGE_KEY = 'drummer-tracker:gist-sync:v1';
@@ -120,8 +121,7 @@ test.describe('Issue #36: Manual 1-Tap GitHub Gist Cloud Sync', () => {
       await route.fulfill({ status: 404, body: '{}' });
     });
 
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Holiday' })).toBeVisible();
+    await gotoWithSampleSongs(page);
 
     // 1. Sync button is hidden before setup, and zero automatic requests occur on load
     await expect(page.getByRole('button', { name: /^Sync$/ })).toHaveCount(0);

@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
 import { getActiveAudioSource, stopAllAudioSources } from '../audio/playbackCoordinator';
-import { createRepository, type DrummerRepository } from '../storage/db';
+import { type DrummerRepository } from '../storage/db';
+import { createSeededTestRepository } from '../test/sampleSongsFixture';
 
 interface MockYTOptions {
   videoId: string;
@@ -29,7 +30,7 @@ describe('Songs Shelf & Song Studio Behavioral UI', () => {
   const openRepos: DrummerRepository[] = [];
 
   function makeRepo(name: string): DrummerRepository {
-    const repo = createRepository(`drummer-studio-${name}-${Math.random().toString(36).slice(2)}`);
+    const repo = createSeededTestRepository(`drummer-studio-${name}-${Math.random().toString(36).slice(2)}`);
     openRepos.push(repo);
     return repo;
   }
