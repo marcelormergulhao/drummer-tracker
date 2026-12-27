@@ -1,9 +1,7 @@
-/** Persistent sticky navigation bar metronome control strip synced to the shared Web Audio metronome controller. */
+/** Persistent sticky navigation bar multi-meter metronome control strip synced to the shared Web Audio metronome controller. */
 import { Play, Square, VolumeX } from 'lucide-react';
-import { getMetronomeStepsPerBeat } from '../domain/metronome';
+import { getMetronomeBeatsPerBar, getMetronomeStepsPerBeat } from '../domain/metronome';
 import { useMetronomeTick, type SharedMetronomeController } from '../hooks/useSharedMetronome';
-
-const BEATS = [1, 2, 3, 4] as const;
 
 interface NavMetronomeBarProps {
   metronome: SharedMetronomeController;
@@ -12,7 +10,9 @@ interface NavMetronomeBarProps {
 export function NavMetronomeBar({ metronome }: NavMetronomeBarProps) {
   const tick = useMetronomeTick(metronome);
   const isMutedBar = Boolean(metronome.isPlaying && metronome.gapClick.enabled && tick?.isMutedBar);
-  const stepsPerBeat = getMetronomeStepsPerBeat(metronome.subdivision);
+  const beatsPerBar = getMetronomeBeatsPerBar(metronome.timeSignature);
+  const beats = Array.from({ length: beatsPerBar }, (_, idx) => idx + 1);
+  const stepsPerBeat = getMetronomeStepsPerBeat(metronome.subdivision, metronome.timeSignature);
 
   return (
     <div
@@ -86,14 +86,23 @@ export function NavMetronomeBar({ metronome }: NavMetronomeBarProps) {
         <span>Gap</span>
       </button>
 
+      <span
+        className="nav-metro-meter"
+        data-testid="nav-metronome-meter"
+        aria-label={`Time signature ${metronome.timeSignature}`}
+      >
+        {metronome.timeSignature}
+      </span>
+
       <div
         className={`nav-metro-pulse ${isMutedBar ? 'is-muted-bar' : ''}`}
         role="group"
         aria-label="Metronome beat pulse"
         data-testid="nav-metronome-pulse"
         data-muted-bar={isMutedBar ? 'true' : 'false'}
+        data-beats={beatsPerBar}
       >
-        {BEATS.map((beatNum) => {
+        {beats.map((beatNum) => {
           const active = metronome.isPlaying && tick?.beat === beatNum;
           const mainLevel = metronome.accents[(beatNum - 1) * stepsPerBeat] ?? 'normal';
           return (

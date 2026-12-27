@@ -1,29 +1,22 @@
-/** Full-screen precision metronome configuration view synced with the shared Web Audio metronome controller. */
-import { useEffect, useRef, useState } from 'react';
+/** Full-screen precision multi-meter metronome view synced with the shared Web Audio metronome controller. */
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Hand, Play, Square, TrendingUp, VolumeX } from 'lucide-react';
+import { SUPPORTED_TIME_SIGNATURES } from '../domain/drumNotation';
 import {
   MAX_METRONOME_BPM,
+  METRONOME_SUBDIVISION_LABELS,
   MIN_METRONOME_BPM,
+  getMetronomeMeterSpec,
   getMetronomeStepLabels,
   getMetronomeStepsPerBeat,
   type AutoLadderConfig,
   type GapClickConfig,
-  type MetronomeSubdivision,
 } from '../domain/metronome';
 import {
   useMetronomeTick,
   type MetronomeStartOverrides,
   type SharedMetronomeController,
 } from '../hooks/useSharedMetronome';
-
-const SUBDIVISIONS: { id: MetronomeSubdivision; label: string }[] = [
-  { id: '1/4', label: '1/4' },
-  { id: '1/8', label: '1/8' },
-  { id: '1/16', label: '1/16' },
-  { id: 'triplet', label: 'Triplets' },
-];
-
-const BEATS = [1, 2, 3, 4] as const;
 
 function clampInt(raw: string, fallback: number, min: number, max: number): number {
   const trimmed = raw.trim();
@@ -48,6 +41,7 @@ interface MetronomeViewProps {
 export function MetronomeView({ metronome }: MetronomeViewProps) {
   const {
     bpm,
+    timeSignature,
     subdivision,
     accents,
     autoLadder,
@@ -231,8 +225,10 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
   }
 
   const isMutedBar = Boolean(isPlaying && gapClick.enabled && tick?.isMutedBar);
-  const stepsPerBeat = getMetronomeStepsPerBeat(subdivision);
-  const stepLabels = getMetronomeStepLabels(subdivision);
+  const meterSpec = getMetronomeMeterSpec(timeSignature);
+  const beats = Array.from({ length: meterSpec.beatsPerBar }, (_, idx) => idx + 1);
+  const stepsPerBeat = getMetronomeStepsPerBeat(subdivision, timeSignature);
+  const stepLabels = getMetronomeStepLabels(subdivision, timeSignature);
 
   return (
     <div className="metronome-layout" data-testid="metronome-view">
@@ -244,6 +240,9 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
           </div>
 
           <div className="metronome-status-pills">
+            <span className="bar-counter-pill" data-testid="metronome-meter-pill">
+              {timeSignature}
+            </span>
             <span className="bar-counter-pill" data-testid="metronome-bar-counter">
               Bar {isPlaying && tick ? tick.barIndex + 1 : 1}
             </span>
@@ -256,14 +255,16 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
           </div>
         </div>
 
-        {/* High-Visibility 4-Beat Visual Flasher */}
+        {/* High-Visibility Visual Beat Flasher */}
         <div
           className={`beat-flasher-stage ${isMutedBar ? 'is-muted-bar' : ''}`}
+          style={{ '--beat-count': meterSpec.beatsPerBar } as CSSProperties}
+          data-beats={meterSpec.beatsPerBar}
           role="group"
           aria-label="Visual beat flasher"
           data-testid="metronome-beat-flasher"
         >
-          {BEATS.map((beatNum) => {
+          {beats.map((beatNum) => {
             const active = isPlaying && tick?.beat === beatNum;
             const isSub = active && tick !== null && tick.subIndex > 0;
             const mainLevel = accents[(beatNum - 1) * stepsPerBeat] ?? 'normal';
@@ -383,19 +384,42 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
           </button>
         </div>
 
+        {/* Time Signature Selector */}
+        <div className="metronome-subdivision-row">
+          <span className="metronome-section-label">Time Signature</span>
+          <div
+            className="control-cluster"
+            role="group"
+            aria-label="Metronome time signature"
+            data-testid="metronome-meter-selector"
+          >
+            {SUPPORTED_TIME_SIGNATURES.map((ts) => (
+              <button
+                key={ts}
+                type="button"
+                className={`pill-btn subdivision-pill meter-pill ${timeSignature === ts ? 'is-active' : ''}`}
+                aria-pressed={timeSignature === ts}
+                onClick={() => metronome.setTimeSignature(ts)}
+              >
+                {ts}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Subdivision Selector */}
         <div className="metronome-subdivision-row">
           <span className="metronome-section-label">Subdivision</span>
           <div className="control-cluster" role="group" aria-label="Metronome subdivision">
-            {SUBDIVISIONS.map((sub) => (
+            {meterSpec.allowedSubdivisions.map((subId) => (
               <button
-                key={sub.id}
+                key={subId}
                 type="button"
-                className={`pill-btn subdivision-pill ${subdivision === sub.id ? 'is-active' : ''}`}
-                aria-pressed={subdivision === sub.id}
-                onClick={() => metronome.setSubdivision(sub.id)}
+                className={`pill-btn subdivision-pill ${subdivision === subId ? 'is-active' : ''}`}
+                aria-pressed={subdivision === subId}
+                onClick={() => metronome.setSubdivision(subId)}
               >
-                {sub.label}
+                {METRONOME_SUBDIVISION_LABELS[subId]}
               </button>
             ))}
           </div>
@@ -409,25 +433,26 @@ export function MetronomeView({ metronome }: MetronomeViewProps) {
               <span className="muted-inline">Tap any beat or subdivision to cycle Normal → Accent → Mute</span>
             </div>
             <div className="control-cluster" role="group" aria-label="Accent presets">
-              <button
-                type="button"
-                className="pill-btn accent-preset-btn"
-                onClick={() => metronome.applyAccentPreset('beat1')}
-              >
-                Beat 1
-              </button>
-              <button
-                type="button"
-                className="pill-btn accent-preset-btn"
-                onClick={() => metronome.applyAccentPreset('backbeat')}
-              >
-                2 &amp; 4
-              </button>
+              {meterSpec.accentPresets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="pill-btn accent-preset-btn"
+                  onClick={() => metronome.applyAccentPreset(preset.id)}
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="accent-beats-grid" data-steps-per-beat={stepsPerBeat}>
-            {BEATS.map((beatNum, beatIdx) => (
+          <div
+            className="accent-beats-grid"
+            style={{ '--beat-count': meterSpec.beatsPerBar } as CSSProperties}
+            data-beats={meterSpec.beatsPerBar}
+            data-steps-per-beat={stepsPerBeat}
+          >
+            {beats.map((beatNum, beatIdx) => (
               <div key={beatNum} className="accent-beat-group" role="group" aria-label={`Beat ${beatNum} accents`}>
                 {Array.from({ length: stepsPerBeat }, (_, subIdx) => {
                   const globalStep = beatIdx * stepsPerBeat + subIdx;

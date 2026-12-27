@@ -7,7 +7,9 @@ import {
   createEmptyPattern,
   cycleStickingStep,
   cycleVoiceStep,
+  getPatternStepDurationSec,
   getStepLabels,
+  getStepsPerBar,
   resizePattern,
   togglePatternStickingStep,
   togglePatternVoiceStep,
@@ -308,5 +310,126 @@ describe('drumNotation pure domain engine', () => {
     expect(maxRepeated.repeat!.badge.x + maxRepeated.repeat!.badge.width).toBeLessThanOrEqual(
       maxRepeated.width,
     );
+  });
+
+  // @rule F5-R1 (guard)
+  it('supports multi-meter step counts, labels, quarter-note BPM timing, beaming (3+3, 2+2+3, 3+3+3+3), meter resizing, and 64-step responsive cap', () => {
+    // Steps per bar across all 6 meters
+    expect(getStepsPerBar('16th', '3/4')).toBe(12);
+    expect(getStepsPerBar('triplet', '3/4')).toBe(9);
+    expect(getStepsPerBar('16th', '5/4')).toBe(20);
+    expect(getStepsPerBar('triplet', '5/4')).toBe(15);
+    expect(getStepsPerBar('16th', '6/8')).toBe(12);
+    expect(getStepsPerBar('16th', '7/8')).toBe(14);
+    expect(getStepsPerBar('16th', '12/8')).toBe(24);
+
+    // Count labels for /8 meters
+    expect(getStepLabels(1, '16th', '6/8')).toEqual([
+      '1', '&', '2', '&', '3', '&', '4', '&', '5', '&', '6', '&',
+    ]);
+    expect(getStepLabels(1, '16th', '7/8')).toHaveLength(14);
+    expect(getStepLabels(1, '16th', '12/8')).toHaveLength(24);
+
+    // Quarter-note BPM timing parity across all meters at 120 BPM (16th = 0.125s, triplet = 1/6s)
+    expect(getPatternStepDurationSec(120, '16th', '4/4')).toBeCloseTo(0.125, 6);
+    expect(getPatternStepDurationSec(120, 'triplet', '4/4')).toBeCloseTo(1 / 6, 6);
+    expect(getPatternStepDurationSec(120, '16th', '6/8')).toBeCloseTo(0.125, 6);
+    expect(getPatternStepDurationSec(120, '16th', '7/8')).toBeCloseTo(0.125, 6);
+    expect(getPatternStepDurationSec(120, '16th', '12/8')).toBeCloseTo(0.125, 6);
+
+    // 6/8 compound 3+3 beaming & offbeat '&' 16th stub beam
+    const sixEight: DrumPattern = {
+      bars: 1,
+      subdivision: '16th',
+      timeSignature: '6/8',
+      rows: {
+        hihat: ['hit', null, 'hit', null, 'hit', null, 'hit', 'hit', 'hit', null, 'hit', 'hit'],
+        kick: ['hit', null, null, null, null, 'hit', null, null, null, null, null, null],
+      },
+    };
+    const layout68 = buildDrumStaffLayout(sixEight);
+    expect(layout68.timeSignature.numerator).toBe('6');
+    expect(layout68.timeSignature.denominator).toBe('8');
+    expect(layout68.totalSteps).toBe(12);
+    expect(layout68.tripletBrackets).toHaveLength(0);
+    const upperPrimary68 = layout68.beams.filter((b) => b.layer === 'upper' && b.level === 1);
+    expect(upperPrimary68).toHaveLength(2); // 3+3 beam groups
+    expect(layout68.beams.some((b) => b.layer === 'lower' && b.level === 2)).toBe(true); // isolated '&' 16th stub
+
+    // 7/8 asymmetric 2+2+3 beaming
+    const sevenEight: DrumPattern = {
+      bars: 1,
+      subdivision: '16th',
+      timeSignature: '7/8',
+      rows: {
+        hihat: Array.from({ length: 14 }, (_, i) => (i % 2 === 0 ? 'hit' : null)),
+      },
+    };
+    const layout78 = buildDrumStaffLayout(sevenEight);
+    expect(layout78.timeSignature.numerator).toBe('7');
+    expect(layout78.timeSignature.denominator).toBe('8');
+    expect(layout78.beams.filter((b) => b.layer === 'upper' && b.level === 1)).toHaveLength(3); // 2+2+3 groups
+
+    // 12/8 compound 3+3+3+3 beaming
+    const twelveEight: DrumPattern = {
+      bars: 1,
+      subdivision: '16th',
+      timeSignature: '12/8',
+      rows: {
+        hihat: Array.from({ length: 24 }, (_, i) => (i % 2 === 0 ? 'hit' : null)),
+      },
+    };
+    const layout128 = buildDrumStaffLayout(twelveEight);
+    expect(layout128.timeSignature.numerator).toBe('12');
+    expect(layout128.timeSignature.denominator).toBe('8');
+    expect(layout128.beams.filter((b) => b.layer === 'upper' && b.level === 1)).toHaveLength(4); // 3+3+3+3 groups
+
+    // Resizing meters preserves overlapping steps per bar & auto-remaps triplet -> 16th in /8
+    let base44 = createEmptyPattern(1, '16th', '4/4');
+    base44 = togglePatternVoiceStep(base44, 'kick', 0); // Beat 1
+    base44 = togglePatternVoiceStep(base44, 'snare', 4); // Beat 2
+    base44 = togglePatternVoiceStep(base44, 'kick', 12); // Beat 4 (truncated in 3/4)
+
+    const resized34 = resizePattern(base44, 1, '16th', '3/4');
+    expect(resized34.timeSignature).toBe('3/4');
+    expect(resized34.rows.kick).toHaveLength(12);
+    expect(resized34.rows.kick?.[0]).toBe('hit');
+    expect(resized34.rows.snare?.[4]).toBe('hit');
+
+    const resized54 = resizePattern(base44, 1, '16th', '5/4');
+    expect(resized54.timeSignature).toBe('5/4');
+    expect(resized54.rows.kick).toHaveLength(20);
+    expect(resized54.rows.kick?.[12]).toBe('hit');
+
+    const triplet44 = resizePattern(base44, 1, 'triplet', '4/4');
+    const converted68 = resizePattern(triplet44, 1, 'triplet', '6/8');
+    expect(converted68.timeSignature).toBe('6/8');
+    expect(converted68.subdivision).toBe('16th');
+    expect(converted68.rows.kick).toHaveLength(12);
+    expect(converted68.rows.kick?.[0]).toBe('hit');
+    expect(converted68.rows.snare?.[4]).toBe('hit');
+
+    // Left-edge isolated off-beat '&' 16th stub in 6/8 points inward (strictly within primary beam bounds)
+    const leftEdge68: DrumPattern = {
+      bars: 1,
+      subdivision: '16th',
+      timeSignature: '6/8',
+      rows: {
+        kick: [null, 'hit', null, null, 'hit', null, null, null, null, null, null, null],
+      },
+    };
+    const leftEdgeLayout = buildDrumStaffLayout(leftEdge68);
+    const leftPrimary = leftEdgeLayout.beams.find((b) => b.layer === 'lower' && b.level === 1)!;
+    const leftStub = leftEdgeLayout.beams.find((b) => b.layer === 'lower' && b.level === 2)!;
+    expect(leftStub.x1).toBeGreaterThanOrEqual(leftPrimary.x1);
+    expect(leftStub.x2).toBeLessThanOrEqual(leftPrimary.x2);
+  });
+
+  // @rule F3-R1 (guard)
+  it('caps responsive displayBars to a 64-step budget for wide meters like 5/4 and 12/8', () => {
+    expect(computeResponsiveDisplayBars(1, 1500, 16)).toBe(4); // 4/4: 4 * 16 = 64
+    expect(computeResponsiveDisplayBars(1, 1500, 12)).toBe(4); // 6/8: 4 * 12 = 48
+    expect(computeResponsiveDisplayBars(1, 1500, 20)).toBe(2); // 5/4: 4 * 20 = 80 > 64 -> caps at 2
+    expect(computeResponsiveDisplayBars(1, 1500, 24)).toBe(2); // 12/8: 4 * 24 = 96 > 64 -> caps at 2
   });
 });

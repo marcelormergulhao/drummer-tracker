@@ -141,11 +141,22 @@ describe('Song Studio Full-Width Concatenated Song Drum Chart (#30)', () => {
       ...legacyVerse,
       note: 'Hit 5/5 clean takes before bumping BPM.',
     });
-    // Odd-meter placeholder with local tempo shift
+    // Odd-meter placeholder with local tempo shift (9/8 unsupported meter)
     await repo.putSection({
       ...outro,
       targetBpm: 120,
-      note: '6/8 — staff editor is 4/4 only (Bars 33–40)',
+      note: '9/8 — meter not supported by staff editor (Bars 33–40)',
+    });
+    // Non-4/4 patterned section (7/8) on Intro -> renders both 7/8 staff and 7/8 meter chip
+    const intro = snap.sections.find((s) => s.id === 'sec-holiday-intro')!;
+    await repo.putSection({
+      ...intro,
+      pattern: {
+        bars: 1,
+        subdivision: '16th',
+        timeSignature: '7/8',
+        rows: { kick: ['hit', null, null, null, null, null, null, null, null, null, null, null, null, null] },
+      },
     });
 
     const patchSpy = vi.spyOn(repo, 'patchSection');
@@ -156,12 +167,16 @@ describe('Song Studio Full-Width Concatenated Song Drum Chart (#30)', () => {
     const chart = screen.getByTestId('song-drum-chart');
     const blocks = within(chart).getAllByTestId('song-chart-block');
 
+    // Intro has a 7/8 pattern -> renders 7/8 staff AND 7/8 meter chip
+    expect(within(blocks[0]).getByTestId('chart-drum-staff-svg')).toHaveAttribute('data-time-signature', '7/8');
+    expect(within(blocks[0]).getByText('7/8')).toBeInTheDocument();
+
     // Verse has "5/5 clean" -> MUST NOT render a bogus "5/5" meter chip
     expect(within(blocks[1]).queryByText('5/5')).not.toBeInTheDocument();
 
-    // Outro has 6/8 meter and local 120 BPM (vs Holiday 148 BPM) -> renders both chips
+    // Outro has 9/8 meter and local 120 BPM (vs Holiday 148 BPM) -> renders both chips
     expect(within(blocks[4]).getByText('120 BPM')).toBeInTheDocument();
-    expect(within(blocks[4]).getByText('6/8')).toBeInTheDocument();
+    expect(within(blocks[4]).getByText('9/8')).toBeInTheDocument();
 
     // Select legacy Verse (repeatCount undefined -> draft "1"), expand Details, focus & blur Repeats (×) without changing -> zero patchSection calls
     await user.click(blocks[1]);

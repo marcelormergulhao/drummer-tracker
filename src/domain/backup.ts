@@ -18,9 +18,10 @@ import type {
   Song,
   SongStatus,
   StickingMark,
+  TimeSignature,
 } from './types';
 import { resolveStatusTransition, sanitizeHttpUrl } from './songStudio';
-import { normalizeRepeatCount } from './drumNotation';
+import { getTimeSignatureSpec, isTimeSignature, normalizeRepeatCount } from './drumNotation';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 export const MAX_BACKUP_FILE_BYTES = 50 * 1024 * 1024;
@@ -125,6 +126,16 @@ function validatePattern(raw: unknown, ctx: string): DrumPattern | undefined {
   if (!VALID_SUBDIVISIONS.has(raw.subdivision as DrumSubdivision)) {
     throw new Error(`${ctx}.pattern.subdivision must be 16th or triplet`);
   }
+  let timeSignature: TimeSignature | undefined;
+  if (raw.timeSignature !== undefined && raw.timeSignature !== null) {
+    if (!isTimeSignature(raw.timeSignature)) {
+      throw new Error(`${ctx}.pattern.timeSignature is invalid`);
+    }
+    timeSignature = raw.timeSignature;
+  }
+  if (timeSignature && !getTimeSignatureSpec(timeSignature).supportsTriplet && raw.subdivision === 'triplet') {
+    throw new Error(`${ctx}.pattern.subdivision must be 16th for ${timeSignature}`);
+  }
   if (!isRecord(raw.rows)) {
     throw new Error(`${ctx}.pattern.rows must be an object`);
   }
@@ -161,6 +172,7 @@ function validatePattern(raw: unknown, ctx: string): DrumPattern | undefined {
   return {
     bars: raw.bars,
     subdivision: raw.subdivision as DrumSubdivision,
+    ...(timeSignature ? { timeSignature } : {}),
     rows,
     ...(sticking ? { sticking } : {}),
   };

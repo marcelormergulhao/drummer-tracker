@@ -2,7 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Flame, Music2, Plus } from 'lucide-react';
 import type { Section } from '../domain/types';
-import { clampRepeatCount } from '../domain/drumNotation';
+import { clampRepeatCount, resolveTimeSignature } from '../domain/drumNotation';
 import { DrumStaffSvg } from './DrumStaffSvg';
 
 export interface SongDrumChartProps {
@@ -118,7 +118,13 @@ export function SongDrumChart({
                 const effectiveRepeats = clampRepeatCount(sec.repeatCount ?? 1);
                 const hasPattern = Boolean(sec.pattern);
                 const isTwoBar = sec.pattern?.bars === 2;
-                const meterBadge = !hasPattern ? extractMeterBadge(sec.note) : null;
+                const patternMeter = sec.pattern ? resolveTimeSignature(sec.pattern.timeSignature) : null;
+                const meterBadge =
+                  patternMeter && patternMeter !== '4/4'
+                    ? patternMeter
+                    : !hasPattern
+                      ? extractMeterBadge(sec.note)
+                      : null;
                 const hasLocalTempo = sec.targetBpm !== songBpm;
 
                 return (

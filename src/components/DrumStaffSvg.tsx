@@ -1,7 +1,13 @@
-/** Renders a dark-mode 5-line SVG drum staff with optional musical repeat barlines, ×N badge, and active playhead. */
+/** Renders a dark-mode 5-line multi-meter SVG drum staff with optional musical repeat barlines, ×N badge, and active playhead. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DrumPattern } from '../domain/types';
-import { buildDrumStaffLayout, computeResponsiveDisplayBars } from '../domain/drumNotation';
+import {
+  buildDrumStaffLayout,
+  computeResponsiveDisplayBars,
+  getStepsPerBar,
+  normalizePatternSubdivision,
+  resolveTimeSignature,
+} from '../domain/drumNotation';
 
 interface DrumStaffSvgProps {
   pattern: DrumPattern;
@@ -54,8 +60,11 @@ export function DrumStaffSvg({
     return () => window.removeEventListener('resize', measure);
   }, [responsiveMeasures]);
 
+  const timeSignature = resolveTimeSignature(pattern.timeSignature);
+  const effectiveSub = normalizePatternSubdivision(pattern.subdivision, timeSignature);
+  const stepsPerBar = getStepsPerBar(effectiveSub, timeSignature);
   const displayBars = responsiveMeasures
-    ? computeResponsiveDisplayBars(pattern.bars, containerWidth)
+    ? computeResponsiveDisplayBars(pattern.bars, containerWidth, stepsPerBar)
     : pattern.bars;
 
   const layout = useMemo(
@@ -77,7 +86,8 @@ export function DrumStaffSvg({
         data-testid={testId}
         data-bars={pattern.bars}
         data-display-bars={displayBars}
-        data-subdivision={pattern.subdivision}
+        data-subdivision={effectiveSub}
+        data-time-signature={timeSignature}
         data-note-count={layout.noteheads.length}
         data-repeat-count={layout.repeat?.count}
       >
@@ -202,9 +212,14 @@ export function DrumStaffSvg({
           />
         </g>
 
-        {/* 4/4 Time Signature */}
-        <g className="staff-time-sig" aria-hidden="true">
-          <text x={layout.timeSignature.x} y={layout.timeSignature.topY} textAnchor="middle">
+        {/* Time Signature */}
+        <g className="staff-time-sig" data-testid="staff-time-sig" aria-hidden="true">
+          <text
+            x={layout.timeSignature.x}
+            y={layout.timeSignature.topY}
+            textAnchor="middle"
+            className={layout.timeSignature.numerator.length > 1 ? 'is-wide-num' : undefined}
+          >
             {layout.timeSignature.numerator}
           </text>
           <text x={layout.timeSignature.x} y={layout.timeSignature.bottomY} textAnchor="middle">

@@ -241,4 +241,70 @@ describe('useSharedMetronome', () => {
     expect(hostRenders).toBe(rendersAfterStart);
     tickHook.unmount();
   });
+
+  // @rule F2-R2 (guard)
+  it('switches time signatures with subdivision normalization, Beat 1 accent reset, meter presets, and deduped context meter sync', () => {
+    installFakeAudioContext();
+    const { result } = renderHook(() => useSharedMetronome(120));
+
+    expect(result.current.timeSignature).toBe('4/4');
+
+    // Switching 4/4 (1/4) -> 6/8 switches subdivision to 1/8 and resets accents to 6 beats (Beat 1 accented)
+    act(() => {
+      result.current.setTimeSignature('6/8');
+    });
+    expect(result.current.timeSignature).toBe('6/8');
+    expect(result.current.subdivision).toBe('1/8');
+    expect(result.current.accents).toEqual(['accent', 'normal', 'normal', 'normal', 'normal', 'normal']);
+
+    // Apply 6/8 preset (1 & 4)
+    act(() => {
+      result.current.applyAccentPreset('1-4');
+    });
+    expect(result.current.accents[0]).toBe('accent');
+    expect(result.current.accents[3]).toBe('accent');
+
+    // Switching to 12/8 uses 1/8 default (12 steps) with Beat 1 accented
+    act(() => {
+      result.current.setTimeSignature('12/8');
+    });
+    expect(result.current.subdivision).toBe('1/8');
+    expect(result.current.accents).toHaveLength(12);
+    expect(result.current.accents[0]).toBe('accent');
+    expect(result.current.accents[3]).toBe('normal');
+
+    // Context sync updates BPM + timeSignature, preserves manual override on identical syncKey/bpm/meter, and snaps on change
+    act(() => {
+      result.current.syncContextBpm(132, 'sec-78', '7/8');
+    });
+    expect(result.current.bpm).toBe(132);
+    expect(result.current.timeSignature).toBe('7/8');
+
+    act(() => {
+      result.current.setTimeSignature('3/4');
+      result.current.syncContextBpm(132, 'sec-78', '7/8');
+    });
+    expect(result.current.timeSignature).toBe('3/4'); // Manual override preserved
+
+    // Changing only meter on the same section must NOT wipe out a manual BPM nudge
+    act(() => {
+      result.current.nudgeBpm(-10); // 132 -> 122
+      result.current.syncContextBpm(132, 'sec-78', '6/8');
+    });
+    expect(result.current.bpm).toBe(122);
+    expect(result.current.timeSignature).toBe('6/8');
+
+    // Changing only BPM on the same section must NOT wipe out a manual meter override
+    act(() => {
+      result.current.setTimeSignature('3/4');
+      result.current.syncContextBpm(137, 'sec-78', '6/8');
+    });
+    expect(result.current.bpm).toBe(137);
+    expect(result.current.timeSignature).toBe('3/4');
+
+    act(() => {
+      result.current.syncContextBpm(132, 'sec-54', '5/4');
+    });
+    expect(result.current.timeSignature).toBe('5/4'); // Snapped on section switch
+  });
 });

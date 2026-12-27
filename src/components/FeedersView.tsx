@@ -1,10 +1,10 @@
 /** Technique Feeders library with surface/tag/search filters, live drum notation studio, and automatic nav-bar metronome BPM sync. */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Music2, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
-import type { DrumPattern, Feeder, FeederSurface, Section } from '../domain/types';
+import type { DrumPattern, Feeder, FeederSurface, Section, TimeSignature } from '../domain/types';
 import type { FeederPatch } from '../storage/db';
 import { collectTechniqueTags } from '../domain/songStudio';
-import { createEmptyPattern } from '../domain/drumNotation';
+import { createEmptyPattern, resolveTimeSignature } from '../domain/drumNotation';
 import { useDialog } from '../hooks/useDialog';
 import { DrumNotationEditor } from './DrumNotationEditor';
 import { FeederFormModal, type FeederFormValues } from './FeederFormModal';
@@ -16,7 +16,7 @@ interface FeedersViewProps {
   onSaveFeeder: (feeder: Feeder) => Promise<boolean>;
   onPatchFeeder: (feederId: string, patch: FeederPatch) => Promise<boolean>;
   onDeleteFeeder: (feederId: string) => Promise<boolean>;
-  onSyncMetronomeBpm?: (bpm: number, syncKey?: string) => void;
+  onSyncMetronomeBpm?: (bpm: number, syncKey?: string, timeSignature?: TimeSignature) => void;
 }
 
 type SurfaceFilter = 'all' | FeederSurface;
@@ -91,14 +91,15 @@ export function FeedersView({
     [filteredFeeders, selectedFeederId],
   );
 
-  // Auto-sync shared nav-bar metronome BPM whenever selected feeder or its defaultBpm changes
+  // Auto-sync shared nav-bar metronome BPM & time signature whenever selected feeder changes
   const syncScopeId = useId();
   const syncedFeederId = selectedFeeder?.id;
   const syncedFeederBpm = selectedFeeder?.defaultBpm;
+  const syncedFeederMeter = resolveTimeSignature(selectedFeeder?.pattern?.timeSignature);
   useEffect(() => {
     if (!syncedFeederId || syncedFeederBpm === undefined) return;
-    onSyncMetronomeBpm?.(syncedFeederBpm, `${syncScopeId}:${syncedFeederId}`);
-  }, [onSyncMetronomeBpm, syncedFeederId, syncedFeederBpm, syncScopeId]);
+    onSyncMetronomeBpm?.(syncedFeederBpm, `${syncScopeId}:${syncedFeederId}`, syncedFeederMeter);
+  }, [onSyncMetronomeBpm, syncedFeederId, syncedFeederBpm, syncedFeederMeter, syncScopeId]);
 
   const [draftName, setDraftName] = useState('');
 

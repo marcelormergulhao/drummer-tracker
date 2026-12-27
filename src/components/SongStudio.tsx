@@ -18,7 +18,7 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
-import type { Section, Song, SongStatus } from '../domain/types';
+import type { Section, Song, SongStatus, TimeSignature } from '../domain/types';
 import type { SectionPatch, SongPatch } from '../storage/db';
 import {
   GENRE_PRESETS,
@@ -35,6 +35,7 @@ import {
   MIN_REPEAT_COUNT,
   clampRepeatCount,
   createEmptyPattern,
+  resolveTimeSignature,
 } from '../domain/drumNotation';
 import { ensureHotspotSm2 } from '../domain/practiceEngine';
 import { useDialog } from '../hooks/useDialog';
@@ -63,7 +64,7 @@ interface SongStudioProps {
   onPutSections: (sections: Section[]) => Promise<boolean> | void;
   onReplaceSongSections?: (sections: Section[]) => Promise<boolean> | void;
   onDeleteSection: (sectionId: string) => Promise<boolean> | void;
-  onSyncMetronomeBpm?: (bpm: number, syncKey?: string) => void;
+  onSyncMetronomeBpm?: (bpm: number, syncKey?: string, timeSignature?: TimeSignature) => void;
 }
 
 export function SongStudio({
@@ -118,13 +119,14 @@ export function SongStudio({
     [orderedSections, selectedSectionId],
   );
 
-  // Auto-sync shared nav-bar metronome BPM on section switch or Tempo Ladder workingBpm updates
+  // Auto-sync shared nav-bar metronome BPM & time signature on section switch or Tempo Ladder/pattern updates
   const syncScopeId = useId();
   const syncedBpm = selectedSection?.workingBpm || song.bpm;
+  const syncedTimeSignature = resolveTimeSignature(selectedSection?.pattern?.timeSignature);
   const syncedKey = `${syncScopeId}:${selectedSection?.id ?? song.id}`;
   useEffect(() => {
-    onSyncMetronomeBpm?.(syncedBpm, syncedKey);
-  }, [onSyncMetronomeBpm, syncedBpm, syncedKey]);
+    onSyncMetronomeBpm?.(syncedBpm, syncedKey, syncedTimeSignature);
+  }, [onSyncMetronomeBpm, syncedBpm, syncedKey, syncedTimeSignature]);
 
   // Draft state for selected section text/number inputs to avoid cursor jumps during async writes
   const [draftName, setDraftName] = useState(() => selectedSection?.name ?? '');

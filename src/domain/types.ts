@@ -17,6 +17,8 @@ export interface Sm2State {
 
 export type DrumSubdivision = '16th' | 'triplet';
 
+export type TimeSignature = '4/4' | '3/4' | '6/8' | '5/4' | '7/8' | '12/8';
+
 export type DrumVoice =
   | 'crash'
   | 'ride'
@@ -34,6 +36,7 @@ export type StickingMark = 'R' | 'L' | 'K';
 export interface DrumPattern {
   bars: 1 | 2;
   subdivision: DrumSubdivision;
+  timeSignature?: TimeSignature;
   rows: Partial<Record<DrumVoice, (DrumHit | null)[]>>;
   sticking?: (StickingMark | null)[];
 }

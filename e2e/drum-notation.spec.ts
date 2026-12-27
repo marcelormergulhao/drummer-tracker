@@ -170,6 +170,14 @@ test.describe('3-Way Drum Notation Studio & Custom Feeders (Redmi Pad 2 1280x800
     await assertNoHorizontalOverflow(page);
     await assertMinTouchTargets(page, '.drum-grid-cell >> nth=0');
 
+    // Switch meter to 7/8 -> staff updates to 7/8, Triplets disables, nav-bar metronome syncs to 7/8 (7 dots) with zero overflow
+    await page.getByTestId('drum-notation-editor').getByLabel('Time signature').selectOption('7/8');
+    await expect(staff).toHaveAttribute('data-time-signature', '7/8');
+    await expect(page.getByRole('button', { name: 'Triplets' })).toBeDisabled();
+    await expect(page.getByTestId('nav-metronome-meter')).toHaveText('7/8');
+    await expect(page.getByTestId('nav-metronome-pulse')).toHaveAttribute('data-beats', '7');
+    await assertNoHorizontalOverflow(page);
+
     await page.getByTestId('drum-notation-editor').scrollIntoViewIfNeeded();
     await page.screenshot({ path: screenshotPath(testInfo, 'drum-grid-editor.png') });
 
@@ -252,6 +260,7 @@ test.describe('3-Way Drum Notation Studio & Custom Feeders (Redmi Pad 2 1280x800
 
     const reloadedStaff = page.getByTestId('drum-staff-svg');
     await expect(reloadedStaff).toHaveAttribute('data-bars', '2');
+    await expect(reloadedStaff).toHaveAttribute('data-time-signature', '7/8');
     await expect(
       reloadedStaff.locator('[data-note-voice="hihat"][data-note-hit="open"][data-note-step="1"]'),
     ).toHaveCount(1);

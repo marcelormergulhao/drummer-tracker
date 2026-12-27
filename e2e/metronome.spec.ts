@@ -110,6 +110,26 @@ test.describe('Persistent Nav-Bar Metronome & Audio Hand-Off (Redmi Pad 2 1280x8
       44,
     );
 
+    // Multi-meter verification: 7/8 (7 pads & 7 nav dots) and 12/8 (4 compound pads & 4 nav dots) with zero overflow
+    const meterSelector = page.getByTestId('metronome-meter-selector');
+    await meterSelector.getByRole('button', { name: '7/8' }).tap();
+    await expect(page.getByTestId('metronome-beat-flasher')).toHaveAttribute('data-beats', '7');
+    await expect(navMetro.getByTestId('nav-metronome-meter')).toHaveText('7/8');
+    await expect(navMetro.getByTestId('nav-metronome-pulse')).toHaveAttribute('data-beats', '7');
+    await expect(page.getByTestId('metronome-accent-pattern').getByRole('button', { name: '2+2+3 (1, 3, 5)' })).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+
+    await meterSelector.getByRole('button', { name: '12/8' }).tap();
+    await expect(page.getByTestId('metronome-beat-flasher')).toHaveAttribute('data-beats', '4');
+    await expect(navMetro.getByTestId('nav-metronome-meter')).toHaveText('12/8');
+    await expect(navMetro.getByTestId('nav-metronome-pulse')).toHaveAttribute('data-beats', '4');
+    await expect(page.getByRole('button', { name: '1/4.' })).toBeVisible();
+    await assertNoHorizontalOverflow(page);
+
+    // Return to 4/4 for the subdivision & accent tests below
+    await meterSelector.getByRole('button', { name: '4/4' }).tap();
+    await expect(page.getByTestId('metronome-beat-flasher')).toHaveAttribute('data-beats', '4');
+
     // Configure 1/16 subdivision & accents, then verify Triplets preserves Beat 2 accent
     await page.getByRole('button', { name: '1/16' }).tap();
     await expect(page.getByRole('button', { name: '1/16' })).toHaveAttribute('aria-pressed', 'true');

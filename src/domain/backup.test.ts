@@ -403,4 +403,77 @@ describe('Pure Domain: Backup Validation, Smart Merge & Starter Restore', () => 
       'songs',
     ]);
   });
+
+  // @rule F6-R1 (guard)
+  it('validates optional DrumPattern timeSignature (4/4, 3/4, 6/8, 5/4, 7/8, 12/8) and rejects unsupported meters or /8 triplets', () => {
+    const valid = createBackupPayload(
+      {
+        songs: [makeSong({ status: 'active' })],
+        sections: [
+          makeSection({
+            id: 'sec-legacy-44',
+            pattern: { bars: 1, subdivision: '16th', rows: { kick: ['hit'] } },
+          }),
+          makeSection({
+            id: 'sec-78',
+            order: 1,
+            pattern: { bars: 1, subdivision: '16th', timeSignature: '7/8', rows: { kick: ['hit'] } },
+          }),
+          makeSection({
+            id: 'sec-128',
+            order: 2,
+            pattern: { bars: 1, subdivision: '16th', timeSignature: '12/8', rows: { kick: ['hit'] } },
+          }),
+        ],
+        feeders: [],
+        practiceLogs: [],
+      },
+      '2026-06-15T12:00:00.000Z',
+    );
+    const parsedValid = parseAndValidateBackup(JSON.stringify(valid));
+    expect(parsedValid.ok).toBe(true);
+    if (parsedValid.ok) {
+      expect(parsedValid.payload.sections[0].pattern?.timeSignature).toBeUndefined();
+      expect(parsedValid.payload.sections[1].pattern?.timeSignature).toBe('7/8');
+      expect(parsedValid.payload.sections[2].pattern?.timeSignature).toBe('12/8');
+    }
+
+    const badMeter = {
+      ...valid,
+      sections: [
+        makeSection({
+          pattern: {
+            bars: 1,
+            subdivision: '16th',
+            timeSignature: '9/8' as never,
+            rows: {},
+          },
+        }),
+      ],
+    };
+    const resBadMeter = parseAndValidateBackup(JSON.stringify(badMeter));
+    expect(resBadMeter.ok).toBe(false);
+    if (!resBadMeter.ok) {
+      expect(resBadMeter.error).toMatch(/timeSignature is invalid/i);
+    }
+
+    const badEighthTriplet = {
+      ...valid,
+      sections: [
+        makeSection({
+          pattern: {
+            bars: 1,
+            subdivision: 'triplet',
+            timeSignature: '6/8',
+            rows: {},
+          },
+        }),
+      ],
+    };
+    const resBadSub = parseAndValidateBackup(JSON.stringify(badEighthTriplet));
+    expect(resBadSub.ok).toBe(false);
+    if (!resBadSub.ok) {
+      expect(resBadSub.error).toMatch(/must be 16th for 6\/8/i);
+    }
+  });
 });

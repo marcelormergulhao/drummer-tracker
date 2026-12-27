@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Flame, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
-import type { Feeder, Section, Song, SongStatus } from '../domain/types';
+import type { Feeder, Section, Song, SongStatus, TimeSignature } from '../domain/types';
 import type { SectionPatch, SongPatch } from '../storage/db';
 import { computeSongMastery } from '../domain/practiceEngine';
 import { collectTechniqueTags } from '../domain/songStudio';
@@ -33,7 +33,7 @@ interface SongsViewProps {
   onPutSections: (sections: Section[]) => Promise<boolean>;
   onReplaceSongSections: (songId: string, sections: Section[]) => Promise<boolean>;
   onDeleteSection: (sectionId: string) => Promise<boolean>;
-  onSyncMetronomeBpm?: (bpm: number, syncKey?: string) => void;
+  onSyncMetronomeBpm?: (bpm: number, syncKey?: string, timeSignature?: TimeSignature) => void;
 }
 
 export function SongsView({

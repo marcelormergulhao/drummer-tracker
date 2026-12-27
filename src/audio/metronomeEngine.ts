@@ -1,9 +1,14 @@
+/** Web Audio lookahead metronome engine supporting multi-meter bars, subdivisions, accents, Auto-Ladder, and Gap Click. */
+import type { TimeSignature } from '../domain/types';
+import { DEFAULT_TIME_SIGNATURE, resolveTimeSignature } from '../domain/drumNotation';
 import {
-  METRONOME_BEATS_PER_BAR,
   clampMetronomeBpm,
   computeAutoLadderBpm,
+  getMetronomeBeatsPerBar,
+  getMetronomeStepDurationSec,
   getMetronomeStepsPerBeat,
   isGapClickMutedBar,
+  normalizeMetronomeSubdivision,
   resolveStepClickVoice,
   type AutoLadderConfig,
   type GapClickConfig,
@@ -25,6 +30,7 @@ function getAudioContextCtor(): AudioContextCtor | null {
 
 export interface MetronomeConfig {
   bpm: number;
+  timeSignature?: TimeSignature;
   subdivision: MetronomeSubdivision;
   autoLadder: AutoLadderConfig;
   gapClick: GapClickConfig;
@@ -32,7 +38,7 @@ export interface MetronomeConfig {
 }
 
 export interface MetronomeTick {
-  beat: number; // 1..4
+  beat: number; // 1..beatsPerBar
   subIndex: number; // 0..stepsPerBeat-1
   barIndex: number; // 0-based bar counter
   isMutedBar: boolean;
@@ -95,6 +101,7 @@ export function createMetronomeEngine(): MetronomeEngine {
   let lastReportedBpm = 120;
   let activeConfig: MetronomeConfig = {
     bpm: 120,
+    timeSignature: DEFAULT_TIME_SIGNATURE,
     subdivision: '1/4',
     autoLadder: { enabled: false, stepBpm: 5, everyBars: 4, maxBpm: 160 },
     gapClick: { enabled: false, barsOn: 3, barsMute: 1 },
@@ -157,17 +164,20 @@ export function createMetronomeEngine(): MetronomeEngine {
     }
 
     while (nextStepTime < ctx.currentTime + SCHEDULE_AHEAD_SEC) {
-      const stepsPerBeat = getMetronomeStepsPerBeat(activeConfig.subdivision);
+      const timeSignature = resolveTimeSignature(activeConfig.timeSignature);
+      const beatsPerBar = getMetronomeBeatsPerBar(timeSignature);
+      const effectiveSub = normalizeMetronomeSubdivision(activeConfig.subdivision, timeSignature);
+      const stepsPerBeat = getMetronomeStepsPerBeat(effectiveSub, timeSignature);
       if (subIndex >= stepsPerBeat) {
         subIndex = 0;
         beatIndex += 1;
-        if (beatIndex >= METRONOME_BEATS_PER_BAR) {
-          beatIndex = 0;
-          barIndex += 1;
-          const wrappedBpm = computeAutoLadderBpm(activeConfig.bpm, barIndex, activeConfig.autoLadder);
-          if (wrappedBpm !== activeConfig.bpm) {
-            activeConfig = { ...activeConfig, bpm: wrappedBpm };
-          }
+      }
+      if (beatIndex >= beatsPerBar) {
+        beatIndex = 0;
+        barIndex += 1;
+        const wrappedBpm = computeAutoLadderBpm(activeConfig.bpm, barIndex, activeConfig.autoLadder);
+        if (wrappedBpm !== activeConfig.bpm) {
+          activeConfig = { ...activeConfig, bpm: wrappedBpm };
         }
       }
 
@@ -222,14 +232,14 @@ export function createMetronomeEngine(): MetronomeEngine {
         }
       }
 
-      const stepDuration = 60 / currentBpm / stepsPerBeat;
+      const stepDuration = getMetronomeStepDurationSec(currentBpm, effectiveSub, timeSignature);
       nextStepTime += stepDuration;
 
       subIndex += 1;
       if (subIndex >= stepsPerBeat) {
         subIndex = 0;
         beatIndex += 1;
-        if (beatIndex >= METRONOME_BEATS_PER_BAR) {
+        if (beatIndex >= beatsPerBar) {
           beatIndex = 0;
           barIndex += 1;
 
@@ -280,6 +290,7 @@ export function createMetronomeEngine(): MetronomeEngine {
       const token = sessionToken;
       activeConfig = {
         bpm: clampMetronomeBpm(config.bpm),
+        timeSignature: resolveTimeSignature(config.timeSignature),
         subdivision: config.subdivision,
         autoLadder: { ...config.autoLadder },
         gapClick: { ...config.gapClick },
@@ -313,6 +324,9 @@ export function createMetronomeEngine(): MetronomeEngine {
         const nextBpm = clampMetronomeBpm(partial.bpm);
         next.bpm = nextBpm;
         lastReportedBpm = nextBpm;
+      }
+      if (partial.timeSignature !== undefined) {
+        next.timeSignature = resolveTimeSignature(partial.timeSignature);
       }
       if (partial.subdivision !== undefined) {
         next.subdivision = partial.subdivision;

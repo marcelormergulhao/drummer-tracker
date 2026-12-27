@@ -1,5 +1,12 @@
+/** Web Audio drum kit lookahead synthesizer synced with multi-meter DrumPattern step timing and playbackCoordinator. */
 import type { DrumHit, DrumPattern, DrumVoice } from '../domain/types';
-import { DRUM_VOICES, getStepsPerBeat, getTotalSteps } from '../domain/drumNotation';
+import {
+  DRUM_VOICES,
+  getPatternStepDurationSec,
+  getTotalSteps,
+  normalizePatternSubdivision,
+  resolveTimeSignature,
+} from '../domain/drumNotation';
 import { claimAudioSource, releaseAudioSource } from './playbackCoordinator';
 
 type AudioContextCtor = typeof AudioContext;
@@ -197,9 +204,10 @@ export function createDrumSynth(): DrumSynthController {
   function schedule() {
     if (!playing || !ctx || !activePattern || !sessionGain) return;
 
-    const totalSteps = getTotalSteps(activePattern.bars, activePattern.subdivision);
-    const stepsPerBeat = getStepsPerBeat(activePattern.subdivision);
-    const stepDuration = 60 / Math.max(30, Math.min(300, activeBpm)) / stepsPerBeat;
+    const timeSignature = resolveTimeSignature(activePattern.timeSignature);
+    const effectiveSub = normalizePatternSubdivision(activePattern.subdivision, timeSignature);
+    const totalSteps = getTotalSteps(activePattern.bars, effectiveSub, timeSignature);
+    const stepDuration = getPatternStepDurationSec(activeBpm, effectiveSub, timeSignature);
 
     // Catch up cleanly if the tab was backgrounded
     if (nextStepTime < ctx.currentTime - 0.15) {
